@@ -393,10 +393,12 @@ def _kopf(name, g, kd, gesperrt, platz=None, kamerawahl=()):
     schalter = ""
     if not gesperrt:
         if z in ("tested", "untested"):
-            schalter = (f'<button class="gtb" onclick="liveSchalter({_KAMERA_JS},true,this)">'
+            schalter = (f'<button class="gtb" onclick="liveSchalter({_KAMERA_JS},true,this)" '
+                        f'aria-label="{html.escape(t("live.knopf_enable"), quote=True)} {html.escape(name, quote=True)}">'
                         f'{t("live.knopf_enable")}</button>')
         elif g.get("enabled"):
-            schalter = (f'<button class="gtb" onclick="liveSchalter({_KAMERA_JS},false,this)">'
+            schalter = (f'<button class="gtb" onclick="liveSchalter({_KAMERA_JS},false,this)" '
+                        f'aria-label="{html.escape(t("live.knopf_disable"), quote=True)} {html.escape(name, quote=True)}">'
                         f'{t("live.knopf_disable")}</button>')
     # LS2 Punkt 4: „nicht in Frigate“ steht im Kopf des Platzes (frueher als Marke auf der Kachel).
     fremd = ("" if kd.get("in_frigate", True) else

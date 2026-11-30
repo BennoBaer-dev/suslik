@@ -2,8 +2,8 @@
 Schluessel-Konvention <modul>.<block>.<rolle>, konzept_sprache.md v2)."""
 T = {
     # ------------------------------------------------ routes/gesichter ---
-    "gesichter.titel": "Known people",
-    "gesichter.kopf.knopf_lernen": "Learn people",
+    "gesichter.titel": "Face library",
+    "gesichter.kopf.knopf_lernen": "Run a session",
     "gesichter.kopf.hinweis_lernen":
         "guided learning run over your own recordings (foundation stage)",
     "gesichter.kopf.satz":
@@ -17,11 +17,12 @@ T = {
     "gesichter.galerie.bildzahl": "{n} images",
     "gesichter.galerie.gemischt": "catalogue looks mixed",
     "gesichter.galerie.vorschlag": "{n} removal suggestion(s)",
-    "gesichter.galerie.knopf_entfernen": "remove",
-    "gesichter.galerie.knopf_aehnliche": "find matching faces",
-    "gesichter.galerie.knopf_qs": "Quality-check",
-    "gesichter.galerie.knopf_loeschen": "Delete person\u2026",
-    "gesichter.galerie.knopf_umbenennen": "Rename person\u2026",
+    "gesichter.galerie.knopf_entfernen": "Remove photo",
+    "gesichter.galerie.knopf_entfernen_aria": "Remove photo {ref} of {person}",
+    "gesichter.galerie.knopf_aehnliche": "Find matches",
+    "gesichter.galerie.knopf_qs": "Check quality",
+    "gesichter.galerie.knopf_loeschen": "Delete person",
+    "gesichter.galerie.knopf_umbenennen": "Rename person",
     "gesichter.galerie.hinweis_leer": "no images yet",
     "gesichter.upload.titel": "Upload photo",
     "gesichter.upload.attr_person": "existing person\u2026",
@@ -141,7 +142,7 @@ T = {
     "kameras.leer.hinweis": "Check that suslik can reach the Frigate API.",
     "kameras.fuss.knopf_speichern": "Save cameras",
     # -------------------------------------------------- routes/lernen ---
-    "lernen.titel": "Suggestions — people to enroll",
+    "lernen.titel": "Faces to add",
     "lernen.kopf.titel_offen": "Suggestions ({n})",
     "lernen.leer.titel": "No open enrollment suggestions.",
     "lernen.leer.hinweis":
@@ -217,7 +218,7 @@ T = {
     # Karten-Titel Pushover/Telegram/MQTT sind reine Produktnamen; die
     # Option-WERTE aus/ha/direkt/beide und video/bild sind Config-Werte
     # (technische Bezeichner), nur ihre Erklaerzeile ist Text.
-    "benachrichtigungen.titel": "Notifications",
+    "benachrichtigungen.titel": "Notification channels",
     "benachrichtigungen.felder.secret_gesetzt":
         "•••• stored — blank keeps it",
     "benachrichtigungen.felder.secret_leer": "not set",
@@ -320,9 +321,9 @@ T = {
     "aehnliche.vorschlaege.hinweis_neutral":
         "Clearly this person, but either the match is below the confidence "
         "threshold or the crop is smaller / less sharp — a look decides.",
-    "aehnliche.vorschlaege.knopf_alle": "Apply all recommended ({n})",
-    "aehnliche.vorschlaege.knopf_gewaehlt": "Apply selected to {person}",
-    "aehnliche.vorschlaege.knopf_neu": "search again",
+    "aehnliche.vorschlaege.knopf_alle": "Add recommended ({n})",
+    "aehnliche.vorschlaege.knopf_gewaehlt": "Add selected",
+    "aehnliche.vorschlaege.knopf_neu": "Search again",
     "aehnliche.vorschlaege.fuss":
         "as of {stand} · recommended = confidently {person} + reference "
         "quality",
@@ -348,6 +349,7 @@ T = {
     # tragen \\u-Escape-Folgen im JS-Quelltext und warten auf den
     # window.T-Weg (Stufe 1). HTML-Entities (&mdash; &rsquo; &amp;) in
     # Werten sind Byte-Treue zum Original.
+    "frigate.titel": "Frigate connection",
     "frigate.verbindung.titel": "Connection",
     "frigate.verbindung.satz":
         "My program reads events and snapshots from your Frigate over its "
@@ -386,7 +388,7 @@ T = {
     # Tranche); das Datumsformat %d.%m bleibt in der Route (B19-Stufe).
     "ereignisliste.blaettern.neuer": "← newer",
     "ereignisliste.blaettern.aelter": "older →",
-    "ereignisliste.titel": "Events",
+    "ereignisliste.titel": "Camera events",
     "ereignisliste.filter.alle_areas": "all areas",
     "ereignisliste.filter.alle_kameras": "all cameras",
     "ereignisliste.filter.alle_personen": "all persons",
@@ -444,7 +446,7 @@ T = {
     "konfiguration.kette.grund_aus": "switched off here",
     "konfiguration.kette.status_aus": "status: not running ({grund})",
     "konfiguration.kette.zeile_kosten": "cost: {kosten}",
-    "konfiguration.kette.titel": "Recognition chain",
+    "konfiguration.kette.titel": "When each path runs",
     "konfiguration.kette.satz":
         'Which recognizers run. Condition "nur_wenn_gesicht_leer": the step runs only when the face path could not '
         "confirm everyone across the whole pass, never a single event. The chain always starts with the face path.",
@@ -572,9 +574,9 @@ T = {
     "lernanker.grund.bin_limit": "bin limit reached ({k} kept)",
     "lernanker.detail.skip_weiter": "Skip this group",
     "lernanker.detail.skip_zurueck": "Skip — back to the groups",
-    "lernanker.detail.knopf_ja": "Yes, it&rsquo;s {name}",
-    "lernanker.detail.knopf_andere": "Someone else &#8230;",
-    "lernanker.detail.knopf_benennen_easy": "Name this group &#8230;",
+    "lernanker.detail.knopf_ja": "Confirm {name}",
+    "lernanker.detail.knopf_andere": "Choose another person",
+    "lernanker.detail.knopf_benennen_easy": "Name this group",
     "lernanker.detail.knopf_alle": "Select all recommended",
     "lernanker.detail.knopf_keine": "Deselect all",
     "lernanker.detail.attr_name": "person name (new or existing)",
@@ -593,13 +595,13 @@ T = {
         "harvested images? Only the newest run {neuester} is kept. "
         "References already adopted into recognition stay. This cannot "
         "be undone.",
-    "lernanker.liste.knopf_alte": "Delete all old runs (keep {neuester})",
+    "lernanker.liste.knopf_alte": "Delete old runs",
     "lernanker.liste.lauf_zeile":
         "Delete a run — permanently removes all its clusters and "
         "harvested images (references you already adopted stay):",
     "lernanker.liste.verworfen":
         "{n} group(s) deleted by you (pictures gone, kept as a record only)",
-    "lernanker.titel": "Anchor clusters",
+    "lernanker.titel": "Review clusters",
     "lernanker.liste.leer": "No clusters yet. Start a learning run first (Preparation → Harvest → Grouping).",
     "lernanker.liste.leer_link": "Open the learning run page",
     "lernanker.liste.kopf":
@@ -626,7 +628,7 @@ T = {
     # <a>-Link mitten im Satz (Read-only-Karte, "… more (full list in the
     # diagnosis)") bleiben literal; die Zaehler-Hauptzeile beginnt nach
     # der <b>-Zahl (Split an der Markup-Grenze — neue Gattung §8).
-    "syncauswahl.titel": "Review &amp; sync — references to Frigate",
+    "syncauswahl.titel": "Reference sync",
     "syncauswahl.kopf.satz":
         "Frigate rejects references without a detectable face. This page pre-checks that, lists candidates, and sends "
         "only ticked ones. Auto-sync uses the same skip list.",
@@ -636,7 +638,7 @@ T = {
         "is one half of the comparison.",
     "syncauswahl.link_diagnose_auf": "open the diagnosis",
     "syncauswahl.link_diagnose": "diagnosis",
-    "syncauswahl.link_system": "back to System",
+    "syncauswahl.link_system": "Back to System",
     "syncauswahl.kachel.frigate_abgelehnt": "Frigate rejected: {fehler}",
     "syncauswahl.kachel.pruefe": "checking …",
     "syncauswahl.kachel.vorpruefung_ok": "pre-check ok",
@@ -657,11 +659,11 @@ T = {
     "syncauswahl.geloescht.satz_export":
         "was sent under this exact name and is gone there now",
     "syncauswahl.geloescht.badge": "deleted in Frigate",
-    "syncauswahl.knopf_anbieten": "offer again",
+    "syncauswahl.knopf_anbieten": "Offer again",
     "syncauswahl.geloescht.attr_anbieten":
         "Put it back on the candidate list — the next sync (manual or "
         "automatic) sends it again",
-    "syncauswahl.geloescht.knopf_respekt": "respect the deletion",
+    "syncauswahl.geloescht.knopf_respekt": "Keep deleted",
     "syncauswahl.geloescht.attr_respekt":
         "Remember that this image should stay out of Frigate",
     "syncauswahl.api.badge": "{person} — sent earlier",
@@ -714,7 +716,7 @@ T = {
         "suslik does not write to Frigate right now.",
     "syncauswahl.knopf_alle": "Select all",
     "syncauswahl.knopf_keine": "Deselect all",
-    "syncauswahl.knopf_transfer": "Transfer {n} selected to Frigate",
+    "syncauswahl.knopf_transfer": "Send {n} to Frigate",
     "syncauswahl.leer.titel": "Nothing to send",
     "syncauswahl.leer.satz":
         "Every reference either already reached Frigate or is deselected.",
@@ -835,8 +837,8 @@ T = {
         "configured here, but this camera is not in Frigate right now",
     "live.kachel.pill_fremd": "not in Frigate",
     "live.knopf_test": "Run source test",
-    "live.knopf_enable": "Enable",
-    "live.knopf_disable": "Disable",
+    "live.knopf_enable": "Enable watcher",
+    "live.knopf_disable": "Disable watcher",
     "live.banner.kameraliste":
         "Could not read the Frigate camera list: {fehler}",
     "live.sperre.cpu_titel": "CPU mode",
@@ -847,7 +849,7 @@ T = {
         "AMD card (rocm image) all qualify.",
     "live.sperre.cpu_only":
         "They are not available on the CPU-only image.",
-    "live.titel": "Live watchers",
+    "live.titel": "Watcher setup",
     "live.intro": "A watcher looks at one camera live and reports a face while the person is still in the picture.",
     "live.intro_link": "How watchers work",
     "live.marke.aktiv": "{n} active",
@@ -863,7 +865,7 @@ T = {
     "live.warnung.satz": "Live {n} has unsaved changes.",
     "live.warnung.speichern": "Save and switch",
     "live.warnung.verwerfen": "Discard",
-    "live.warnung.bleiben": "Stay here",
+    "live.warnung.bleiben": "Keep editing",
     "live.kein_platz": "{kamera} has no slot, and every slot is taken. Clear a slot first.",
     "live.abschnitt.engine": "Engine and load",
     "live.leer.titel": "No cameras found.",
@@ -1155,7 +1157,7 @@ T = {
     # ('changed — Save + restart applies it' u. a.) warten auf window.T
     # (Stufe 1). p_erkl/v_erkl sind Whitelist-DATEN mit [:180]-Slice —
     # Slice-vor-Format-Stelle (§8.14), nur markiert.
-    "erkennung.titel": "Recognition",
+    "erkennung.titel": "Recognition setup",
     "erkennung.kopf.satz":
         "The four ways your system can recognize someone — each one is "
         "its own card: switch it, see that it works, set it up. The Live "
@@ -1241,7 +1243,7 @@ T = {
     # Satz traegt einen <a>-Link mitten im Satz (t_html-Weg spaeterer
     # Stufen). Das Datumsformat %d.%m. %H:%M der Stand-Zeile bleibt in
     # der Route (B19/§8.9); {wann}/{n} kommen vorformatiert (§8.8).
-    "faces.titel": "Faces",
+    "faces.titel": "Overview",
     "faces.link_how": "How it works &#8230;",
     "faces.bekannt.titel": "Known people",
     "faces.bekannt.knopf_verwalten": "Manage people &#8230;",
@@ -1267,7 +1269,7 @@ T = {
     "faces.qualitaet.stand": "last checked {wann} &middot; {n} finding(s)",
     # EIN Schluessel fuer Popup-Titel UND grossen Knopf (wortgleich im
     # Original — bewusste Wiederverwendung, kein Duplikat).
-    "faces.qualitaet.knopf_check": "Quality-check my pictures",
+    "faces.qualitaet.knopf_check": "Check photo quality",
     "faces.qualitaet.popup_satz":
         "Re-measures every reference picture (incl. its face quality) and "
         "looks for weak ones, near-duplicates and mixed-up faces. Takes a few "
@@ -1276,7 +1278,7 @@ T = {
     "faces.qualitaet.label_eine": "One person:",
     "faces.qualitaet.knopf_start": "Start check",
     "faces.qualitaet.knopf_abbrechen": "Cancel",
-    "faces.qualitaet.knopf_ergebnisse": "Last results &#8230;",
+    "faces.qualitaet.knopf_ergebnisse": "Previous results",
     "faces.qualitaet.satz": "Finds weak or mixed-up pictures.",
     # ----------------------------------------------- routes/qualitaet ---
     # NICHT eingezogen (bewusst, Stufe-0-Grenzen): der Luecken-Block
@@ -1378,7 +1380,7 @@ T = {
     # _PHASEN_KEYS sind fortschritt-Dict-KEYS (Kennungen); Datumsformat
     # "%a %d.%m. %H:%M" bleibt in der Route (B19/§8.9). PHASEN_TEXT
     # wurde zu _phasen_text() (§8.12: t() nie auf Modulebene).
-    "lernwizard.titel": "Learning run",
+    "lernwizard.titel": "Run a session",
     "lernwizard.link_how": "How it works &#8230;",
     "lernwizard.dauer.lang": "{m} min {s} s",
     "lernwizard.dauer.kurz": "{s} s",
@@ -1415,10 +1417,10 @@ T = {
     "lernwizard.wizard.start_hinweis":
         "Clean-up switch for auto-collected unknowns: arrives with the "
         "naming stage.",
-    "lernwizard.wizard.knopf_letzte": "last {n}",
-    "lernwizard.wizard.knopf_alle": "ALL reachable",
+    "lernwizard.wizard.knopf_letzte": "Last {n}",
+    "lernwizard.wizard.knopf_alle": "All reachable",
     "lernwizard.wizard.attr_eigen": "own N",
-    "lernwizard.wizard.knopf_go": "go",
+    "lernwizard.wizard.knopf_go": "Search events",
     "lernwizard.wizard.scope_titel": "Scope (events, not days)",
     "lernwizard.wizard.scope_hinweis":
         "ALL walks the whole reachable history (bounded by Frigate's "
@@ -1502,7 +1504,7 @@ T = {
     "lernwizard.kachel.sammeln": "Collect &amp; sort",
     "kalib.titel": "Camera calibration",
     # --- zentrale Kamera-Uebersicht + globaler Rueckfall (31.08.)
-    "kalib.knopf": "Calibration",
+    "kalib.knopf": "Camera calibration",
     "kalib.knopf_tip": "Camera calibration: the bars for alerts, samples and the reference catalogue",
     "kalib.uebersicht.erklaerung": "One camera, one set of values. The quality scales differ from camera to camera — measured on a single setup, the median recognisability of one camera was more than twice that of another. Pick a camera to set its bars.",
     "kalib.uebersicht.leer": "No cameras yet",
@@ -1619,7 +1621,7 @@ T = {
     "lernwizard.k4.wiederholen":
         "Repeat every few days, or let the day view top up known people "
         "in between.",
-    "lernwizard.k4.knopf_faces": "Back to Faces",
+    "lernwizard.k4.knopf_faces": "Back to People",
     "lernwizard.k4.hinweis":
         "Named pictures become references and count for recognition "
         "right away.",
@@ -1677,7 +1679,7 @@ T = {
         "this run stays — its anchors remain available",
     # --------------------------------- Stufe 1: Einhang/Skelett (webui) ---
     "nav.bereich.activity": "Activity",
-    "nav.bereich.faces": "Faces",
+    "nav.bereich.faces": "People",
     "nav.bereich.learn": "Learn",
     "nav.bereich.person": "Body recognition",
     "nav.bereich.vision": "Vision",
@@ -1687,31 +1689,31 @@ T = {
     "nav.bereich.erkennungstest": "Recognition test",
     "nav.bereich.system": "System",
     "nav.heute": "Today",
-    "nav.durchgaenge": "Passes",
-    "nav.ereignisse": "Events",
-    "nav.faces": "Faces",
-    "nav.gesichter": "Known",
-    "nav.unbekannte": "Unknown",
-    "nav.qualitaet": "Quality",
-    "nav.lernlauf": "Face learning run",
-    "nav.anker": "Anchors",
-    "nav.lernen": "Suggestions",
+    "nav.durchgaenge": "Walk-throughs",
+    "nav.ereignisse": "Camera events",
+    "nav.faces": "Overview",
+    "nav.gesichter": "Face library",
+    "nav.unbekannte": "Unidentified visitors",
+    "nav.qualitaet": "Quality review",
+    "nav.lernlauf": "Run a session",
+    "nav.anker": "Review clusters",
+    "nav.lernen": "Faces to add",
     "nav.person": "Body images",
-    "nav.koerpernamen": "Named persons",
-    "nav.vision": "Vision detect",
-    "nav.live": "Live watchers",
-    "nav.live_alerts": "Live alerts",
-    "nav.erkennung": "Recognition",
+    "nav.koerpernamen": "Body names",
+    "nav.vision": "Vision checks",
+    "nav.live": "Watcher setup",
+    "nav.live_alerts": "Watcher findings",
+    "nav.erkennung": "Recognition setup",
     "nav.kameras": "Cameras",
-    "nav.benachrichtigungen": "Notifications",
-    "nav.areas": "Areas",
-    "nav.kette": "Recognition chain",
-    "nav.konfiguration": "Advanced",
-    "nav.erkennungstest": "Recognition test",
-    "nav.system": "System",
-    "nav.systemstat": "System stats",
-    "nav.sync_auswahl": "Frigate sync",
-    "nav.frigate": "Frigate",
+    "nav.benachrichtigungen": "Notification channels",
+    "nav.areas": "Property areas",
+    "nav.kette": "When each path runs",
+    "nav.konfiguration": "Advanced settings",
+    "nav.erkennungstest": "Test one pass",
+    "nav.system": "Status & backups",
+    "nav.systemstat": "Hardware & load",
+    "nav.sync_auswahl": "Reference sync",
+    "nav.frigate": "Frigate connection",
     "ui.fuss.log": "Service log",
     "ui.fuss.docs": "Docs",
     "ui.fuss.health": "health",
@@ -1793,7 +1795,7 @@ T = {
     "catchup.knopf": 'Catch up',
     "catchup.knopf.tooltip": 'Unprocessed events are waiting',
     "catchup.dlg.titel": 'Fetch unprocessed events',
-    "catchup.dlg.label_stunden": 'Go back',
+    "catchup.dlg.label_stunden": "Lookback hours",
     "catchup.dlg.wort_stunden": 'hours',
     "catchup.dlg.label_limit": 'At most',
     "catchup.dlg.wort_events": 'events',
@@ -1836,12 +1838,12 @@ T = {
     "js.sync.fortschritt": "{done}/{total} faces ({current}) {pct}%",
     "js.sync.fertig": "done: {ok} ok, {gate} skipped — reloading …",
     "js.sync.fehler": "sync failed: {grund}",
-    "js.syncauswahl.knopf": "Transfer {n} selected to Frigate",
+    "js.syncauswahl.knopf": "Send {n} to Frigate",
     "js.syncauswahl.nichts": "Nothing selected",
     "js.syncauswahl.nichts_klein": "nothing selected",
-    "js.syncauswahl.skip": "skip",
-    "js.syncauswahl.restore": "restore",
-    "js.syncauswahl.wieder": "offer again",
+    "js.syncauswahl.skip": "Skip",
+    "js.syncauswahl.restore": "Restore",
+    "js.syncauswahl.wieder": "Offer again",
     "js.syncauswahl.zurueck_laeuft": "putting it back …",
     "js.syncauswahl.frage": "Send {n} reference image(s) to Frigate?",
     "js.syncauswahl.fehl_knopf": "transfer failed",
@@ -2222,7 +2224,7 @@ T = {
     "livealerts.trigger.viele": "{n} triggers",
     "livealerts.kanal_keiner": "not sent (no channel)",
     "livealerts.keine_bilder": "no stored pictures",
-    "livealerts.titel": "Live watcher alerts",
+    "livealerts.titel": "Watcher findings",
     "livealerts.kopf.auftritte.eins": "{n} appearance",
     "livealerts.kopf.auftritte.viele": "{n} appearances",
     "livealerts.kopf.satz":
@@ -2414,13 +2416,13 @@ T = {
     "system.write.knopf_ro": "Read-only",
     # WIRD ZITIERT: setupwiz.restore.satz ("System → Configuration backup")
     # und der Wizard-Fertig-Block nennen die Seite woertlich englisch.
-    "system.titel": "System",
+    "system.titel": "Status & backups",
     "system.tools.titel": "Tools",
     "system.docs.titel": "Docs",
     "system.docs.link": "Documentation on GitHub",
     # --- routes/vision.py ---
     "vision.zeit.nie": "never",
-    "vision.titel": "Vision detect",
+    "vision.titel": "Vision checks",
     "vision.kopf.dirty": "not saved",
     "vision.hinweis.titel": "What you need for this",
     "vision.schalter.knopf_aus": "Turn off",
@@ -3640,7 +3642,7 @@ between.</p>""",
     "antwort.einspielen.frigate_fehlt":
         "frigate_url is not configured on this installation",
     # --------------------------------------------- routes/systemstat ---
-    "systemstat.titel": "System load",
+    "systemstat.titel": "Hardware & load",
     "systemstat.sub":
         "Total load of this machine. A new sample every {takt} seconds, kept "
         "for {stunden} hours. There is no split per process here: Frigate "
@@ -3754,8 +3756,8 @@ between.</p>""",
     "systemstat.grund.keine_anfragen":
         "no request has gone to Frigate yet since this service started",
     # --- routes/anwesenheit.py (.409, Anwesenheitsseite) ---
-    "anwesenheit.titel": "Presence",
-    "anwesenheit.knopf": "Presence",
+    "anwesenheit.titel": "Presence timeline",
+    "anwesenheit.knopf": "Presence timeline",
     "anwesenheit.knopf_tip": "Presence: who was seen on the property, quarter hour by quarter hour",
     "anwesenheit.kopf_satz": "One row per person, the day in quarter-hour cells. Red = confirmed present in that quarter hour (event analysis or live watcher, shown once). With cautious recognition only a few cells turn red — that is normal, not an error.",
     "anwesenheit.seit": "Recording since {datum}.",
@@ -3848,7 +3850,7 @@ between.</p>""",
     "gpu.speichern": 'Save',
     "gpu.neustart_noetig": 'Takes effect after the next service restart.',
     "gpu.messwerte": 'Measured on our machines: {worker} MB per compute thread, {erster} MB for the first live watcher (it carries the models) and about {weiterer} MB for each further one. Approximate values, not a promise. Analyses running side by side were fastest on {hw} at {n}; more did not get faster in our tests.',
-    "gpu.knopf": 'GPU',
+    "gpu.knopf": "Graphics card",
     "gpu.knopf_tip": 'Graphics card: what it carries, and how to divide it between analysis and live watchers',
     "gpu.gespeichert": 'Saved. Takes effect after the next restart.',
     "gpu.nicht_messbar": "An accelerator is in use, but its memory cannot be read from inside the container. Recognition does run on it, only the memory bars below are missing. On Intel systems this is normal: the driver's counters are not readable there without extra rights.",
@@ -3985,4 +3987,7 @@ between.</p>""",
     "koerpernamen.speichern": "Save",
     "koerpernamen.js.nicht": "Not done: {grund}",
     "koerpernamen.js.fehler": "No answer from the service. Reload the page.",
+    "nav.landmark.sektionen": "Sections",
+    "nav.landmark.seiten": "Pages in {bereich}",
+    "ui.skip": "Skip to content",
 }

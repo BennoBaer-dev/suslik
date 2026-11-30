@@ -128,7 +128,7 @@ def render(url, verbindung, kameras, sync_html, fr):
           'setTimeout(function(){location.reload()},6000);})'
           '.catch(function(e){st.textContent="' + t("frigate.js.fehler") + ' "+e;b.disabled=false;});}'
           '</script>')
-    return ('<h2 style="margin:2px 0 10px">Frigate</h2>'
+    return (f'<h2 style="margin:2px 0 10px">{t("frigate.titel")}</h2>'
             '<p class="dim" style="margin:0 0 14px">Everything about the '
             'connected Frigate in one place &mdash; the recognition itself '
             'runs on the <a href="/erkennung">Recognition</a> page.</p>'

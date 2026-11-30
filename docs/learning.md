@@ -67,7 +67,8 @@ images for person recognition are learned separately, see [person-recognition.md
 
 ## Settings worth knowing
 
-These are on the **Advanced** page in the **Configuration** menu. The defaults are deliberate starting
+These live under **Configuration → Advanced** (the Configuration menu holds Recognition,
+Cameras, Areas, Calibration, Notifications, Recognition chain, Recognition test and Advanced). The defaults are deliberate starting
 values; if a run does not feel right, this is where you tune it, one value at a time.
 
 | Key | What it does |
