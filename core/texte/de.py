@@ -4,8 +4,8 @@
 Reihenfolge; verbindliche Vorlage: begriffe_tabellen.md, DE-Abschnitt)."""
 T = {
     # ------------------------------------------------ routes/gesichter ---
-    "gesichter.titel": "Bekannte Personen",
-    "gesichter.kopf.knopf_lernen": "Personen anlernen",
+    "gesichter.titel": "Gesichtsbibliothek",
+    "gesichter.kopf.knopf_lernen": "Sitzung starten",
     "gesichter.kopf.hinweis_lernen":
         "geführter Lernlauf über deine eigenen Aufnahmen "
         "(Fundament-Stufe)",
@@ -17,11 +17,12 @@ T = {
     "gesichter.galerie.bildzahl": "{n} Bilder",
     "gesichter.galerie.gemischt": "Katalog wirkt gemischt",
     "gesichter.galerie.vorschlag": "{n} Vorschläge zum Entfernen",
-    "gesichter.galerie.knopf_entfernen": "entfernen",
-    "gesichter.galerie.knopf_aehnliche": "passende Gesichter suchen",
-    "gesichter.galerie.knopf_qs": "Qualitätscheck",
-    "gesichter.galerie.knopf_loeschen": "Person löschen…",
-    "gesichter.galerie.knopf_umbenennen": "Person umbenennen\u2026",
+    "gesichter.galerie.knopf_entfernen": "Foto entfernen",
+    "gesichter.galerie.knopf_entfernen_aria": "Foto {ref} von {person} entfernen",
+    "gesichter.galerie.knopf_aehnliche": "Treffer suchen",
+    "gesichter.galerie.knopf_qs": "Qualität prüfen",
+    "gesichter.galerie.knopf_loeschen": "Person löschen",
+    "gesichter.galerie.knopf_umbenennen": "Person umbenennen",
     "gesichter.galerie.hinweis_leer": "noch keine Bilder",
     "gesichter.upload.titel": "Foto hochladen",
     "gesichter.upload.attr_person": "bestehende Person…",
@@ -144,7 +145,7 @@ T = {
     "kameras.leer.hinweis": "Prüfe, ob suslik die Frigate-API erreicht.",
     "kameras.fuss.knopf_speichern": "Kameras speichern",
     # -------------------------------------------------- routes/lernen ---
-    "lernen.titel": "Vorschläge — Personen zum Anlernen",
+    "lernen.titel": "Gesichter zum Hinzufügen",
     "lernen.kopf.titel_offen": "Vorschläge ({n})",
     "lernen.leer.titel": "Keine offenen Anlern-Vorschläge.",
     "lernen.leer.hinweis":
@@ -203,7 +204,7 @@ T = {
     "areas.kettung.area": "ein Durchgang je Bereich",
     "areas.kettung.kamera": "jede Kamera für sich",
     # -------------------------------------- routes/benachrichtigungen ---
-    "benachrichtigungen.titel": "Meldungen",
+    "benachrichtigungen.titel": "Benachrichtigungskanäle",
     "benachrichtigungen.felder.secret_gesetzt":
         "•••• gespeichert — leer lassen behält den Wert",
     "benachrichtigungen.felder.secret_leer": "nicht gesetzt",
@@ -313,10 +314,10 @@ T = {
         "Konfidenzschwelle oder der Ausschnitt ist kleiner / weniger "
         "scharf — ein Blick entscheidet.",
     "aehnliche.vorschlaege.knopf_alle":
-        "Alle Empfohlenen übernehmen ({n})",
+        "Empfohlene hinzufügen ({n})",
     "aehnliche.vorschlaege.knopf_gewaehlt":
-        "Ausgewählte für {person} übernehmen",
-    "aehnliche.vorschlaege.knopf_neu": "erneut suchen",
+        "Ausgewählte hinzufügen",
+    "aehnliche.vorschlaege.knopf_neu": "Erneut suchen",
     "aehnliche.vorschlaege.fuss":
         "Stand {stand} · empfohlen = sicher {person} + "
         "Referenzqualität",
@@ -334,6 +335,7 @@ T = {
     "aehnliche.vorrat.auch_anker": "auch in einer Gesichtsgruppe",
     "aehnliche.vorrat.knopf_gewaehlt": "Ausgewählte zu {person} übernehmen",
     # ------------------------------------------------- routes/frigate ---
+    "frigate.titel": "Frigate-Verbindung",
     "frigate.verbindung.titel": "Verbindung",
     "frigate.verbindung.satz":
         "Mein Programm liest Events und Snapshots über die HTTP-API "
@@ -369,7 +371,7 @@ T = {
     # ------------------------------------------- routes/ereignisliste ---
     "ereignisliste.blaettern.neuer": "← neuere",
     "ereignisliste.blaettern.aelter": "ältere →",
-    "ereignisliste.titel": "Events",
+    "ereignisliste.titel": "Kamera-Ereignisse",
     "ereignisliste.filter.alle_areas": "alle Bereiche",
     "ereignisliste.filter.alle_kameras": "alle Kameras",
     "ereignisliste.filter.alle_personen": "alle Personen",
@@ -420,7 +422,7 @@ T = {
     "konfiguration.kette.grund_aus": "hier abgeschaltet",
     "konfiguration.kette.status_aus": "Status: läuft nicht ({grund})",
     "konfiguration.kette.zeile_kosten": "Kosten: {kosten}",
-    "konfiguration.kette.titel": "Erkennungskette",
+    "konfiguration.kette.titel": "Wann welcher Pfad läuft",
     "konfiguration.kette.satz":
         'Welche Erkenner laufen. Bedingung "nur_wenn_gesicht_leer": Der Schritt läuft nur, wenn der Gesichtspfad im '
         "ganzen Durchgang nicht alle bestätigen konnte, nie bei einem einzelnen Event. Die Kette beginnt immer mit dem "
@@ -540,9 +542,9 @@ T = {
     "lernanker.detail.skip_weiter": "Diese Gruppe überspringen",
     "lernanker.detail.skip_zurueck": "Überspringen — zurück zu den "
         "Gruppen",
-    "lernanker.detail.knopf_ja": "Ja, das ist {name}",
-    "lernanker.detail.knopf_andere": "Jemand anderes &#8230;",
-    "lernanker.detail.knopf_benennen_easy": "Diese Gruppe benennen &#8230;",
+    "lernanker.detail.knopf_ja": "{name} bestätigen",
+    "lernanker.detail.knopf_andere": "Andere Person wählen",
+    "lernanker.detail.knopf_benennen_easy": "Diese Gruppe benennen",
     "lernanker.detail.knopf_alle": "Alle Empfohlenen auswählen",
     "lernanker.detail.knopf_keine": "Alle abwählen",
     "lernanker.detail.attr_name": "Personenname (neu oder bestehend)",
@@ -564,14 +566,14 @@ T = {
         "Referenzen bleiben. Das lässt sich nicht rückgängig "
         "machen.",
     "lernanker.liste.knopf_alte":
-        "Alle alten Läufe löschen ({neuester} bleibt)",
+        "Alte Läufe löschen",
     "lernanker.liste.lauf_zeile":
         "Einen Lauf löschen — entfernt alle seine Gruppen und "
         "gesammelten Bilder endgültig (bereits übernommene "
         "Referenzen bleiben):",
     "lernanker.liste.verworfen":
         "{n} Gruppe(n) von dir gelöscht (Bilder weg, nur noch als Eintrag)",
-    "lernanker.titel": "Ankergruppen",
+    "lernanker.titel": "Cluster prüfen",
     "lernanker.liste.leer": "Noch keine Gruppen. Starte zuerst einen Lernlauf (Vorbereitung → Sammeln → Gruppierung).",
     "lernanker.liste.leer_link": "Lernlauf-Seite öffnen",
     "lernanker.liste.kopf":
@@ -594,8 +596,7 @@ T = {
         "Diese Gruppe löschen? Ihre Bilder werden entfernt, die ausstehende Benennung entfällt. Das lässt sich nicht rückgängig machen.",
     "lernanker.liste.knopf_verwerfen": "Löschen",
     # ---------------------------------------------- routes/syncauswahl ---
-    "syncauswahl.titel": "Durchsehen &amp; abgleichen — Referenzen "
-        "nach Frigate",
+    "syncauswahl.titel": "Referenzabgleich",
     "syncauswahl.kopf.satz":
         "Frigate lehnt Referenzen ohne erkennbares Gesicht ab. Diese Seite prüft das vorher, listet Kandidaten und "
         "sendet nur angehakte. Der Auto-Abgleich nutzt dieselbe Überspring-Liste.",
@@ -605,7 +606,7 @@ T = {
         "seine Gesichter sind die eine Hälfte des Vergleichs.",
     "syncauswahl.link_diagnose_auf": "Diagnose öffnen",
     "syncauswahl.link_diagnose": "Diagnose",
-    "syncauswahl.link_system": "zurück zu System",
+    "syncauswahl.link_system": "Zurück zu System",
     "syncauswahl.kachel.frigate_abgelehnt":
         "Frigate hat abgewiesen: {fehler}",
     "syncauswahl.kachel.pruefe": "prüfe …",
@@ -627,11 +628,11 @@ T = {
     "syncauswahl.geloescht.satz_export":
         "wurde unter genau diesem Namen gesendet und ist dort jetzt weg",
     "syncauswahl.geloescht.badge": "in Frigate gelöscht",
-    "syncauswahl.knopf_anbieten": "wieder anbieten",
+    "syncauswahl.knopf_anbieten": "Erneut anbieten",
     "syncauswahl.geloescht.attr_anbieten":
         "Zurück auf die Kandidatenliste — der nächste Abgleich "
         "(manuell oder automatisch) sendet es wieder",
-    "syncauswahl.geloescht.knopf_respekt": "Löschung respektieren",
+    "syncauswahl.geloescht.knopf_respekt": "Gelöschte beibehalten",
     "syncauswahl.geloescht.attr_respekt":
         "Merken, dass dieses Bild aus Frigate herausbleiben soll",
     "syncauswahl.api.badge": "{person} — früher gesendet",
@@ -684,8 +685,7 @@ T = {
         "suslik schreibt gerade nicht nach Frigate.",
     "syncauswahl.knopf_alle": "Alle auswählen",
     "syncauswahl.knopf_keine": "Alle abwählen",
-    "syncauswahl.knopf_transfer": "{n} Ausgewählte nach Frigate "
-        "übertragen",
+    "syncauswahl.knopf_transfer": "{n} an Frigate senden",
     "syncauswahl.leer.titel": "Nichts zu senden",
     "syncauswahl.leer.satz":
         "Jede Referenz hat Frigate entweder schon erreicht oder ist "
@@ -807,8 +807,8 @@ T = {
         "Frigate",
     "live.kachel.pill_fremd": "nicht in Frigate",
     "live.knopf_test": "Quellentest ausführen",
-    "live.knopf_enable": "Einschalten",
-    "live.knopf_disable": "Ausschalten",
+    "live.knopf_enable": "Überwachung aktivieren",
+    "live.knopf_disable": "Überwachung deaktivieren",
     "live.banner.kameraliste":
         "Die Frigate-Kameraliste ließ sich nicht lesen: {fehler}",
     "live.sperre.cpu_titel": "CPU-Modus",
@@ -820,7 +820,7 @@ T = {
         "infrage.",
     "live.sperre.cpu_only":
         "Auf dem reinen CPU-Image sind sie nicht verfügbar.",
-    "live.titel": "Live-Wächter",
+    "live.titel": "Wächter-Einrichtung",
     "live.intro": "Ein Wächter schaut einer Kamera live zu und meldet ein Gesicht, während die Person noch im Bild ist.",
     "live.intro_link": "So arbeiten Wächter",
     "live.marke.aktiv": "{n} aktiv",
@@ -836,7 +836,7 @@ T = {
     "live.warnung.satz": "Live {n} hat ungespeicherte Änderungen.",
     "live.warnung.speichern": "Speichern und wechseln",
     "live.warnung.verwerfen": "Verwerfen",
-    "live.warnung.bleiben": "Hier bleiben",
+    "live.warnung.bleiben": "Weiter bearbeiten",
     "live.kein_platz": "{kamera} hat keinen Platz, und alle Plätze sind belegt. Leere zuerst einen Platz.",
     "live.abschnitt.engine": "Engine und Auslastung",
     "live.leer.titel": "Keine Kameras gefunden.",
@@ -1125,7 +1125,7 @@ T = {
     "livekalib.js.lauf": "Lauf",
     "livekalib.js.aus": "aus",
     # ----------------------------------------------- routes/erkennung ---
-    "erkennung.titel": "Erkennung",
+    "erkennung.titel": "Erkennung einstellen",
     "erkennung.kopf.satz":
         "Die vier Wege, auf denen dein System jemanden erkennen kann "
         "— jeder als eigene Karte: schalten, sehen, dass es läuft, "
@@ -1203,7 +1203,7 @@ T = {
     "erkennung.save.offen": "Nicht gespeichert, Speichern startet den Dienst neu",
     "erkennung.save.offen_ohne_neustart": "Nicht gespeichert",
     # --------------------------------------------------- routes/faces ---
-    "faces.titel": "Gesichter",
+    "faces.titel": "Überblick",
     "faces.link_how": "So funktioniert es &#8230;",
     "faces.bekannt.titel": "Bekannte Personen",
     "faces.bekannt.knopf_verwalten": "Personen verwalten &#8230;",
@@ -1229,7 +1229,7 @@ T = {
     "faces.qualitaet.titel": "Bildqualität",
     "faces.qualitaet.stand":
         "zuletzt geprüft {wann} &middot; {n} Fund(e)",
-    "faces.qualitaet.knopf_check": "Qualitätscheck für meine Bilder",
+    "faces.qualitaet.knopf_check": "Fotoqualität prüfen",
     "faces.qualitaet.popup_satz":
         "Misst jedes Referenzbild neu (inkl. Gesichtsqualität) und sucht nach "
         "schwachen Bildern, Beinahe-Dubletten und verwechselten Gesichtern. "
@@ -1238,7 +1238,7 @@ T = {
     "faces.qualitaet.label_eine": "Eine Person:",
     "faces.qualitaet.knopf_start": "Qualitätscheck starten",
     "faces.qualitaet.knopf_abbrechen": "Abbrechen",
-    "faces.qualitaet.knopf_ergebnisse": "Letzte Ergebnisse &#8230;",
+    "faces.qualitaet.knopf_ergebnisse": "Vorherige Ergebnisse",
     "faces.qualitaet.satz": "Findet schwache oder verwechselte Bilder.",
     # ----------------------------------------------- routes/qualitaet ---
     "qualitaet.kopf.titel": "Qualität — Referenzen",
@@ -1315,7 +1315,7 @@ T = {
     "qualitaet.leer.titel": "Noch kein Qualitätscheck berechnet.",
     "qualitaet.leer.hinweis": "Klicke oben auf Jetzt neu prüfen.",
     # ---------------------------------------------- routes/lernwizard ---
-    "lernwizard.titel": "Lernlauf",
+    "lernwizard.titel": "Sitzung starten",
     "lernwizard.link_how": "So funktioniert es &#8230;",
     "lernwizard.dauer.lang": "{m} min {s} s",
     "lernwizard.dauer.kurz": "{s} s",
@@ -1353,10 +1353,10 @@ T = {
     "lernwizard.wizard.start_hinweis":
         "Aufräum-Schalter für automatisch gesammelte Unbekannte: "
         "kommt mit der Benennungs-Stufe.",
-    "lernwizard.wizard.knopf_letzte": "letzte {n}",
-    "lernwizard.wizard.knopf_alle": "ALLE erreichbaren",
+    "lernwizard.wizard.knopf_letzte": "Letzte {n}",
+    "lernwizard.wizard.knopf_alle": "Alle erreichbaren",
     "lernwizard.wizard.attr_eigen": "eigenes N",
-    "lernwizard.wizard.knopf_go": "los",
+    "lernwizard.wizard.knopf_go": "Ereignisse suchen",
     "lernwizard.wizard.scope_titel": "Umfang (Events, nicht Tage)",
     "lernwizard.wizard.scope_hinweis":
         "ALLE geht die ganze erreichbare Historie durch (begrenzt "
@@ -1435,7 +1435,7 @@ T = {
     "lernwizard.kachel.sammeln": "Sammeln &amp; sortieren",
     "kalib.titel": "Kamera-Kalibrierung",
     # --- zentrale Kamera-Uebersicht + globaler Rueckfall (31.08.)
-    "kalib.knopf": "Kalibrierung",
+    "kalib.knopf": "Kamerakalibrierung",
     "kalib.knopf_tip": "Kamera-Kalibrierung: die Latten für Meldungen, Vorrat und den Referenz-Katalog",
     "kalib.uebersicht.erklaerung": "Eine Kamera, ein Satz Werte. Die Güte-Skalen sind von Kamera zu Kamera verschieden — an einer einzigen Anlage gemessen lag die mittlere Erkennbarkeit der einen Kamera mehr als doppelt so hoch wie die der anderen. Wähle eine Kamera, um ihre Latten zu setzen.",
     "kalib.uebersicht.leer": "Noch keine Kameras",
@@ -1554,7 +1554,7 @@ T = {
     "lernwizard.k4.wiederholen":
         "Wiederhole das alle paar Tage, oder lass die Heute-Seite "
         "zwischendurch bekannte Personen auffüllen.",
-    "lernwizard.k4.knopf_faces": "Zurück zu Gesichter",
+    "lernwizard.k4.knopf_faces": "Zurück zu Personen",
     "lernwizard.k4.hinweis":
         "Benannte Bilder werden zu Referenzen und zählen sofort "
         "für die Erkennung.",
@@ -1615,7 +1615,7 @@ T = {
         "dieser Lauf bleibt — seine Anker bleiben verfügbar",
     # --------------------------------- Stufe 1: Einhang/Skelett (webui) ---
     "nav.bereich.activity": "Aktivität",
-    "nav.bereich.faces": "Gesichter",
+    "nav.bereich.faces": "Personen",
     "nav.bereich.learn": "Anlernen",
     "nav.bereich.person": "Körpererkennung",
     "nav.bereich.vision": "Vision",
@@ -1626,30 +1626,30 @@ T = {
     "nav.bereich.system": "System",
     "nav.heute": "Heute",
     "nav.durchgaenge": "Durchgänge",
-    "nav.ereignisse": "Events",
-    "nav.faces": "Gesichter",
-    "nav.gesichter": "Bekannte Personen",
-    "nav.unbekannte": "Unbekannte",
-    "nav.qualitaet": "Qualität",
-    "nav.lernlauf": "Gesichts-Lernlauf",
-    "nav.anker": "Anker",
-    "nav.lernen": "Vorschläge",
+    "nav.ereignisse": "Kamera-Ereignisse",
+    "nav.faces": "Überblick",
+    "nav.gesichter": "Gesichtsbibliothek",
+    "nav.unbekannte": "Unbekannte Besucher",
+    "nav.qualitaet": "Qualitätsprüfung",
+    "nav.lernlauf": "Lernlauf starten",
+    "nav.anker": "Cluster prüfen",
+    "nav.lernen": "Gesichter zum Hinzufügen",
     "nav.person": "Körperbilder",
-    "nav.koerpernamen": "Benannte Personen",
-    "nav.vision": "Vision-Erkennung",
-    "nav.live": "Live-Wächter",
-    "nav.live_alerts": "Live-Meldungen",
-    "nav.erkennung": "Erkennung",
+    "nav.koerpernamen": "Körpernamen",
+    "nav.vision": "Vision-Prüfungen",
+    "nav.live": "Wächter einrichten",
+    "nav.live_alerts": "Wächterbefunde",
+    "nav.erkennung": "Erkennung einstellen",
     "nav.kameras": "Kameras",
-    "nav.benachrichtigungen": "Meldungen",
-    "nav.areas": "Bereiche",
-    "nav.kette": "Erkennungskette",
-    "nav.konfiguration": "Erweitert",
-    "nav.erkennungstest": "Erkennungstest",
-    "nav.system": "System",
-    "nav.systemstat": "Systemstatistik",
-    "nav.sync_auswahl": "Frigate-Abgleich",
-    "nav.frigate": "Frigate",
+    "nav.benachrichtigungen": "Benachrichtigungskanäle",
+    "nav.areas": "Grundstücksbereiche",
+    "nav.kette": "Wann welcher Pfad läuft",
+    "nav.konfiguration": "Erweiterte Einstellungen",
+    "nav.erkennungstest": "Durchgang testen",
+    "nav.system": "Status & Sicherungen",
+    "nav.systemstat": "Hardware & Auslastung",
+    "nav.sync_auswahl": "Referenzabgleich",
+    "nav.frigate": "Frigate-Verbindung",
     "ui.fuss.log": "Dienst-Log",
     "ui.fuss.docs": "Doku",
     "ui.fuss.health": "health",
@@ -1731,7 +1731,7 @@ T = {
     "catchup.knopf": 'Nachholen',
     "catchup.knopf.tooltip": 'Unverarbeitete Ereignisse warten',
     "catchup.dlg.titel": 'Unverarbeitete Ereignisse holen',
-    "catchup.dlg.label_stunden": 'Zurück bis',
+    "catchup.dlg.label_stunden": "Rückblick in Stunden",
     "catchup.dlg.wort_stunden": 'Stunden',
     "catchup.dlg.label_limit": 'Höchstens',
     "catchup.dlg.wort_events": 'Ereignisse',
@@ -1765,12 +1765,12 @@ T = {
     "js.sync.fortschritt": "{done}/{total} Gesichter ({current}) {pct}%",
     "js.sync.fertig": "fertig: {ok} ok, {gate} übersprungen — Seite lädt neu …",
     "js.sync.fehler": "Abgleich fehlgeschlagen: {grund}",
-    "js.syncauswahl.knopf": "{n} Ausgewählte nach Frigate übertragen",
+    "js.syncauswahl.knopf": "{n} an Frigate senden",
     "js.syncauswahl.nichts": "Nichts ausgewählt",
     "js.syncauswahl.nichts_klein": "nichts ausgewählt",
-    "js.syncauswahl.skip": "überspringen",
-    "js.syncauswahl.restore": "zurückholen",
-    "js.syncauswahl.wieder": "wieder anbieten",
+    "js.syncauswahl.skip": "Überspringen",
+    "js.syncauswahl.restore": "Zurückholen",
+    "js.syncauswahl.wieder": "Erneut anbieten",
     "js.syncauswahl.zurueck_laeuft": "wird zurückgeholt …",
     "js.syncauswahl.frage": "{n} Referenzbild(er) nach Frigate senden?",
     "js.syncauswahl.fehl_knopf": "Übertragung fehlgeschlagen",
@@ -2163,7 +2163,7 @@ T = {
     "livealerts.trigger.viele": "{n} Trigger",
     "livealerts.kanal_keiner": "nicht gesendet (kein Kanal)",
     "livealerts.keine_bilder": "keine gespeicherten Bilder",
-    "livealerts.titel": "Live-Wächter-Meldungen",
+    "livealerts.titel": "Wächter-Funde",
     "livealerts.kopf.auftritte.eins": "{n} Auftritt",
     "livealerts.kopf.auftritte.viele": "{n} Auftritte",
     "livealerts.kopf.satz":
@@ -2349,14 +2349,14 @@ T = {
     "system.write.knopf_ro": "Nur-Lesen",
     # WIRD ZITIERT: setupwiz.restore.satz ("System → Konfigurations-
     # Backup"); wortgleich mit nav.system (Linktext==Seitentitel).
-    "system.titel": "System",
+    "system.titel": "Status & Sicherungen",
     "system.tools.titel": "Tools",
     "system.docs.titel": "Doku",
     "system.docs.link": "Dokumentation auf GitHub",
     # --- routes/vision.py ---
     "vision.zeit.nie": "nie",
     # Seitentitel wortgleich mit nav.vision (Linktext==Seitentitel).
-    "vision.titel": "Vision-Erkennung",
+    "vision.titel": "Vision-Prüfung",
     "vision.kopf.dirty": "nicht gespeichert",
     "vision.hinweis.titel": "Was du dafür brauchst",
     "vision.schalter.knopf_aus": "Ausschalten",
@@ -3617,7 +3617,7 @@ Personen zwischendurch auffüllen.</p>""",
     "antwort.einspielen.frigate_fehlt":
         "In dieser Installation ist keine frigate_url eingetragen",
     # --------------------------------------------- routes/systemstat ---
-    "systemstat.titel": "Systemauslastung",
+    "systemstat.titel": "Hardware & Last",
     "systemstat.sub":
         "Gesamtauslastung dieser Maschine. Alle {takt} Sekunden eine neue "
         "Messung, aufbewahrt werden {stunden} Stunden. Eine Aufteilung nach "
@@ -3732,8 +3732,8 @@ Personen zwischendurch auffüllen.</p>""",
     "systemstat.grund.keine_anfragen":
         "seit dem Start dieses Dienstes ging noch keine Anfrage an Frigate",
     # --- routes/anwesenheit.py (.409, Anwesenheitsseite) ---
-    "anwesenheit.titel": "Anwesenheit",
-    "anwesenheit.knopf": "Anwesenheit",
+    "anwesenheit.titel": "Anwesenheits-Zeitleiste",
+    "anwesenheit.knopf": "Anwesenheitsverlauf",
     "anwesenheit.knopf_tip": "Anwesenheit: wer wann auf dem Grundstück gesehen wurde, Viertelstunde für Viertelstunde",
     "anwesenheit.kopf_satz": "Eine Zeile je Person, der Tag in Viertelstunden-Zellen. Rot = in dieser Viertelstunde bestätigt da (Ereignis-Analyse oder Live-Wächter, einmal gezeigt). Bei zurückhaltender Erkennung werden nur wenige Zellen rot — das ist normal, kein Fehler.",
     "anwesenheit.seit": "Aufzeichnung seit {datum}.",
@@ -3826,7 +3826,7 @@ Personen zwischendurch auffüllen.</p>""",
     "gpu.speichern": 'Speichern',
     "gpu.neustart_noetig": 'Wirkt ab dem nächsten Dienststart.',
     "gpu.messwerte": 'Auf unseren Maschinen gemessen: {worker} MB je Rechenstrang, {erster} MB für den ersten Live-Wächter (er trägt die Modelle) und rund {weiterer} MB für jeden weiteren. Näherungswerte, keine Zusage. Gleichzeitige Analysen waren auf {hw} mit {n} gemessen am schnellsten; mehr wurde in unseren Tests nicht schneller.',
-    "gpu.knopf": 'GPU',
+    "gpu.knopf": "Grafikkarte",
     "gpu.knopf_tip": 'Grafikkarte: was sie trägt und wie man sie zwischen Analyse und Live-Wächtern aufteilt',
     "gpu.gespeichert": 'Gespeichert. Wirkt ab dem nächsten Neustart.',
     "gpu.nicht_messbar": 'Ein Beschleuniger ist im Einsatz, aber sein Speicher lässt sich aus dem Container heraus nicht auslesen. Die Erkennung läuft sehr wohl darauf, es fehlen nur die Speicherbalken unten. Auf Intel-Systemen ist das normal: die Zähler des Treibers sind dort ohne zusätzliche Rechte nicht lesbar.',
@@ -3964,4 +3964,7 @@ Personen zwischendurch auffüllen.</p>""",
     "koerpernamen.speichern": "Speichern",
     "koerpernamen.js.nicht": "Nicht ausgeführt: {grund}",
     "koerpernamen.js.fehler": "Keine Antwort vom Dienst. Seite neu laden.",
+    "nav.landmark.sektionen": "Bereiche",
+    "nav.landmark.seiten": "Seiten in {bereich}",
+    "ui.skip": "Zum Inhalt springen",
 }

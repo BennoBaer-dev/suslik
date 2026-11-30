@@ -5,8 +5,8 @@ Reihenfolge wie en.py; verbindliche Vorlage: begriffe_tabellen.md, IT-Abschnitt;
 Schluessel-Konvention <modul>.<block>.<rolle>, konzept_sprache.md v2)."""
 T = {
     # ------------------------------------------------ routes/gesichter ---
-    "gesichter.titel": "Persone conosciute",
-    "gesichter.kopf.knopf_lernen": "Apprendi le persone",
+    "gesichter.titel": "Libreria volti",
+    "gesichter.kopf.knopf_lernen": "Esegui una sessione",
     "gesichter.kopf.hinweis_lernen":
         "sessione di apprendimento guidata sulle tue registrazioni "
         "(fase di base)",
@@ -21,11 +21,12 @@ T = {
     "gesichter.galerie.bildzahl": "{n} immagini",
     "gesichter.galerie.gemischt": "il catalogo sembra misto",
     "gesichter.galerie.vorschlag": "{n} proposta/e di rimozione",
-    "gesichter.galerie.knopf_entfernen": "rimuovi",
-    "gesichter.galerie.knopf_aehnliche": "trova volti corrispondenti",
-    "gesichter.galerie.knopf_qs": "Controlla la qualità",
-    "gesichter.galerie.knopf_loeschen": "Elimina persona…",
-    "gesichter.galerie.knopf_umbenennen": "Rinomina persona\u2026",
+    "gesichter.galerie.knopf_entfernen": "Rimuovi foto",
+    "gesichter.galerie.knopf_entfernen_aria": "Rimuovi foto {ref} di {person}",
+    "gesichter.galerie.knopf_aehnliche": "Trova corrispondenze",
+    "gesichter.galerie.knopf_qs": "Controlla qualità",
+    "gesichter.galerie.knopf_loeschen": "Elimina persona",
+    "gesichter.galerie.knopf_umbenennen": "Rinomina persona",
     "gesichter.galerie.hinweis_leer": "ancora nessuna immagine",
     "gesichter.upload.titel": "Carica foto",
     "gesichter.upload.attr_person": "persona esistente…",
@@ -142,7 +143,7 @@ T = {
         "Controlla che suslik possa raggiungere l’API di Frigate.",
     "kameras.fuss.knopf_speichern": "Salva telecamere",
     # -------------------------------------------------- routes/lernen ---
-    "lernen.titel": "Suggerimenti — persone da registrare",
+    "lernen.titel": "Volti da aggiungere",
     "lernen.kopf.titel_offen": "Suggerimenti ({n})",
     "lernen.leer.titel": "Nessun suggerimento di registrazione in sospeso.",
     "lernen.leer.hinweis":
@@ -218,7 +219,7 @@ T = {
     # Karten-Titel Pushover/Telegram/MQTT sind reine Produktnamen; die
     # Option-WERTE aus/ha/direkt/beide und video/bild sind Config-Werte
     # (technische Bezeichner), nur ihre Erklaerzeile ist Text.
-    "benachrichtigungen.titel": "Notifiche",
+    "benachrichtigungen.titel": "Canali di notifica",
     "benachrichtigungen.felder.secret_gesetzt":
         "•••• memorizzato — lascia vuoto per mantenerlo",
     "benachrichtigungen.felder.secret_leer": "non impostato",
@@ -328,9 +329,9 @@ T = {
         "Chiaramente questa persona, ma la corrispondenza è sotto la "
         "soglia di confidenza oppure il ritaglio è più piccolo o meno "
         "nitido — decide un’occhiata.",
-    "aehnliche.vorschlaege.knopf_alle": "Applica tutti i consigliati ({n})",
-    "aehnliche.vorschlaege.knopf_gewaehlt": "Applica i selezionati a {person}",
-    "aehnliche.vorschlaege.knopf_neu": "cerca di nuovo",
+    "aehnliche.vorschlaege.knopf_alle": "Aggiungi consigliati ({n})",
+    "aehnliche.vorschlaege.knopf_gewaehlt": "Aggiungi selezionati",
+    "aehnliche.vorschlaege.knopf_neu": "Cerca di nuovo",
     "aehnliche.vorschlaege.fuss":
         "aggiornato al {stand} · consigliato = {person} con sicurezza + "
         "qualità da riferimento",
@@ -356,6 +357,7 @@ T = {
     # tragen \\u-Escape-Folgen im JS-Quelltext und warten auf den
     # window.T-Weg (Stufe 1). HTML-Entities (&mdash; &rsquo; &amp;) in
     # Werten sind Byte-Treue zum Original.
+    "frigate.titel": "Connessione a Frigate",
     "frigate.verbindung.titel": "Connessione",
     "frigate.verbindung.satz":
         "Il mio programma legge eventi e istantanee dal tuo Frigate "
@@ -395,7 +397,7 @@ T = {
     # Tranche); das Datumsformat %d.%m bleibt in der Route (B19-Stufe).
     "ereignisliste.blaettern.neuer": "← più recenti",
     "ereignisliste.blaettern.aelter": "più vecchi →",
-    "ereignisliste.titel": "Eventi",
+    "ereignisliste.titel": "Eventi telecamera",
     "ereignisliste.filter.alle_areas": "tutte le aree",
     "ereignisliste.filter.alle_kameras": "tutte le telecamere",
     "ereignisliste.filter.alle_personen": "tutte le persone",
@@ -456,7 +458,7 @@ T = {
     "konfiguration.kette.grund_aus": "disattivato qui",
     "konfiguration.kette.status_aus": "stato: non in funzione ({grund})",
     "konfiguration.kette.zeile_kosten": "costo: {kosten}",
-    "konfiguration.kette.titel": "Catena di riconoscimento",
+    "konfiguration.kette.titel": "Quando parte ogni flusso",
     "konfiguration.kette.satz":
         "Quali riconoscitori sono attivi e in quale ordine. La condizione "
         "\"nur_wenn_gesicht_leer\" significa: il passo si attiva solo "
@@ -589,10 +591,10 @@ T = {
         "limite per prospettiva raggiunto ({k} tenuti)",
     "lernanker.detail.skip_weiter": "Salta questo gruppo",
     "lernanker.detail.skip_zurueck": "Salta — torna ai gruppi",
-    "lernanker.detail.knopf_ja": "Sì, è {name}",
-    "lernanker.detail.knopf_andere": "Qualcun altro &#8230;",
+    "lernanker.detail.knopf_ja": "Conferma {name}",
+    "lernanker.detail.knopf_andere": "Scegli un'altra persona",
     "lernanker.detail.knopf_benennen_easy":
-        "Dai un nome a questo gruppo &#8230;",
+        "Dai un nome a questo gruppo",
     "lernanker.detail.knopf_alle": "Seleziona tutti i consigliati",
     "lernanker.detail.knopf_keine": "Deseleziona tutto",
     "lernanker.detail.attr_name": "nome della persona (nuovo o esistente)",
@@ -612,14 +614,14 @@ T = {
         "recente {neuester}. I riferimenti già acquisiti nel "
         "riconoscimento restano. Non si può annullare.",
     "lernanker.liste.knopf_alte":
-        "Elimina tutte le vecchie sessioni (mantieni {neuester})",
+        "Elimina vecchie esecuzioni",
     "lernanker.liste.lauf_zeile":
         "Elimina una sessione — rimuove definitivamente tutti i suoi "
         "gruppi e le immagini estratte (i riferimenti già acquisiti "
         "restano):",
     "lernanker.liste.verworfen":
         "{n} gruppi eliminati da te (immagini rimosse, restano solo come voce)",
-    "lernanker.titel": "Gruppi di ancore",
+    "lernanker.titel": "Rivedi cluster",
     "lernanker.liste.leer":
         "Non ci sono ancore — le costruisce una sessione di "
         "apprendimento (Preparazione → Estrazione → Raggruppamento).",
@@ -650,7 +652,7 @@ T = {
     # <a>-Link mitten im Satz (Read-only-Karte, "… more (full list in the
     # diagnosis)") bleiben literal; die Zaehler-Hauptzeile beginnt nach
     # der <b>-Zahl (Split an der Markup-Grenze — neue Gattung §8).
-    "syncauswahl.titel": "Rivedi &amp; sincronizza — riferimenti verso Frigate",
+    "syncauswahl.titel": "Sincronizzazione riferimenti",
     "syncauswahl.kopf.satz":
         "Frigate rifiuta i riferimenti senza un volto rilevabile. Questa pagina lo controlla prima, mostra i candidati "
         "e invia solo quelli selezionati. La sincronizzazione automatica usa la stessa lista di esclusione.",
@@ -660,7 +662,7 @@ T = {
         "suo archivio di volti è una metà del confronto.",
     "syncauswahl.link_diagnose_auf": "apri la diagnosi",
     "syncauswahl.link_diagnose": "diagnosi",
-    "syncauswahl.link_system": "torna a Sistema",
+    "syncauswahl.link_system": "Torna a Sistema",
     "syncauswahl.kachel.frigate_abgelehnt": "Frigate ha rifiutato: {fehler}",
     "syncauswahl.kachel.pruefe": "controllo in corso …",
     "syncauswahl.kachel.vorpruefung_ok": "controllo preliminare ok",
@@ -682,11 +684,11 @@ T = {
         "era stata inviata esattamente con questo nome e lì ora non "
         "c’è più",
     "syncauswahl.geloescht.badge": "eliminata in Frigate",
-    "syncauswahl.knopf_anbieten": "proponi di nuovo",
+    "syncauswahl.knopf_anbieten": "Proponi di nuovo",
     "syncauswahl.geloescht.attr_anbieten":
         "Rimettila nella lista dei candidati — la prossima "
         "sincronizzazione (manuale o automatica) la invia di nuovo",
-    "syncauswahl.geloescht.knopf_respekt": "rispetta l’eliminazione",
+    "syncauswahl.geloescht.knopf_respekt": "Mantieni eliminati",
     "syncauswahl.geloescht.attr_respekt":
         "Ricorda che questa immagine deve restare fuori da Frigate",
     "syncauswahl.api.badge": "{person} — inviata in precedenza",
@@ -741,7 +743,7 @@ T = {
         "suslik al momento non scrive su Frigate.",
     "syncauswahl.knopf_alle": "Seleziona tutto",
     "syncauswahl.knopf_keine": "Deseleziona tutto",
-    "syncauswahl.knopf_transfer": "Trasferisci {n} selezionati a Frigate",
+    "syncauswahl.knopf_transfer": "Invia {n} a Frigate",
     "syncauswahl.leer.titel": "Niente da inviare",
     "syncauswahl.leer.satz":
         "Ogni riferimento è già arrivato a Frigate oppure è deselezionato.",
@@ -877,8 +879,8 @@ T = {
         "impostata qui, ma questa telecamera al momento non è in Frigate",
     "live.kachel.pill_fremd": "non in Frigate",
     "live.knopf_test": "Esegui test sorgente",
-    "live.knopf_enable": "Attiva",
-    "live.knopf_disable": "Disattiva",
+    "live.knopf_enable": "Attiva sorveglianza",
+    "live.knopf_disable": "Disattiva sorveglianza",
     "live.banner.kameraliste":
         "Impossibile leggere l’elenco telecamere di Frigate: {fehler}",
     "live.sperre.cpu_titel": "Modalità CPU",
@@ -890,7 +892,7 @@ T = {
         "rocm).",
     "live.sperre.cpu_only":
         "Non sono disponibili sull’immagine solo CPU.",
-    "live.titel": "Sentinelle live",
+    "live.titel": "Configurazione sorveglianza",
     "live.intro": "Una sentinella guarda una telecamera dal vivo e segnala un volto mentre la persona è ancora nell’immagine.",
     "live.intro_link": "Come funzionano le sentinelle",
     "live.marke.aktiv": "{n} attive",
@@ -906,7 +908,7 @@ T = {
     "live.warnung.satz": "Live {n} ha modifiche non salvate.",
     "live.warnung.speichern": "Salva e cambia",
     "live.warnung.verwerfen": "Scarta",
-    "live.warnung.bleiben": "Resta qui",
+    "live.warnung.bleiben": "Continua a modificare",
     "live.kein_platz": "{kamera} non ha un posto e tutti i posti sono occupati. Svuota prima un posto.",
     "live.abschnitt.engine": "Motore e carico",
     "live.leer.titel": "Nessuna telecamera trovata.",
@@ -1208,7 +1210,7 @@ T = {
     # ('changed — Save + restart applies it' u. a.) warten auf window.T
     # (Stufe 1). p_erkl/v_erkl sind Whitelist-DATEN mit [:180]-Slice —
     # Slice-vor-Format-Stelle (§8.14), nur markiert.
-    "erkennung.titel": "Riconoscimento",
+    "erkennung.titel": "Regola il riconoscimento",
     "erkennung.kopf.satz":
         "I quattro modi in cui il tuo sistema può riconoscere qualcuno "
         "— ognuno ha la sua scheda: attivalo, controlla che funzioni, "
@@ -1293,7 +1295,7 @@ T = {
     # Satz traegt einen <a>-Link mitten im Satz (t_html-Weg spaeterer
     # Stufen). Das Datumsformat %d.%m. %H:%M der Stand-Zeile bleibt in
     # der Route (B19/§8.9); {wann}/{n} kommen vorformatiert (§8.8).
-    "faces.titel": "Volti",
+    "faces.titel": "Panoramica",
     "faces.link_how": "Come funziona &#8230;",
     "faces.bekannt.titel": "Persone conosciute",
     "faces.bekannt.knopf_verwalten": "Gestisci le persone &#8230;",
@@ -1320,7 +1322,7 @@ T = {
     "faces.qualitaet.stand": "ultimo controllo {wann} &middot; {n} segnalazioni",
     # EIN Schluessel fuer Popup-Titel UND grossen Knopf (wortgleich im
     # Original — bewusste Wiederverwendung, kein Duplikat).
-    "faces.qualitaet.knopf_check": "Controlla la qualità delle mie immagini",
+    "faces.qualitaet.knopf_check": "Controlla qualità foto",
     "faces.qualitaet.popup_satz":
         "Rimisura ogni immagine di riferimento (inclusa la qualità del volto) e "
         "cerca quelle deboli, i quasi-duplicati e i volti scambiati. Richiede "
@@ -1329,7 +1331,7 @@ T = {
     "faces.qualitaet.label_eine": "Una persona:",
     "faces.qualitaet.knopf_start": "Avvia controllo",
     "faces.qualitaet.knopf_abbrechen": "Annulla",
-    "faces.qualitaet.knopf_ergebnisse": "Ultimi risultati &#8230;",
+    "faces.qualitaet.knopf_ergebnisse": "Risultati precedenti",
     "faces.qualitaet.satz": "Trova immagini deboli o scambiate.",
     # ----------------------------------------------- routes/qualitaet ---
     # NICHT eingezogen (bewusst, Stufe-0-Grenzen): der Luecken-Block
@@ -1432,7 +1434,7 @@ T = {
     # _PHASEN_KEYS sind fortschritt-Dict-KEYS (Kennungen); Datumsformat
     # "%a %d.%m. %H:%M" bleibt in der Route (B19/§8.9). PHASEN_TEXT
     # wurde zu _phasen_text() (§8.12: t() nie auf Modulebene).
-    "lernwizard.titel": "Sessione di apprendimento",
+    "lernwizard.titel": "Esegui una sessione",
     "lernwizard.link_how": "Come funziona &#8230;",
     "lernwizard.dauer.lang": "{m} min {s} s",
     "lernwizard.dauer.kurz": "{s} s",
@@ -1471,10 +1473,10 @@ T = {
     "lernwizard.wizard.start_hinweis":
         "Interruttore di pulizia per gli sconosciuti estratti in "
         "automatico: arriva con la fase di denominazione.",
-    "lernwizard.wizard.knopf_letzte": "ultimi {n}",
-    "lernwizard.wizard.knopf_alle": "TUTTI i raggiungibili",
+    "lernwizard.wizard.knopf_letzte": "Ultimi {n}",
+    "lernwizard.wizard.knopf_alle": "Tutti i raggiungibili",
     "lernwizard.wizard.attr_eigen": "N personalizzato",
-    "lernwizard.wizard.knopf_go": "vai",
+    "lernwizard.wizard.knopf_go": "Cerca eventi",
     "lernwizard.wizard.scope_titel": "Ambito (eventi, non giorni)",
     "lernwizard.wizard.scope_hinweis":
         "TUTTI percorre l’intera cronologia raggiungibile (limitata "
@@ -1558,7 +1560,7 @@ T = {
     "lernwizard.kachel.sammeln": "Estrai &amp; raggruppa",
     "kalib.titel": "Calibrazione delle telecamere",
     # --- zentrale Kamera-Uebersicht + globaler Rueckfall (31.08.)
-    "kalib.knopf": "Calibrazione",
+    "kalib.knopf": "Calibrazione delle telecamere",
     "kalib.knopf_tip": "Calibrazione delle telecamere: le soglie per avvisi, campioni e catalogo dei riferimenti",
     "kalib.uebersicht.erklaerung": "Una telecamera, un insieme di valori. Le scale di qualità cambiano da telecamera a telecamera — misurato su un solo impianto, la riconoscibilità mediana di una telecamera era più del doppio di quella di un'altra. Scegli una telecamera per impostarne le soglie.",
     "kalib.uebersicht.leer": "Ancora nessuna telecamera",
@@ -1677,7 +1679,7 @@ T = {
     "lernwizard.k4.wiederholen":
         "Ripeti ogni pochi giorni, oppure lascia che nel frattempo la "
         "vista del giorno integri le persone conosciute.",
-    "lernwizard.k4.knopf_faces": "Torna a Volti",
+    "lernwizard.k4.knopf_faces": "Torna a Persone",
     "lernwizard.k4.hinweis":
         "Le immagini nominate diventano riferimenti e contano subito "
         "per il riconoscimento.",
@@ -1736,41 +1738,41 @@ T = {
         "questa sessione resta — le sue ancore rimangono disponibili",
     # --------------------------------- Stufe 1: Einhang/Skelett (webui) ---
     "nav.bereich.activity": "Attività",
-    "nav.bereich.faces": "Volti",
+    "nav.bereich.faces": "Persone",
     "nav.bereich.learn": "Apprendimento",
-    "nav.bereich.person": "Riconoscimento del corpo",
+    "nav.bereich.person": 'Riconoscimento corporale',
     "nav.bereich.vision": "Visione",
-    "nav.bereich.live": "Live",
-    "nav.bereich.frigate": "Frigate",
+    "nav.bereich.live": 'Live',
+    "nav.bereich.frigate": 'Frigate',
     "nav.bereich.configuration": "Configurazione",
     "nav.bereich.erkennungstest": "Test di riconoscimento",
     "nav.bereich.system": "Sistema",
     "nav.heute": "Oggi",
-    "nav.durchgaenge": "Passaggi",
-    "nav.ereignisse": "Eventi",
-    "nav.faces": "Volti",
-    "nav.gesichter": "Conosciuti",
-    "nav.unbekannte": "Sconosciuti",
-    "nav.qualitaet": "Qualità",
-    "nav.lernlauf": "Apprendimento dei volti",
-    "nav.anker": "Ancore",
-    "nav.lernen": "Suggerimenti",
+    "nav.durchgaenge": "Percorsi",
+    "nav.ereignisse": "Eventi della telecamera",
+    "nav.faces": "Panoramica",
+    "nav.gesichter": "Libreria dei volti",
+    "nav.unbekannte": "Visitatori non identificati",
+    "nav.qualitaet": "Revisione della qualità",
+    "nav.lernlauf": "Avvia una sessione",
+    "nav.anker": "Rivedere i raggruppamenti",
+    "nav.lernen": "Volti da aggiungere",
     "nav.person": "Immagini del corpo",
-    "nav.koerpernamen": "Persone con nome",
-    "nav.vision": "Rilevamento visione",
-    "nav.live": "Sentinelle live",
-    "nav.live_alerts": "Avvisi live",
-    "nav.erkennung": "Riconoscimento",
+    "nav.koerpernamen": "Nomi dei corpi",
+    "nav.vision": "Controlli della visione",
+    "nav.live": "Configura le sentinelle",
+    "nav.live_alerts": "Risultati delle sentinelle",
+    "nav.erkennung": "Regola il riconoscimento",
     "nav.kameras": "Telecamere",
-    "nav.benachrichtigungen": "Notifiche",
-    "nav.areas": "Aree",
-    "nav.kette": "Catena di riconoscimento",
-    "nav.konfiguration": "Avanzate",
-    "nav.erkennungstest": "Test di riconoscimento",
-    "nav.system": "Sistema",
-    "nav.systemstat": "Statistiche di sistema",
-    "nav.sync_auswahl": "Sincronizzazione Frigate",
-    "nav.frigate": "Frigate",
+    "nav.benachrichtigungen": "Canali di notifica",
+    "nav.areas": "Aree della proprietà",
+    "nav.kette": "Quando parte ogni flusso",
+    "nav.konfiguration": "Impostazioni avanzate",
+    "nav.erkennungstest": "Prova di un passaggio",
+    "nav.system": "Stato e backup",
+    "nav.systemstat": "Hardware e carico",
+    "nav.sync_auswahl": "Sincronizzazione dei riferimenti",
+    "nav.frigate": "Connessione a Frigate",
     "ui.fuss.log": "Log del servizio",
     "ui.fuss.docs": "Documentazione",
     "ui.fuss.health": "health",
@@ -1853,7 +1855,7 @@ T = {
     "catchup.knopf": 'Recupera',
     "catchup.knopf.tooltip": 'Eventi non elaborati in attesa',
     "catchup.dlg.titel": 'Recupera gli eventi non elaborati',
-    "catchup.dlg.label_stunden": 'Torna indietro di',
+    "catchup.dlg.label_stunden": "Ore di retrospettiva",
     "catchup.dlg.wort_stunden": 'ore',
     "catchup.dlg.label_limit": 'Al massimo',
     "catchup.dlg.wort_events": 'eventi',
@@ -1887,12 +1889,12 @@ T = {
     "js.sync.fortschritt": "{done}/{total} volti ({current}) {pct}%",
     "js.sync.fertig": "fatto: {ok} ok, {gate} saltati — la pagina si ricarica …",
     "js.sync.fehler": "sincronizzazione non riuscita: {grund}",
-    "js.syncauswahl.knopf": "Trasferisci {n} selezionate a Frigate",
+    "js.syncauswahl.knopf": "Invia {n} a Frigate",
     "js.syncauswahl.nichts": "Nessuna selezione",
     "js.syncauswahl.nichts_klein": "nessuna selezione",
-    "js.syncauswahl.skip": "salta",
-    "js.syncauswahl.restore": "ripristina",
-    "js.syncauswahl.wieder": "riproponi",
+    "js.syncauswahl.skip": "Salta",
+    "js.syncauswahl.restore": "Ripristina",
+    "js.syncauswahl.wieder": "Proponi di nuovo",
     "js.syncauswahl.zurueck_laeuft": "ripropongo …",
     "js.syncauswahl.frage": "Inviare {n} immagine/i di riferimento a Frigate?",
     "js.syncauswahl.fehl_knopf": "trasferimento non riuscito",
@@ -2299,7 +2301,7 @@ T = {
     "livealerts.trigger.viele": "{n} trigger",
     "livealerts.kanal_keiner": "non inviato (nessun canale)",
     "livealerts.keine_bilder": "nessuna immagine salvata",
-    "livealerts.titel": "Avvisi delle sentinelle live",
+    "livealerts.titel": "Risultati sorveglianza",
     "livealerts.kopf.auftritte.eins": "{n} apparizione",
     "livealerts.kopf.auftritte.viele": "{n} apparizioni",
     "livealerts.kopf.satz":
@@ -2493,13 +2495,13 @@ T = {
     "system.write.knopf_rw": "Attiva la scrittura",
     "system.write.knopf_ro": "Sola lettura",
     # WIRD ZITIERT: setupwiz.restore.satz — wortgleich mit nav.system.
-    "system.titel": "Sistema",
+    "system.titel": "Stato e backup",
     "system.tools.titel": "Strumenti",
     "system.docs.titel": "Documentazione",
     "system.docs.link": "Documentazione su GitHub",
     # --- routes/vision.py ---
     "vision.zeit.nie": "mai",
-    "vision.titel": "Rilevamento visione",
+    "vision.titel": "Controlli visione",
     "vision.kopf.dirty": "non salvato",
     "vision.hinweis.titel": "Cosa ti serve per questo",
     "vision.schalter.knopf_aus": "Disattiva",
@@ -3788,7 +3790,7 @@ vista del giorno integri le persone conosciute.</p>""",
     "antwort.einspielen.frigate_fehlt":
         "In questa installazione non è configurato nessun frigate_url",
     # --------------------------------------------- routes/systemstat ---
-    "systemstat.titel": "Carico del sistema",
+    "systemstat.titel": "Hardware e carico",
     "systemstat.sub":
         "Carico complessivo di questa macchina. Una nuova misura ogni "
         "{takt} secondi, conservate {stunden} ore. Qui non c\u2019è una "
@@ -3908,8 +3910,8 @@ vista del giorno integri le persone conosciute.</p>""",
         "dall'avvio di questo servizio non è ancora partita nessuna "
         "richiesta verso Frigate",
     # --- routes/anwesenheit.py (.409, Anwesenheitsseite) ---
-    "anwesenheit.titel": "Presenza",
-    "anwesenheit.knopf": "Presenza",
+    "anwesenheit.titel": "Cronologia presenze",
+    "anwesenheit.knopf": "Cronologia delle presenze",
     "anwesenheit.knopf_tip": "Presenza: chi è stato visto sulla proprietà, quarto d'ora per quarto d'ora",
     "anwesenheit.kopf_satz": "Una riga per persona, la giornata in celle da un quarto d'ora. Rosso = presenza confermata in quel quarto d'ora (analisi degli eventi o sorvegliante live, mostrata una sola volta). Con un riconoscimento prudente solo poche celle diventano rosse: è normale, non un errore.",
     "anwesenheit.seit": "Registrazione dal {datum}.",
@@ -4002,7 +4004,7 @@ vista del giorno integri le persone conosciute.</p>""",
     "gpu.speichern": "Salva",
     "gpu.neustart_noetig": "Ha effetto dal prossimo riavvio del servizio.",
     "gpu.messwerte": "Misurato sulle nostre macchine: {worker} MB per thread di calcolo, {erster} MB per la prima sentinella live (porta i modelli) e circa {weiterer} MB per ogni ulteriore. Valori approssimativi, non una promessa. Le analisi in parallelo sono risultate più veloci su {hw} con {n}; di più non è risultato più veloce nelle nostre prove.",
-    "gpu.knopf": "GPU",
+    "gpu.knopf": "Scheda grafica",
     "gpu.knopf_tip": "Scheda grafica: cosa regge e come dividerla tra analisi e sentinelle live",
     "gpu.gespeichert": "Salvato. Ha effetto dal prossimo riavvio.",
     "gpu.nicht_messbar": "Un acceleratore è in uso, ma la sua memoria non è leggibile dall'interno del contenitore. Il riconoscimento gira eccome su di esso, mancano solo le barre di memoria qui sotto. Sui sistemi Intel è normale: i contatori del driver non sono leggibili senza permessi aggiuntivi.",
@@ -4139,4 +4141,7 @@ vista del giorno integri le persone conosciute.</p>""",
     "koerpernamen.speichern": "Salva",
     "koerpernamen.js.nicht": "Non eseguito: {grund}",
     "koerpernamen.js.fehler": "Nessuna risposta dal servizio. Ricarica la pagina.",
+    "nav.landmark.sektionen": "Sezioni",
+    "nav.landmark.seiten": "Pagine in {bereich}",
+    "ui.skip": "Vai al contenuto",
 }

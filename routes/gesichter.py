@@ -57,6 +57,7 @@ def render(personen, data_dir, gefiltert=False, alle=None, pruefung=None):
             # steht im style, der Umbruch bleibt also gleich).
             f'style="height:82px;border-radius:4px;display:block" loading="lazy">'
             f'<button class="gtb" style="font-size:10px;padding:0 6px;margin-top:2px" '
+            f'aria-label="{html.escape(t("gesichter.galerie.knopf_entfernen_aria", ref=b, person=pp), quote=True)}" '
             f'onclick="refEntfernen(\'{_js(pp)}\',\'{_js(b)}\',this)">'
             f'{t("gesichter.galerie.knopf_entfernen")}</button></span>' for b in bil)
         _pe = (pruefung or {}).get(pp) or {}
@@ -81,6 +82,7 @@ def render(personen, data_dir, gefiltert=False, alle=None, pruefung=None):
             # die Handlung dort, wo das Ding steht, das sie aendert. Die
             # roten/grauen Knoepfe rechts betreffen die BILDER der Person.
             f'<button class="gtb" title="{t("gesichter.galerie.knopf_umbenennen")}" '
+            f'aria-label="{html.escape(t("gesichter.galerie.knopf_umbenennen"), quote=True)} {html.escape(pp, quote=True)}" '
             f'style="font-size:11px;padding:0 5px" '
             f'onclick="personUmbenennen(\'{_js(pp)}\',this)">&#9998;</button> — '
             f'{t("gesichter.galerie.bildzahl", n=len(bil))}{_marken} &nbsp; '
@@ -91,6 +93,7 @@ def render(personen, data_dir, gefiltert=False, alle=None, pruefung=None):
             f'<button class="gtb" onclick="qsPerson(\'{_js(pp)}\',this)">'
             f'{t("gesichter.galerie.knopf_qs")}</button> '
             f'<button class="gtb" style="color:var(--crit);border-color:var(--crit)" '
+            f'aria-label="{html.escape(t("gesichter.galerie.knopf_loeschen"), quote=True)} {html.escape(pp, quote=True)}" '
             f'onclick="personLoeschen(\'{_js(pp)}\',this)">'
             f'{t("gesichter.galerie.knopf_loeschen")}</button>'
             f'<div style="margin-top:8px">'

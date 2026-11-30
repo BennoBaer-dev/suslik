@@ -6,21 +6,21 @@ their camera streams and react while the person is still in the picture, and the
 analysis runs as Frigate produces person events.
 
 ## The web UI
-The UI has **ten sections** (top bar): **Activity** (Today, Passes, Events, Unknown),
-**Faces** (Known, Unknown, Quality), **Learn** (Face learning run, Anchors, Suggestions),
-**Body recognition** (Body images and Named persons, the pages of the body-recognition path; see
-[person-recognition.md](person-recognition.md)), **Vision** (vision detect, parked in this
-version: the page says why), **Live** (Live watchers, Live alerts; see
-[live-watchers.md](live-watchers.md)), **Frigate** (Frigate and Frigate sync, the
-class-by-class comparison with Frigate's own face library), **Configuration** (Recognition,
-Cameras, Notifications, Areas, Recognition chain, Advanced), **Recognition test** and
-**System** (System, System stats). Easy mode hides some sub-pages; the tiles on each section's
-start page lead there.
+The top bar has **six sections**, each with its pages in a row beneath it: **Activity**
+(Today / Passes / Events / Presence), **Faces** (your reference library — Faces, Known,
+Unknown, Quality, Suggestions — plus Body images and Named persons of the body-recognition
+path, see [person-recognition.md](person-recognition.md), and the parked Vision page),
+**Learn** (face learning runs and anchors), **Live**
+(live watchers — see [live-watchers.md](live-watchers.md) — and their alerts),
+**Configuration** (Recognition, Cameras, Areas, Calibration, Notifications, Recognition chain,
+Recognition test, Advanced) and **System** (System, System stats, GPU, Frigate, Frigate sync).
+Every page keeps its address; only its place in the bar moved. The top row is always sections,
+the second row the pages of the section you are in.
 
-Among the buttons in the top bar next to the sections are **Calibration** (per-camera bars; shown
-in Expert mode only, in Easy mode the page stays reachable at `/kalibrierung` and through each
-camera's **Calibrate** button on the Live page) and **Presence** (route `/anwesenheit`) — the
-day, person by person, in quarter-hour cells. Red =
+**Presence** (route `/anwesenheit`) sits under **Activity** — the
+day, person by person, in quarter-hour cells. **Calibration** (per-camera bars) sits under
+**Configuration** and is shown in Expert mode only; in Easy mode the page stays reachable at
+`/kalibrierung` and through each camera's **Calibrate** button on the Live page. Red =
 that person was confirmed present in that quarter hour (by the event analysis or a live
 watcher, shown once), light with a red border = seen there only via person recognition (body
 name, only with the switch **Presence page** on the Recognition page, `koerper_meldet_anwesenheit`,
@@ -198,7 +198,7 @@ version that introduced the page — earlier days stay empty.
   whole person-recognition material and models — plus a restore that replaces those parts
   and moves the previous ones into `state/archiv/`, deleting nothing), the **Frigate write-back** control (read-only
   is the safe default), **Re-run setup wizard**, and a link to this documentation.
-- **System stats** (also the **System stats** button in the top bar) — the load of the machine
+- **System stats** — the load of the machine
   and the state of recognition, one sample per minute, kept for 48 hours. Anything this
   hardware cannot measure says so instead of showing a zero. The **RAM** card shows what the
   program really occupies (processes + graphics memory) as the big number; the **file cache**
