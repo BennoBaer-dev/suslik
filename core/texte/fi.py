@@ -23,11 +23,12 @@ T = {
     "gesichter.galerie.bildzahl": "{n} kuvaa",
     "gesichter.galerie.gemischt": "kirjasto vaikuttaa sekalaiselta",
     "gesichter.galerie.vorschlag": "{n} poistoehdotusta",
-    "gesichter.galerie.knopf_entfernen": "poista",
-    "gesichter.galerie.knopf_aehnliche": "etsi sopivia kasvoja",
-    "gesichter.galerie.knopf_qs": "Laatutarkistus",
-    "gesichter.galerie.knopf_loeschen": "Poista henkilö…",
-    "gesichter.galerie.knopf_umbenennen": "Nimeä henkilö uudelleen…",
+    "gesichter.galerie.knopf_entfernen": "Poista kuva",
+    "gesichter.galerie.knopf_entfernen_aria": "Poista kuva {ref} henkilöltä {person}",
+    "gesichter.galerie.knopf_aehnliche": "Etsi vastaavuudet",
+    "gesichter.galerie.knopf_qs": "Tarkista laatu",
+    "gesichter.galerie.knopf_loeschen": "Poista henkilö",
+    "gesichter.galerie.knopf_umbenennen": "Nimeä henkilö uudelleen",
     "gesichter.galerie.hinweis_leer": "ei vielä kuvia",
     "gesichter.upload.titel": "Lähetä kuva",
     "gesichter.upload.attr_person": "olemassa oleva henkilö…",
@@ -316,7 +317,7 @@ T = {
         "Ota kaikki suositellut käyttöön ({n})",
     "aehnliche.vorschlaege.knopf_gewaehlt":
         "Ota valitut käyttöön henkilölle {person}",
-    "aehnliche.vorschlaege.knopf_neu": "hae uudelleen",
+    "aehnliche.vorschlaege.knopf_neu": "Etsi uudelleen",
     "aehnliche.vorschlaege.fuss":
         "tilanne {stand} · suositeltu = varmasti {person} + viitelaatu",
     "aehnliche.vorschlaege.hinweis_leer":
@@ -333,6 +334,7 @@ T = {
         "{wann} · {kamera} · osuma {sim} · laatu {norm}",
     "aehnliche.vorrat.auch_anker": "myös kasvoryhmässä",
     "aehnliche.vorrat.knopf_gewaehlt": "Lisää valitut henkilölle {person}",
+    "frigate.titel": "Frigate",
     "frigate.verbindung.titel": "Yhteys",
     "frigate.verbindung.satz":
         "Ohjelmani lukee tapahtumat ja snapshotit Frigatestasi sen "
@@ -539,9 +541,9 @@ T = {
         "katsesuunnan yläraja saavutettu ({k} säilytetty)",
     "lernanker.detail.skip_weiter": "Ohita tämä ryhmä",
     "lernanker.detail.skip_zurueck": "Ohita — takaisin ryhmiin",
-    "lernanker.detail.knopf_ja": "Kyllä, se on {name}",
-    "lernanker.detail.knopf_andere": "Joku muu &#8230;",
-    "lernanker.detail.knopf_benennen_easy": "Nimeä tämä ryhmä &#8230;",
+    "lernanker.detail.knopf_ja": "Vahvista {name}",
+    "lernanker.detail.knopf_andere": "Valitse toinen henkilö",
+    "lernanker.detail.knopf_benennen_easy": "Nimeä tämä ryhmä",
     "lernanker.detail.knopf_alle": "Valitse kaikki suositellut",
     "lernanker.detail.knopf_keine": "Poista kaikki valinnat",
     "lernanker.detail.attr_name": "henkilön nimi (uusi tai olemassa oleva)",
@@ -561,7 +563,7 @@ T = {
         "Tunnistukseen jo käyttöön otetut viitteet säilyvät. Tätä ei voi "
         "peruuttaa.",
     "lernanker.liste.knopf_alte":
-        "Poista kaikki vanhat ajot ({neuester} säilyy)",
+        "Poista vanhat ajot",
     "lernanker.liste.lauf_zeile":
         "Poista yksi ajo — poistaa kaikki sen ryhmät ja kerätyt kuvat "
         "lopullisesti (jo käyttöön otetut viitteet säilyvät):",
@@ -601,7 +603,7 @@ T = {
         "kasvokirjasto on vertailun toinen puoli.",
     "syncauswahl.link_diagnose_auf": "avaa diagnoosi",
     "syncauswahl.link_diagnose": "diagnoosi",
-    "syncauswahl.link_system": "takaisin Järjestelmään",
+    "syncauswahl.link_system": "Takaisin järjestelmään",
     "syncauswahl.kachel.frigate_abgelehnt": "Frigate hylkäsi: {fehler}",
     "syncauswahl.kachel.pruefe": "tarkistetaan …",
     "syncauswahl.kachel.vorpruefung_ok": "esitarkistus ok",
@@ -610,11 +612,11 @@ T = {
     "syncauswahl.kachel.kein_gesicht": "kasvoja ei havaittavissa",
     "syncauswahl.kachel.kein_grund": "syytä ei ilmoitettu",
     "syncauswahl.kachel.senden": "lähetä",
-    "syncauswahl.kachel.knopf_skip": "ohita",
+    "syncauswahl.kachel.knopf_skip": "Ohita",
     "syncauswahl.kachel.attr_skip":
         "Älä koskaan lähetä tätä kuvaa — jää muistiin, myös automaattinen "
         "täsmäytys ohittaa sen",
-    "syncauswahl.kachel.knopf_restore": "palauta",
+    "syncauswahl.kachel.knopf_restore": "Palauta",
     "syncauswahl.kachel.attr_restore":
         "Aseta tämä kuva takaisin ehdokaslistalle",
     "syncauswahl.geloescht.satz_import":
@@ -622,7 +624,7 @@ T = {
     "syncauswahl.geloescht.satz_export":
         "lähetettiin täsmälleen tällä nimellä ja on siellä nyt poissa",
     "syncauswahl.geloescht.badge": "poistettu Frigatesta",
-    "syncauswahl.knopf_anbieten": "tarjoa uudelleen",
+    "syncauswahl.knopf_anbieten": "Tarjoa uudelleen",
     "syncauswahl.geloescht.attr_anbieten":
         "Takaisin ehdokaslistalle — seuraava täsmäytys (käsin tai "
         "automaattinen) lähettää sen uudelleen",
@@ -677,7 +679,7 @@ T = {
     "syncauswahl.sperre.satz": "suslik ei kirjoita juuri nyt Frigateen.",
     "syncauswahl.knopf_alle": "Valitse kaikki",
     "syncauswahl.knopf_keine": "Poista kaikki valinnat",
-    "syncauswahl.knopf_transfer": "Siirrä {n} valittua Frigateen",
+    "syncauswahl.knopf_transfer": "Lähetä {n} Frigateen",
     "syncauswahl.leer.titel": "Ei mitään lähetettävää",
     "syncauswahl.leer.satz":
         "Jokainen viite on jo päätynyt Frigateen tai sen valinta on "
@@ -817,7 +819,7 @@ T = {
     "live.warnung.satz": "Paikassa Live {n} on tallentamattomia muutoksia.",
     "live.warnung.speichern": "Tallenna ja vaihda",
     "live.warnung.verwerfen": "Hylkää",
-    "live.warnung.bleiben": "Pysy tässä",
+    "live.warnung.bleiben": "Jatka muokkausta",
     "live.kein_platz": "Kameralla {kamera} ei ole paikkaa, ja kaikki paikat ovat varattuja. Tyhjennä ensin jokin paikka.",
     "live.abschnitt.engine": "Engine ja kuorma",
     "live.leer.titel": "Kameroita ei löytynyt.",
@@ -1274,7 +1276,7 @@ T = {
     "faces.qualitaet.titel": "Kuvanlaatu",
     "faces.qualitaet.stand":
         "tarkistettu viimeksi {wann} &middot; {n} löydöstä",
-    "faces.qualitaet.knopf_check": "Tarkista kuvieni laatu",
+    "faces.qualitaet.knopf_check": "Tarkista kuvan laatu",
     "faces.qualitaet.popup_satz":
         "Mittaa jokaisen viitekuvan uudelleen (kasvojen laatu mukaan "
         "lukien) ja etsii heikkoja, lähes samanlaisia ja sekaantuneita "
@@ -1284,7 +1286,7 @@ T = {
     "faces.qualitaet.label_eine": "Yksi henkilö:",
     "faces.qualitaet.knopf_start": "Käynnistä tarkistus",
     "faces.qualitaet.knopf_abbrechen": "Peruuta",
-    "faces.qualitaet.knopf_ergebnisse": "Viimeisimmät tulokset &#8230;",
+    "faces.qualitaet.knopf_ergebnisse": "Aiemmat tulokset",
     "faces.qualitaet.satz": "Löytää heikot tai sekaantuneet kuvat.",
     "qualitaet.kopf.titel": "Laatu — viitekirjasto",
     "qualitaet.kopf.hinweis":
@@ -1404,13 +1406,13 @@ T = {
     "lernwizard.wizard.start_hinweis":
         "Siivouskytkin automaattisesti kerätyille tuntemattomille: tulee "
         "nimeämisvaiheen mukana.",
-    "lernwizard.wizard.knopf_letzte": "viimeiset {n}",
-    "lernwizard.wizard.knopf_alle": "KAIKKI tavoitettavat",
+    "lernwizard.wizard.knopf_letzte": "Viimeiset {n}",
+    "lernwizard.wizard.knopf_alle": "Kaikki tavoitettavat",
     "lernwizard.wizard.attr_eigen": "oma N",
     "lernwizard.wizard.knopf_go": "aja",
     "lernwizard.wizard.scope_titel": "Laajuus (tapahtumat, ei päivät)",
     "lernwizard.wizard.scope_hinweis":
-        "KAIKKI käy läpi koko tavoitettavan historian (rajana Frigaten "
+        "'Kaikki tavoitettavat' käy läpi koko tavoitettavan historian (rajana Frigaten "
         "säilytysaika — alla oleva yhteenveto näyttää, kuinka pitkälle).",
     "lernwizard.wizard.auswahl_titel": "Sinun valintasi",
     "lernwizard.wizard.auswahl_zeile":
@@ -1880,12 +1882,12 @@ T = {
     "js.sync.fertig":
         "valmis: {ok} ok, {gate} ohitettu — sivu latautuu uudelleen …",
     "js.sync.fehler": "täsmäytys epäonnistui: {grund}",
-    "js.syncauswahl.knopf": "Siirrä {n} valittua Frigateen",
+    "js.syncauswahl.knopf": "Lähetä {n} Frigateen",
     "js.syncauswahl.nichts": "Ei mitään valittuna",
     "js.syncauswahl.nichts_klein": "ei mitään valittuna",
-    "js.syncauswahl.skip": "ohita",
-    "js.syncauswahl.restore": "palauta",
-    "js.syncauswahl.wieder": "tarjoa uudelleen",
+    "js.syncauswahl.skip": "Ohita",
+    "js.syncauswahl.restore": "Palauta",
+    "js.syncauswahl.wieder": "Tarjoa uudelleen",
     "js.syncauswahl.zurueck_laeuft": "palautetaan …",
     "js.syncauswahl.frage": "Lähetetäänkö {n} viitekuvaa Frigateen?",
     "js.syncauswahl.fehl_knopf": "siirto epäonnistui",
@@ -3532,8 +3534,6 @@ T = {
     "systemstat.block.live": "Live",
     "systemstat.nicht_verfuegbar": "ei käytettävissä",
     "systemstat.kein_prozent": "ei prosenttiarvoa",
-    "systemstat.ja": "kyllä",
-    "systemstat.nein": "ei",
     "systemstat.verlauf.leer": "ei vielä historiaa",
     "systemstat.verlauf.aria": "viimeinen tunti",
     "systemstat.cpu.anzahl": "Ydinten määrä",
@@ -3584,12 +3584,13 @@ T = {
     "systemstat.frigate.max": "hitain viime minuutilta",
     "systemstat.frigate.anfragen": "pyynnöt viime minuutilta",
     "systemstat.kachel.rueckstau": "Ruuhka",
-    "systemstat.rueckstau.laeuft": "Ruuhkaa on",
     "systemstat.rueckstau.stand": "Jonoon otettu · jonossa · työn alla",
     "systemstat.rueckstau.stand_wert": "{gesamt} · {schlange} · {arbeit}",
     "systemstat.rueckstau.fenster": "Takautuva ikkuna",
     "systemstat.rueckstau.stufe": "Ruuhka {stufe}",
     "systemstat.rueckstau.stufe_wert": "{n} · vanhin {alter} s",
+    "systemstat.rueckstau.koerper_min": "{n} · vanhin {alter} min",
+    "systemstat.rueckstau.koerper_h": "{n} · vanhin {alter} h",
     "systemstat.kachel.live": "Live-engine",
     "systemstat.live.waechter": "Vahteja aktiivisena",
     "systemstat.live.supervisor": "Supervisor",

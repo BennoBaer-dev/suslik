@@ -163,8 +163,32 @@ face in the same clip already confirmed is not used.
   runs. With `aus` it never runs. It also needs at least one valid body
   image.
 
-One event at a time is checked. If the background process has no room in
-time, that event gets no body name; it is not queued for later.
+Events to check wait in a queue in memory, and one event at a time is
+checked. A re-analysis you started goes first, then the event that began
+most recently.
+
+- An event that has waited 24 hours in the queue is dropped, with a
+  warning in the log. The queue has no other size limit.
+- A restart empties the queue; the log says how many waiting events were
+  dropped. Saving a setting that needs a restart restarts the service,
+  settings that take effect without a restart leave the queue alone.
+- Changing `person_pfad` restarts the service, so all waiting events are
+  dropped. While it is on `aus`, new events are not queued; a re-analysis
+  you start yourself is still checked.
+- The queue waits while there is no valid body image, a person learning
+  run is in progress, Frigate is unreachable, other background work holds
+  the background slot (harvesting excepted), or the pose model is missing.
+  The 24 hours keep running while it waits.
+- If the background process has no room in time, the event goes back
+  into the queue. If the clip cannot be fetched or the body process gives
+  no answer, the event goes back as well and the queue pauses for 30
+  seconds. A clip gets three attempts, an answer two; after that the event
+  gets no body name, with a line in the log.
+- The **Backlog** card on the **System stats** page has a line *Body
+  recognition* with the number of waiting events and the age of the
+  oldest. `/health` shows the same under `koerper_rueckstau`, together
+  with what the queue is waiting for.
+- A single test run with `--once` does no body query.
 
 ## Where the name shows up
 

@@ -125,8 +125,8 @@ version that introduced the page — earlier days stay empty.
 - **Unknown** — persistent unknown identities: recurring faces that aren't in your library yet,
   grouped over time so you can promote one to a known person.
 - **Suggestions** (under **Learn**) — enrollment suggestions for people suslik already knows,
-  searched when you ask for them; you add or reject each one. On a person's page, **find matching
-  faces** offers more, with **"Apply all recommended"** to accept all recommended faces at once.
+  searched when you ask for them; you add or reject each one. On a person's page, **Find matches**
+  offers more, with **"Apply all recommended"** to accept all recommended faces at once.
   Applying stays a manual click (a safeguard against poisoning the library with bad crops).
 - **Quality** — reference-library quality reports (finding no-face, mislabeled, or confusable
   references so you can clean the master up). Every reference carries a quality value; weak
@@ -147,7 +147,7 @@ version that introduced the page — earlier days stay empty.
     it runs in the background, caches its verdict per image, and the page reloads when it is
     done). Images that would likely be refused start unticked but stay clickable, because
     Frigate's verdict is the truth and suslik's detector is a different model.
-    **Transfer N selected to Frigate** asks for confirmation and then shows, per image, whether
+    **Send N to Frigate** asks for confirmation and then shows, per image, whether
     it was uploaded or the exact reason Frigate refused it.
   - *Deleted in Frigate* — your decision, nothing happens on its own. **Offer again** puts the
     image back on the candidate list (the next sync, including the automatic one, sends it),
@@ -158,7 +158,7 @@ version that introduced the page — earlier days stay empty.
     Frigate changes. Import deliberately: your own earlier exports show up here too, renamed,
     and re-importing one duplicates it.
   - *Deselected* — images you skipped on purpose. The automatic sync skips them as well, and
-    **restore** puts one back on the candidate list.
+    **Restore** puts one back on the candidate list.
 - **Frigate only accepts uploads while its own face recognition is on.** A live line at the top
   of the page reads that from Frigate as the page loads (on, off, or unknown). With
   `face_recognition.enabled: false` in your Frigate config every upload comes back as HTTP 400.
@@ -208,9 +208,12 @@ version that introduced the page — earlier days stay empty.
   stats view (cache included, labelled as such). **Event queue** shows the MQTT waiting line;
   in poll mode nothing waits there (events come straight from the sweep), so the card says so
   instead of a zero. **Backlog** shows how many events of the current catch-up are still open,
-  with a history bar so you can see it drain. The **Live** button next to the title refreshes
-  the page every 5 seconds with fresh samples for up to 5 minutes, then it switches back on
-  its own; leaving the page ends it as well.
+  with a history bar so you can see it drain; its last line, *Body recognition*, shows how many
+  body queries wait and how old the oldest is; it always shows with body recognition on,
+  otherwise while any wait (see
+  [person-recognition.md](person-recognition.md)). The **Live** button next to the title
+  refreshes the page every 5 seconds with fresh samples for up to 5 minutes, then it switches
+  back on its own; leaving the page ends it as well.
 
 ## Enrollment (teaching suslik a person)
 

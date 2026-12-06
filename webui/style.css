@@ -1177,6 +1177,7 @@ body:not(.easy) .nur-easy { display: none; }
   border-top: 1px solid var(--border); }
 .sst-zl b { color: var(--text); font-weight: 500; text-align: right;
   word-break: break-word; }
+.sst-zl.sst-trenn { border-top: 1px solid var(--border-strong); margin-top: 6px; padding-top: 4px; }
 .sst-zl2 { font-size: 11px; color: var(--faint); margin-top: 6px; }
 /* .345 Fortschritts-Block (User-Konsens 25.08.: EIN Gesamtbalken + DREI
    Unterbalken suchen/Pose/erkennen). EIN Baustein fuer beide Stellen:

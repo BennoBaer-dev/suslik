@@ -125,12 +125,14 @@ def _grund(block, marke=None):
             f' <span class="dim">{html.escape(_grund_satz(g))}</span></div>')
 
 
-def _kachel(titel, block, wert_html, verlauf, zeilen=(), marke=None, unter=""):
+def _kachel(titel, block, wert_html, verlauf, zeilen=(), marke=None, unter="", fuss=""):
     """zeilen: (Beschriftung, Wert) oder (Beschriftung, Wert, Hinweis). Der
     Hinweis steht als Tooltip UND als kleine Zeile darunter (.410: ein Tooltip
     allein ist auf dem Handy unsichtbar, und genau dort wurde der Datei-Cache
     fuer ein Leck gehalten). unter: kleine Unterschrift direkt unter der Zahl,
-    die sagt, WAS die Zahl ist."""
+    die sagt, WAS die Zahl ist. fuss: fertiges HTML nach den Zeilen (Stufe KR2
+    des Bauplans analysen/bauplan_koerper_rueckstau.md: die Zeile der
+    Koerper-Abfragen in der Kachel Backlog)."""
     st = []
     for z in zeilen:
         k, v = z[0], z[1]
@@ -146,7 +148,7 @@ def _kachel(titel, block, wert_html, verlauf, zeilen=(), marke=None, unter=""):
     return (f'<div class="card sst-kachel"><div class="sst-kopf">'
             f'{html.escape(titel)}</div>'
             f'<div class="sst-wert">{wert_html}</div>{u}'
-            f'{_grund(block, marke)}{verlauf}{"".join(st)}</div>')
+            f'{_grund(block, marke)}{verlauf}{"".join(st)}{fuss}</div>')
 
 
 def _stufen_zeilen(rs):
@@ -166,6 +168,26 @@ def _stufen_zeilen(rs):
                        t("systemstat.rueckstau.stufe_wert", n=n, alter=int(stand.get("aeltester_s") or 0))
                        if n else "0"))
     return tuple(zeilen)
+
+
+def _koerper_zeile(rs):
+    """Die Zeile der Koerper-Abfragen am Ende der Kachel Backlog (Bauplan analysen/bauplan_koerper_rueckstau.md, KR2).
+    -> HTML der Zeile mit feiner Linie; "" ohne Block `koerper`, mit Grund oder ohne `zeigen` (F8)"""
+    kb = rs.get("koerper")
+    if not isinstance(kb, dict) or rs.get("grund") or not kb.get("zeigen"):
+        return ""
+    n = int(kb.get("n") or 0)
+    alter_s = int(kb.get("aeltester_s") or 0)
+    if not n:
+        wert = "0"
+    elif alter_s < 60:
+        wert = t("systemstat.rueckstau.stufe_wert", n=n, alter=alter_s)
+    elif alter_s < 3600:
+        wert = t("systemstat.rueckstau.koerper_min", n=n, alter=alter_s // 60)
+    else:
+        wert = t("systemstat.rueckstau.koerper_h", n=n, alter=alter_s // 3600)
+    return (f'<div class="sst-zl sst-trenn"><span>{html.escape(t("erkennung.koerper.titel"))}</span>'
+            f'<b>{html.escape(wert)}</b></div>')
 
 
 def _ram_belegt(block):
@@ -419,8 +441,6 @@ def render(verlauf, jetzt, takt_s, aufbewahrung_h, live=None):
                       else '<span class="sst-gross dim">—</span>'),
                      _balken(stau_reihe, max(1.0, max((w for w in stau_reihe if w is not None),
                                                       default=1.0))), (
-        (t("systemstat.rueckstau.laeuft"),
-         t("systemstat.ja") if rs.get("aktiv") else t("systemstat.nein")),
         # B1 (.505): die drei Zahlen, aus denen die grosse oben entsteht —
         # eingereiht hat der letzte Nachhol-Lauf, der Rest ist live.
         (t("systemstat.rueckstau.stand"),
@@ -429,7 +449,8 @@ def render(verlauf, jetzt, takt_s, aufbewahrung_h, live=None):
            arbeit=int(rs.get("in_arbeit") or 0)) if not rs.get("grund") else ""),
         *_stufen_zeilen(rs),
         (t("systemstat.rueckstau.fenster"), (f'{rs.get("stunden")} h'
-                                             if rs.get("stunden") else ""))))
+                                             if rs.get("stunden") else ""))),
+                     fuss=_koerper_zeile(rs))
 
     # W3 Stufe 1 (.399, User-Wunsch: "sehen, dass das System lebt"): die
     # Event-Warteschlange als eigene Kachel — aktuelle Laenge gross, Verlauf

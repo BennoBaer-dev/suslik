@@ -292,6 +292,9 @@ actually happened. The second has to answer with a version, because every chain 
 with `docker compose up -d`; if it errors instead, the Compose plugin is missing and wants
 installing before you go on.
 
+If you give the LXC only a `cpulimit` and no `cores`, set `cpu_threads` on the **Advanced**
+settings page to that limit, because Docker inside the LXC cannot see it.
+
 ### Disk space
 
 suslik keeps a clip cache and all learned data in `/data`, and a full container volume is one of

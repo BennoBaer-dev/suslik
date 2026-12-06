@@ -5,6 +5,14 @@ never pushed to GHCR; they ship bundled with the next release (each release entr
 says which steps it bundles). This file keeps the last five releases; the full record lives in the
 [GitHub releases](https://github.com/BennoBaer-dev/suslik/releases) and the git history.
 
+## 0.1.1.120 (2026-12-06)
+
+Test release. Person recognition stays a preview.
+
+- **Person recognition**: during a backlog, events now wait up to 24 hours instead of staying without a body name. The Backlog tile on System stats shows how many are waiting.
+- **Translations**: changes in all six languages. Thanks to the contributor who sent them (pull request #47).
+- **CPU threads**: suslik no longer measures the thread count at startup; on every start it uses the cores the container is allowed to use. The `cpu_threads` setting now applies everywhere; for a Proxmox LXC with only a CPU limit, see the note in the Proxmox guide (`docs/proxmox.md`).
+
 ## 0.1.1.117 (2026-11-27)
 
 Test release. Person recognition stays a preview.
@@ -37,12 +45,3 @@ Test release. Person recognition stays a preview.
 - Person recognition: the body threshold is now fixed at `koerper_schwelle` (default 0.65), the same for everyone. Until now suslik raised it on its own above the most similar pair of two people, so a single pair made it stricter for all. `koerper_marge` is gone; the help texts of `koerper_schwelle` and `koerper_stimmen` are new.
 - A person whose images reach the threshold against another person's images is switched off: they get no body name, and neither does an event with an image that matches them above the threshold. Their images are still learned.
 - **Body images**: a switched-off person has a red ring and a red line naming the similar person, the value and the threshold. A threshold above that value switches them back on, but stricter for everyone.
-
-## 0.1.1.112 (2026-11-23)
-
-Test release. Person recognition stays a preview.
-
-- Person recognition now starts whenever the tracked person of an event got no face name, no matter how many people the video shows. Until now it needed a video with exactly one person.
-- A body name now also counts next to a face name on the same walk-through once the person has `koerper_stimmen` votes (default 3). The walk-through then shows both names, and the body name goes to presence, notifications and Frigate like any other. Until now it did not count next to a face that names someone else.
-- A body name that a face in the same video already confirmed is not used.
-- With `person_pfad` on `nur_wenn_gesicht_leer`, an event is always checked when the video shows several people and the tracked person got no face name.

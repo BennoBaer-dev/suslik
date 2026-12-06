@@ -16,7 +16,18 @@ seiner ersten Fundstelle im Text als Verweis auf den Pfad, wie `readme` den Knop
 # prueft STAND == VERSION). NICHT jede Version bekommt einen Eintrag (User 02.08.:
 # .104/.105 nur ins CHANGELOG) — ein Release ohne Box-Aenderung zieht NUR STAND hoch,
 # die Box erscheint dann nicht neu. Eintraege bleiben Key-Features-only.
-STAND = "0.1.1.117"   # 0.1.1.117: Box unveraendert, nur STAND (Stufe K6 des Sammelplans und die Uebernahme von Pull
+STAND = "0.1.1.120"   # 0.1.1.120: die beiden Box-Eintraege von 0.1.1.119 (nie veroeffentlicht) stehen unveraendert unter
+                      # 0.1.1.120, der CHANGELOG-Abschnitt 0.1.1.119 wird ebenso unveraendert 0.1.1.120. Eigentuemer
+                      # 06.12.2026 10:19:00 "für die box die 120 bekommt den text von der 119" und 10:19:17 "die 119
+                      # taucht nicht auf" (befehle/2026-12-06.md). Neu im Lauf: Stufen K9 und RZ1 (Kachel Backlog).
+                      # Davor 0.1.1.119: der Box-Eintrag von 0.1.1.118 (nie veroeffentlicht) steht unter 0.1.1.119, dazu ein
+                      # zweiter Satz zur CPU-Version; der CHANGELOG-Abschnitt 0.1.1.118 wird 0.1.1.119 mit einem dritten
+                      # Punkt (CPU threads). Deutscher Wortlaut vom Eigentuemer gewaehlt 05.12.2026 16:13:32 "Fassung 2,
+                      # Nummer committen" (befehle/2026-12-05.md), nach "Für die what's New Box kürzer" 16:12:49.
+                      # Davor 0.1.1.118: neuer Box-Eintrag (Warteschlange der Personenerkennung) und neuer CHANGELOG-Abschnitt
+                      # mit zwei Punkten; deutscher Wortlaut vom Eigentuemer abgenommen 05.12.2026 09:52:23 "Passt"
+                      # (befehle/2026-12-05.md).
+                      # Davor 0.1.1.117: Box unveraendert, nur STAND (Stufe K6 des Sammelplans und die Uebernahme von Pull
                       # Request #47 stehen im CHANGELOG; der Eigentuemer 27.11.2026 20:14:29 "Unveraendert" zur Box,
                       # deutscher CHANGELOG-Text abgenommen 20:03:22 "Passt").
                       # Davor 0.1.1.116: Box unveraendert, nur STAND (Stufe K4 des Sammelplans analysen/bauplan_klein.md ist eine
@@ -991,6 +1002,37 @@ BETONT = "!! "
 
 # Neueste zuerst: (version, (eintraege ...)).
 HIGHLIGHTS = (
+    # 0.1.1.120 — dieselben ZWEI Eintraege wie unter 0.1.1.119, das nicht veroeffentlicht wurde (Eigentuemer 06.12.2026
+    # 10:19:00 und 10:19:17, siehe STAND). Stand bei 0.1.1.119:
+    # ZWEI Eintraege. Der erste stand unter 0.1.1.118 und steht jetzt unter der Nummer des Laufs, weil
+    # 0.1.1.118 nicht veroeffentlicht wurde (Muster 0.1.1.110 und Entscheid E5): MIT DEM EIGENTUEMER ABGESTIMMT
+    # 05.12.2026 (sein Wunsch 09:38:54 „mache einen vorschlag zu whats new, kurz, knapp“; Box-Satz DE und
+    # CHANGELOG-Text abgenommen 09:52:23 „Passt“); EN von der Hauptsession, ES, IT, FR und FI nach EN, mit dem Wort
+    # der Kachel fuer Rueckstau je Sprache (systemstat.kachel.rueckstau). Der zweite, MIT DEM EIGENTUEMER ABGESTIMMT
+    # 05.12.2026 (16:12:49 „Für die what's New Box kürzer“, 16:13:32 „Fassung 2, Nummer committen“), steht ohne den
+    # Kopf „Testversion —“, weil der erste ihn traegt (Muster 0.1.1.101); EN von der Hauptsession, ES, IT, FR und FI
+    # nach EN. Was dahinter steht: analysen/bauplan_cpu_threads_regel.md, Stufen TR1 und TR2.
+    ("0.1.1.120", (
+        {"de": "Testversion — Bei Rückstau warten Ereignisse jetzt bis zu 24 Stunden auf die Personenerkennung, "
+               "statt ohne Namen zu bleiben.",
+         "en": "Test release — During a backlog, events now wait up to 24 hours for person recognition instead of "
+               "staying without a name.",
+         "es": "Versión de prueba — Con cola pendiente, los eventos ahora esperan hasta 24 horas al reconocimiento "
+               "de personas en lugar de quedarse sin nombre.",
+         "it": "Versione di prova — Con un arretrato, gli eventi ora aspettano fino a 24 ore il riconoscimento "
+               "della persona invece di restare senza nome.",
+         "fr": "Version de test — En cas de retard à rattraper, les événements attendent désormais jusqu'à 24 "
+               "heures la reconnaissance de personne au lieu de rester sans nom.",
+         "fi": "Testiversio — Ruuhkassa tapahtumat odottavat nyt henkilöntunnistusta enintään 24 tuntia sen "
+               "sijaan, että jäisivät ilman nimeä.",
+         "betont": True},
+        {"de": "Die CPU-Version nutzt jetzt bei jedem Start die erlaubten Kerne.",
+         "en": "The CPU version now uses the allowed cores on every start.",
+         "es": "La versión para CPU ahora usa los núcleos permitidos en cada inicio.",
+         "it": "La versione CPU ora usa i core consentiti a ogni avvio.",
+         "fr": "La version CPU utilise désormais les cœurs autorisés à chaque démarrage.",
+         "fi": "CPU-versio käyttää nyt jokaisella käynnistyskerralla sallittuja ytimiä."},
+    )),
     # 0.1.1.115 (Eintrag von 0.1.1.114 unveraendert, Entscheid E5) — EIN Eintrag, MIT DEM EIGENTUEMER ABGESTIMMT
     # 25.11.2026 (sein Wunsch 20:4x: „small fixes from some issus“, 21:32:18 „Ja, entwerfen“; Box-Satz DE abgenommen
     # 21:39:28 „Texte abnehmen, Nummer setzen und Doku committen“, .suslik_tmp/release_0.1.1.114/text_changelog.md).

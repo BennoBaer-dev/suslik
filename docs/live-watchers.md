@@ -249,7 +249,7 @@ watchers are paused during the measurement so the numbers are honest.
    yellow, unless it is disturbed. A free slot shows "Live N" and "unused".
    Clicking a slot shows it below the bar. If you changed fields without
    saving, the page asks first ("Live N has unsaved changes.") with **Save and
-   switch**, **Discard** and **Stay here**; as long as fields are unsaved, the
+   switch**, **Discard** and **Keep editing**; as long as fields are unsaved, the
    page does not reload by itself either.
 2. **Assign camera** on a free slot ("Live N is unused"): choose one of the
    cameras that have no slot yet and press the button. A camera has at most
@@ -274,7 +274,7 @@ watchers are paused during the measurement so the numbers are honest.
    saw. Next to it come the camera name, the state and, when known, the frame
    rate, "not in Frigate" when Frigate does not list the camera right now, the
    counters since the start, and when the source was last tested, with a link
-   to test it again. On the right are Save and Enable or Disable, and the
+   to test it again. On the right are Save and Enable watcher or Disable watcher, and the
    note "unsaved changes" while fields are changed. Below come two columns:
    on the left Push messages (with "Push pause"), on the right Home Assistant
    (MQTT), Visit (with "Visit ends after") and Frigate (optional). MQTT is
@@ -291,7 +291,7 @@ watchers are paused during the measurement so the numbers are honest.
    explains them. At the very bottom of the Live watchers page, collapsed, is
    "Engine and load" (see "GPU requirement and the two brakes").
 3. **Run source test** — runs by itself if it is missing or outdated when
-   you press Enable (since 0.1.0.362 the switch accepts, shows "Checking
+   you press Enable watcher (since 0.1.0.362 the switch accepts, shows "Checking
    source", and the watcher starts on its own once the check passes; if the
    check fails, the switch turns back off and the head of the watcher page
    marks "last test failed"; Diagnostics shows the reason).
@@ -304,7 +304,7 @@ watchers are paused during the measurement so the numbers are honest.
    test is invalidated.
 4. **Measure load** (recommended, under Diagnostics) — see above; the result
    stays in Diagnostics as your decision basis.
-5. **Enable** (works with or without a prior test — a missing or outdated
+5. **Enable watcher** (works with or without a prior test — a missing or outdated
    check runs automatically). The slot turns green only once the engine confirms that frames
    are actually flowing — never from the saved configuration alone. Nothing
    else to do: the service starts and supervises the live engine itself,

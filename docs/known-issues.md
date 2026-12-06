@@ -13,7 +13,7 @@ _Last updated: 2026-11-26 (0.1.1.116)._
   catalog entry, so the next sync does not import it again).
   The opposite direction has an explicit place instead of being silent:
   a reference you deleted **in Frigate** is never re-sent on its own. It shows up on the
-  **Frigate sync** page as your decision, *offer again* or *respect the deletion*, and
+  **Frigate sync** page as your decision, *Offer again* or *respect the deletion*, and
   nothing goes out until you choose. "Respect the deletion" keeps the picture in your own
   library and only stops it from going to Frigate, including in the automatic sync; it
   deletes nothing on either side.

@@ -265,7 +265,7 @@ KETTE_AUTO_WERTE = {"person_pfad": "aus", "vision_pfad": "aus"}
 # WIRKSAMEN cfg-Wert (Store UND yaml) gegen genau diese Defaults. cpu_threads gehoert
 # seit dem Tokn59-Befund dazu (#21: der Deckel senkt ohne gesetzten Wert nichts,
 # weil die Affinitaets-Maske auf 2C/4T schon 4 meldet — erst der Wert 'physische
-# Kerne' drueckt die Pools wirklich); sein Auto-Wert ist die MESSUNG selbst.
+# Kerne' drueckt die Pools wirklich); 0 heisst die erlaubte Kernzahl (Stufe TR1).
 KETTE_AUTO_DEFAULTS = {"person_pfad": "immer", "vision_pfad": "immer", "cpu_threads": 0}
 
 

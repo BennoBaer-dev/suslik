@@ -1326,7 +1326,7 @@ def _meminfo_mb():
 
 def _phys_kerne():
     """Physische Kerne unter den ERLAUBTEN CPUs (cgroup/LXC-Maske, Muster
-    face_audit._so_mit_threads): SMT-Geschwister zaehlen EINMAL — Hyperthreads sind
+    face_audit._ort_thread_opts): SMT-Geschwister zaehlen EINMAL — Hyperthreads sind
     keine eigenen Rechenwerke, fuer 'traegt die Maschine zwei volle Analyse-Akteure?'
     zaehlen nur Kerne (der 2C/4T-Ausloeser meldet cpu_count=4, hat aber 2). Topologie
     aus /sys — auch im LXC/Container die Wirts-Nummerierung, dieselbe wie die
@@ -7512,6 +7512,10 @@ VORLAUF_OFFEN_TAKT_S = 30.0
 # Versuchen ohne Clip ist das Ereignis ohne Clip `abruf_gescheitert`.
 DISPATCH_RETRY_S = 30.0
 DISPATCH_ATTEMPTS_MAX = 3
+# Bauplan analysen/bauplan_koerper_rueckstau.md, Stufe KR1 Punkt 2: so viele Anlaeufe macht ein Auftrag an den
+# Koerper-Prozess, bis er als vergiftet gilt (Vorgabe von personwork_job_batch); der Abarbeiter der Koerper-Abfragen gibt
+# einen Eintrag nach so vielen Anlaeufen ohne Antwort auf (Tabelle 4.4 Fall 5 des Konzepts).
+PERSONWORK_VERSUCHE = 2
 # Bauplan Disponent D3b Punkt 8: hoechstens so viele Ruecklaeufe nach `cache_fehlt`, danach `cache_verloren`.
 DISPATCH_RETURNS_MAX = 1
 # Bauplan Disponent D3b Punkt 6, Eigentuemer 22.10.2026 07:08:03 (Befehlsbuch befehle/2026-10-22.md): „High sind 7 von
@@ -8641,9 +8645,14 @@ class Service:
         os.environ["SUSLIK_CLIP_VOD"] = "1" if _frames.CLIP_VOD else "0"
         if cfg.get("cpu_threads"):
             # N9: EIN Knopf fuer beide Prozesse — ENV erbt der Worker-Subprozess; face_audit
-            # liest es beim ersten Session-Bau (_so_mit_threads), Transcode je Kommando.
+            # liest es beim ersten Session-Bau (_ort_thread_opts), Transcode je Kommando.
             # 0/unset = auto (erlaubte Kerne) = Verhalten wie bisher.
             os.environ["SUSLIK_CPU_THREADS"] = str(cfg["cpu_threads"])
+            # Stufe TR1: bei Backend auto hat die Geraetewahl in load_config die Zahl schon
+            # festgelegt, bevor die Vorgabe hier stand; zuruecksetzen wie core/kette.py.
+            _fa_mod = sys.modules.get("face_audit")
+            if _fa_mod is not None:
+                _fa_mod._ORT_THREADS = None
         # Feldbefunde Punkt 18: das EINGESTELLTE Backend fuer Worker und Live-Engine (sie
         # erben die Umgebung wie SUSLIK_CPU_THREADS); was der Start-Benchmark gewaehlt hat
         # (backend: auto, `placement_info`), heisst „auto“.
@@ -8930,12 +8939,11 @@ class Service:
         # Fairness-Ventil — ist entfallen. Die Wartezeit muss niemand mehr messen:
         # die Regel N-1 in der Vergabestelle laesst per Bau immer einen Platz frei,
         # solange eine andere Klasse wartet. Wer wartet, meldet sich dort an.)
-        # Nachbesserung W1b: der Koerper-Strang (_person_live) laeuft in einem
-        # daemon-Thread, der self.lock UEBERLEBT (seit Stufe KW5 des Bauplans
-        # analysen/bauplan_koerperweg_neu.md wartet er auf das Abfragebild aus dem
-        # eigenen Koerper-Prozess). 'Live laeuft' ist deshalb self.lock ODER dieser
-        # Zaehler > 0 (_live_aktiv) — self.lock allein uebersah genau die
-        # CPU-schwersten Installationen (Koerper-Strang opt-in, Issue-#21-Klasse).
+        # Nachbesserung W1b: die Koerper-Abfrage laeuft ausserhalb von self.lock (seit
+        # Stufe KR1 des Bauplans analysen/bauplan_koerper_rueckstau.md im einen
+        # Abarbeiter der Schlange, `koerper-abarbeiter`; er wartet auf das Abfragebild
+        # aus dem eigenen Koerper-Prozess). 'Live laeuft' ist deshalb self.lock ODER
+        # dieser Zaehler > 0 (_live_aktiv); ihn zaehlt nur der Abarbeiter, 0 oder 1.
         self._personlive_lock = threading.Lock()
         self._personlive_aktiv = 0
         self.logbuf = _logbuch.ring_buffer()   # Dienst-Log fuer /log (E10, Handler im Modul)
@@ -10801,10 +10809,10 @@ class Service:
         """Steht ueberhaupt noch Analyse-Arbeit aus? (Schlange oder Platz belegt)
 
         `zahlen` nimmt ein bereits gelesenes Paar aus `rueckstau_zahlen()`
-        entgegen: wer beides anzeigt, soll die Ableitung nicht auf einem ZWEITEN
-        Lesevorgang machen — sonst stuende auf der Kachel „laeuft: ja" neben
-        „0 in der Schlange, 0 in Arbeit" (K1: die Anzeige widerspricht sich
-        selbst)."""
+        entgegen: wer beides ausgibt, soll die Ableitung nicht auf einem ZWEITEN
+        Lesevorgang machen — sonst stuende in /health `aktiv` wahr neben
+        `queue_n` 0 und `in_arbeit` 0 im selben Block `rueckstau` (K1: die
+        Ausgabe widerspricht sich selbst)."""
         wartend, arbeit = zahlen if zahlen is not None else self.rueckstau_zahlen()
         return bool(wartend or arbeit)
 
@@ -11610,6 +11618,10 @@ class Service:
                 # Fehler und seiner Zeit, sonst Zeit, Dauer, Zahlen und Grenzen des letzten Laufs. Rot macht `ok` rot
                 # (health_ok).
                 "aehnlich": m("aehnlich", lambda: _aeh_health.SPEICHER.stand()),
+                # Bauplan analysen/bauplan_koerper_rueckstau.md, Stufe KR1 Punkt 9: die Schlange der Koerper-Abfragen —
+                # wartend, in Arbeit, aeltester Eintrag, Zaehler seit dem Start, Wartegrund und Schritt mit Zeit, Faden.
+                # Ein toter Faden macht `ok` rot (health_ok, ED008).
+                "koerper_rueckstau": m("koerper_rueckstau", lambda: self.koerper_rueckstau_stand()),
                 # .544 Teil 5b: wie oft der Nachhol-Lauf eine Luecke im
                 # Live-Betrieb genutzt hat (leere Warteschlange, freier
                 # Platz). Auf einer ruhigen Anlage bleibt die Zahl 0 — dort
@@ -12842,10 +12854,10 @@ class Service:
         "worker_mem_pattern": (int, 0, 1, "0 is the default and switches off onnxruntime's memory pattern planner on NVIDIA cards. With the version in this image the planner keeps a block per run that is never handed back once a second compute thread runs the same model, so the worker's card memory grows slowly but steadily. Measured on an RTX 2060 on 15.09.2026 against 4K clips with up to 205 faces per frame: with the planner off a single thread needs about 11 percent less card memory and one event takes about 4 percent longer; with two threads it costs no time at all. Set it to 1 only if you want the old behaviour back. Only NVIDIA cards read this"),
         "worker_straenge": (int, 0, _gpubudget.STRAENGE_MAX, "how many compute threads share the analysis worker process. On CUDA, 0 selects the default of one thread; an explicit value is used up to the hard ceiling. Each new geometry and per-thread set/warm-up is admitted separately using native free card memory, measured worker states and one absolute reserve. Insufficient memory is reported in the log and /health; pressure can reduce the worker through the existing drain/restart path. Other backends retain their measured memory rules. Analysis slots follow these threads; analyse_plaetze remains an expert override that can only remove slots"),
         "analyse_plaetze": (int, 0, _gpubudget.STRAENGE_MAX, "expert override, not shown in the interface: how many event analyses may run at the same time. 0 is the default and means what 0.1.0.536 made the rule — one analysis slot per compute thread, so this number follows worker_straenge and needs no setting of its own. A number here can only take slots AWAY: it is used when it is SMALLER than the number of compute threads, and ignored (with a line in the log) when it is larger, because an extra slot without a thread behind it only makes a job wait inside the worker against its deadline. An old value from before 0.1.0.536 is cleared once at startup, with the old number in the audit log: the key changed its meaning, and the slider used to write it on every save. Set Compute threads on the graphics card page instead"),
-        # N1 (05.09.2026, Widerleger E3c Punkt 11): „allowed cores" beschrieb den
-        # Mechanismus vor .384 — seither wird der Wert beim Start GEMESSEN
-        # (cgroup-Quote gegen die Affinitaets-Maske, das Kleinere gewinnt).
-        "cpu_threads": (int, 0, 64, "CPU thread cap for inference sessions + transcode (0 = auto, measured at startup)"),
+        # Stufe TR1 (analysen/bauplan_cpu_threads_regel.md): 0 heisst die erlaubte Kernzahl
+        # (cgroup-Quote gegen die Affinitaets-Maske, das Kleinere gewinnt), ohne Messung;
+        # kleine Netze deckelt face_audit.DECKEL_KLEINE_NETZE.
+        "cpu_threads": (int, 0, 64, "CPU thread cap for inference sessions + transcode (0 = auto)"),
         "anker_sim1": (float, 0.05, 0.95, "anchor clustering stage 1 (within a pass; measured 0.25)"),
         "anker_sim2": (float, 0.05, 0.95, "anchor clustering stage 2 (pass centroids; measured 0.35)"),
         "anker_marge_warn": (float, 0.01, 0.9, "anchor margin below which a cluster goes to review (measured 0.15)"),
@@ -13039,7 +13051,7 @@ class Service:
         # Ketten-Schalter (Issue #21): Enum aus KETTE_STUFEN (eine Quelle fuer
         # Default, Whitelist und UI-Dropdown). "aus" ueberspringt den Weg an
         # der QUELLE — die teuren Rechnungen starten gar nicht erst.
-        "person_pfad": (list, KETTE_STUFEN, None, "person (body) recognition path: an event whose tracked person got no face name gets a body name when a body picture cut from its video is close enough to a valid picture on the Body images page; it needs at least one valid picture there. The name is shown (Today, walk-throughs, appearances); it notifies only on the ways you switch on (koerper_meldet_frigate, koerper_meldet_pushover, koerper_meldet_telegram, koerper_meldet_ha, all off by default). The cut runs in its own background process, one event at a time; an event that does not get its turn in time gets no body name. immer = every such event is checked | nur_wenn_gesicht_leer = only when the FACE path could NOT confirm everyone on the walk-through; when a video shows several people, an event whose tracked person got no face name is always checked | aus = the path never starts by itself and no body picture is cut for recognition (the biggest saving on weak CPUs)"),
+        "person_pfad": (list, KETTE_STUFEN, None, "person (body) recognition path: immer = every event whose tracked person got no face name is checked | nur_wenn_gesicht_leer = only when the FACE path could NOT confirm everyone on the walk-through; when a video shows several people, such an event is always checked | aus = the path never starts by itself and no body picture is cut for recognition (the biggest saving on weak CPUs)"),
         "vision_pfad": (list, KETTE_STUFEN, None, "vision detect path: immer = a run starts automatically at the end of every walk-through, as long as vision detect itself is switched on (today's behavior) | nur_wenn_gesicht_leer = the automatic run only starts when the FACE path could NOT confirm everyone on the walk-through | aus = no automatic vision runs at all; runs you start yourself on the Vision page keep working"),
         "diagnostic_collection": (bool, None, None, "keep every JUDGED body image for inspection (Person -> Judged images): on = images of all passes stay for 30 days, roughly 20-40 MB a day; off (default) = they only live while the pass is running, then only the winning image and the verdict log remain"),
         "vision_gitter_behalten": (bool, None, None, "keep the candidate grid image of vision runs that ended WITHOUT a verdict, even in lean mode: it is the only evidence to judge later whether a 'neither' was right; grids still expire with the normal 30-day trim (default: off)"),
@@ -15268,6 +15280,8 @@ class Service:
                     self.worker_hart_stoppen()
                 self.unbekannt_verbraucher_stoppen()   # Stufe V1b: laufende Runde enden lassen (execv laeuft
                 #                                        nicht durch atexit); der Zustand liegt auf Platte
+                self.koerper_abarbeiter_ende()     # Koerper-Rueckstau KR1 Punkt 3: die Zeile mit der Zahl der
+                #                                    wartenden Koerper-Abfragen (nur im Speicher, E1)
                 self.live_aufsicht_stoppen()       # Phase 4: Engine sauber beenden (execv laeuft
                 #                                    NICHT durch atexit) — der neue Prozess zieht
                 #                                    sie via Supervisor wieder hoch (Bauplan §8)
@@ -15881,7 +15895,7 @@ class Service:
                 rss_default=3072, name="personwork"))
         return w
 
-    def personwork_job_batch(self, job, timeout_s, versuche=2):
+    def personwork_job_batch(self, job, timeout_s, versuche=PERSONWORK_VERSUCHE, kein_platz=None):
         """Auftrag an den eigenen Koerper-Prozess (Cutter, Abfragebild): wiederholt einen
         gestorbenen Job bis `versuche` — danach gilt er als vergiftet (laut,
         konzept_speicher.md §3).
@@ -15889,7 +15903,11 @@ class Service:
         .536 B4.4: dieser Weg ist Kunde der Vergabestelle, Klasse `bg` — Hintergrundarbeit
         wie Sammeln. Platz-Frist = Job-Frist des Aufrufers. Die Warteschleife auf die
         Vorrang-Spur `personwork_job_live` ist mit ihr in Stufe KW6 des Bauplans
-        analysen/bauplan_koerperweg_neu.md entfallen."""
+        analysen/bauplan_koerperweg_neu.md entfallen.
+
+        Bauplan analysen/bauplan_koerper_rueckstau.md, Stufe KR1 Punkt 2: ist `kein_platz` nicht None, kommt genau dieser
+        Wert ohne WARNING zurueck, wenn in der Frist kein Platz frei wird (der Abarbeiter der Koerper-Abfragen trennt so
+        „kein Platz“ von „keine Antwort“); ohne ihn wie bisher None mit WARNING."""
         w = self._personwork()
         if w is None:                         # Legacy-Modus (`worker: false`)
             self.log.warning(f"body/person job skipped: the persistent worker is disabled "
@@ -15901,6 +15919,8 @@ class Service:
                                         or "body/person job",
                                         art="bg", timeout_s=timeout_s) as nr:
                 if nr is None:
+                    if kein_platz is not None:
+                        return kein_platz
                     self.log.warning(f"body/person job: no free background slot within "
                              f"{timeout_s}s — skipped (typ={job.get('typ')})")
                     return None
@@ -16019,7 +16039,13 @@ class Service:
                 self.log.info(f"body image cutter finished: {stand['videos']} of {len(auswahl)} video(s) checked, "
                               f"{stand['bilder']} image(s) kept, drop-outs by reason: {stand['ausfaelle'] or 'none'}")
                 self.cutter_starten(ausloeser="auto")    # Punkt 2c: der Nachlauf nimmt, was inzwischen vorgemerkt ist
-        threading.Thread(target=_lauf, daemon=True, name="koerper-cutter").start()
+        try:                                             # Bauplan Koerper-Rueckstau KR1 Punkt 10: sonst bliebe `laeuft`
+            threading.Thread(target=_lauf, daemon=True, name="koerper-cutter").start()
+        except Exception as e:                           # noqa: BLE001  laut in Stand und Log, kein Lauf
+            grund = f"{type(e).__name__}: {e}"
+            stand.update(laeuft=False, ende=time.time(), grund=grund)
+            self.log.error(f"body image cutter not started: the thread could not start ({grund})")
+            return False, grund
         return True, stand
 
     def _cutter_vormerken(self, eid, person):
@@ -16473,11 +16499,12 @@ class Service:
 
     def _live_aktiv(self):
         """'Live laeuft' im Sinne der Wanduhr-Serialisierung (Nachbesserung W1b):
-        der Gesichts-Pass (process() haelt self.lock) ODER ein laufender
-        Koerper-Strang — _person_live startet einen daemon-Thread, der self.lock
-        UEBERLEBT und in-Prozess voll rechnet (Decode 3 fps + PoseWache + DINOv2 +
-        SVM); self.lock allein uebersah ihn, und zwar genau bei _koerper_scharf(),
-        also den CPU-schwersten Installationen der Issue-#21-Klasse. Vision zaehlt
+        der Gesichts-Pass (process() haelt self.lock) ODER eine laufende
+        Koerper-Abfrage — seit Stufe KR1 des Bauplans analysen/bauplan_koerper_rueckstau.md
+        reiht _person_live nur ein, und der eine Abarbeiter der Schlange zaehlt
+        `_personlive_aktiv` (0 oder 1), solange er einen Eintrag bearbeitet; in seinen
+        Pausen (Warten auf Lernlauf, Frigate, Schublade, nach einem Fehler) ist er 0,
+        die Messung kann dann auch bei gefuellter Schlange beginnen. Vision zaehlt
         bewusst NICHT: dessen Urteil rechnet nicht im Dienstprozess (eigener/
         externer Endpunkt-Prozess), nur der Anstoss laeuft hier."""
         # E0: fragt die Platz-Vergabe statt den Lock. Das ist die Frage
@@ -24484,7 +24511,9 @@ class Service:
         Worker-Prozess hat nicht gestoppt (Kompilat-Bericht Stand „gestoppt“ ueber
         `_kompilat_stopp_grund`: Wache der Startfolge und Kompilat-Abweichung; Fix 0.1.1.014 K1
         Nachzug, Gegenpruefer G1, ED008), und der Verbraucher der Unbekannt-Stapel ist weder tot noch
-        endete seine letzte Runde mit Fehler (Stufe V1b, W24, ED008), und Frigate ist im MQTT-Betrieb
+        endete seine letzte Runde mit Fehler (Stufe V1b, W24, ED008), und der gestartete Abarbeiter der
+        Koerper-Abfragen lebt (Bauplan analysen/bauplan_koerper_rueckstau.md KR1 Punkt 9, ED008), und Frigate ist im
+        MQTT-Betrieb
         nicht stumm (Bauplan MQTT-Stummwache, Entscheid 2, ED008), und der Aufraeum-Schritt „ähnlich zu P“ des Verbrauchers
         scheiterte nicht zuletzt (Bauplan analysen/bauplan_aehnlich.md Entscheide 9 und 17, ED008; rot bis ein Lauf wieder
         gelingt), und der Faden des Disponenten lebt (Bauplan Disponent D3b Punkt 9, ED008; der Grund steht im Block
@@ -24522,6 +24551,7 @@ class Service:
                 and not kopie_rot
                 and not self._kompilat_stopp_grund(**({} if worker is None else {"worker": worker}))
                 and not self._unbekannt_rot()
+                and not self._koerper_rot()
                 and not self._frigate_mqtt_rot()
                 and not _aeh_ok.SPEICHER.rot()
                 and not _rc_ok.red()
@@ -25891,7 +25921,8 @@ class Service:
                 # Schublade ein gueltiges Bild hat und die Person der Spur
                 # keinen Gesichts-Namen hat, gleich wie viele Personen das
                 # Video zeigt (_person_live; Bauplan analysen/bauplan_koerper_spur.md,
-                # Stufe KS1); laeuft im Daemon-Thread, blockiert den Gesichts-Pfad nie.
+                # Stufe KS1); sie wird nur eingereiht (Bauplan analysen/bauplan_koerper_rueckstau.md,
+                # Stufe KR1), der Abarbeiter der Schlange rechnet sie, der Gesichts-Pfad wartet nie.
                 # Ketten-Schalter davor (Issue #21): "aus" wurde schon VOR der
                 # Analyse laut uebersprungen (eine Zeile je Lauf, steht oben);
                 # "nur_wenn_gesicht_leer" laesst das teure Urteil (Embedding)
@@ -25930,7 +25961,8 @@ class Service:
                 # der Nutzer entscheidet selbst, wann er den (kostenpflichtigen)
                 # Lauf startet. Seit Stufe KW5 meldet der Koerper-Weg nie (nur
                 # Anzeige), die fruehere Stille-Sperre (.163) entfaellt damit. Seit KW12 meldet er auf Wunsch,
-                # aus einem Nachhol-Lauf aber nie (nachhol reist mit).
+                # aus einem Nachhol-Lauf aber nie (nachhol reist mit). Seit Stufe KR1 (Bauplan
+                # analysen/bauplan_koerper_rueckstau.md) ist der Eintrag „auf Wunsch“ und kommt in der Schlange zuerst.
                 self._person_live(entry.get("eid"), entry, nachhol)
             _m7.append(("person", time.monotonic()))
             # .408 Anwesenheits-Marke (Konzept §3, Quelle A): zwischen fertigem
@@ -26960,6 +26992,17 @@ class Service:
             except Exception:                                 # noqa: BLE001
                 _logbuch.swallowed(_log, _logbuch.WARNING, "ignored")
             try:
+                # Bauplan analysen/bauplan_koerper_rueckstau.md, Stufe KR2 Punkt 1: der Rueckstau der Koerper-Abfragen
+                # (wartend samt in Arbeit) fuer die Zeile der Kachel und den Ring. `zeigen` nur aus dem Speicher, kein
+                # kette_lage(): bei eingeschalteter Koerper-Erkennung immer, sonst solange etwas wartet (Stufe K9 des
+                # Sammelplans analysen/bauplan_klein.md, ersetzt den zweiten Teil von F8).
+                k_stand = self.koerper_rueckstau_stand()
+                k_n = int(k_stand["wartend"]) + int(k_stand["in_arbeit"])
+                st["koerper"] = {"n": k_n, "aeltester_s": k_stand["aeltester_s"],
+                                 "zeigen": k_n > 0 or self.kette_stufe("person") != "aus"}
+            except Exception:                                 # noqa: BLE001
+                _logbuch.swallowed(_log, _logbuch.WARNING, "ignored")
+            try:
                 st["spur_n"] = len(getattr(self, "_spur_q", ()) or ())
                 st.update({f"spur_{k}": v for k, v in
                            (getattr(self, "_spur_stat", None) or {}).items()})
@@ -27347,9 +27390,12 @@ class Service:
         """Ausloeser der Koerper-Abfrage (Bauplan analysen/bauplan_koerperweg_neu.md, Stufe KW5 Punkt 1): fuer ein
         Ereignis, dessen Person an der Spur keinen Gesichts-Namen hat, gleich wie viele Personen das Video zeigt
         (core.koerperweg.abfrage_noetig, Bauplan analysen/bauplan_koerper_spur.md, Stufe KS1), und eine Schublade mit
-        mindestens einem gueltigen Bild (core.kette.koerper_scharf) startet ein eigener Faden die Abfrage im
-        Koerper-Prozess (_person_lauf); die Analyse wartet nie auf ihn. Seit Stufe KW12 Punkt 2 reisen entry und
-        nachhol mit (gemeldet wird nur auf Wunsch, aus einem Nachhol-Lauf nie).
+        mindestens einem gueltigen Bild (core.kette.koerper_scharf) reiht die Abfrage in die Schlange der
+        Koerper-Abfragen ein und weckt ihren Abarbeiter (Bauplan analysen/bauplan_koerper_rueckstau.md, Stufe KR1 Punkt
+        4); den Faden je Abfrage gibt es nicht mehr. Unter dem Schloss der Schlange geschieht nichts ausser Speicher: am
+        Einreihen wartet die Analyse nie auf den Abarbeiter, eine Datei oder das Netz (das Lesen der Schublade davor ist
+        Bestand, O1593). Seit Stufe KW12 Punkt 2 reisen entry und nachhol mit (gemeldet wird nur auf Wunsch, aus einem
+        Nachhol-Lauf nie); nachhol macht den Eintrag „auf Wunsch“.
         -> None"""
         from core import koerperweg as _kw
         noetig, grund = _kw.abfrage_noetig(entry)
@@ -27359,76 +27405,66 @@ class Service:
         if not self._koerper_scharf():
             self.log.debug(f"{eid}: body query not started — no valid body image yet")
             return
-        import threading
-
-        def lauf():
-            try:
-                self._person_lauf(eid, entry, nachhol)
-            finally:
-                # W1b: Zaehler IMMER raeumen — sonst haelt ein einziger
-                # Fehlerfall die Wanduhr-Messung fuer immer im Warten.
-                with self._personlive_lock:
-                    self._personlive_aktiv -= 1
-        # W1b: Zaehler VOR dem Thread-Start erhoehen, noch UNTER self.lock des
-        # Aufrufers — erst im Thread erhoeht bliebe ein Fenster, in dem weder
-        # self.lock noch der Zaehler den laufenden Koerper-Strang verraten
-        # (_live_aktiv saehe 'frei', die Wanduhr-Messung startete daneben).
-        with self._personlive_lock:
-            self._personlive_aktiv += 1
-        try:
-            threading.Thread(target=lauf, daemon=True,
-                             name="personlive").start()
-        except Exception:
-            with self._personlive_lock:      # Start-Fehler: Zaehler ehrlich halten
-                self._personlive_aktiv -= 1
-            raise
+        self._koerper_schlange().einreihen(eid, entry, nachhol, time.time())
+        self._kabr_zeichen.set()
 
     def _person_lauf(self, eid, entry, nachhol):
-        """Rumpf der Koerper-Abfrage im Faden von _person_live (Stufe KW5 Punkte 1 bis 4): Clip holen, Auftrag
-        koerperschnitt mit Art abfrage ueber personwork_job_batch mit versuche=1 (bekommt er bis zur Frist keinen Platz,
-        faellt die Abfrage dieses Ereignisses mit WARNING aus; eine Schlange fuer spaeter gibt es nicht), die
-        Abfragebilder gegen die gueltigen Bilder der Schublade (core.koerperweg.vergleichen) und das Ergebnis in die
-        Treffer-Datei. Stufe KW12 Punkt 3a: mit Namen und mindestens einem Melde-Schalter an ein Anstoss des
-        Auswerters mit dem Abfragebild des Werts. Stufe KS1 Punkt 4 (Bauplan analysen/bauplan_koerper_spur.md): ein Name
-        aus `bestaetigt` derselben Akte-Zeile wird ohne Namen gebucht. Kein Personenname im Dienst-Log. -> None"""
+        """Rumpf einer Koerper-Abfrage im Abarbeiter der Schlange (Stufe KW5 Punkte 1 bis 4; Bauplan
+        analysen/bauplan_koerper_rueckstau.md, Stufe KR1 Punkt 7, in der Reihenfolge der Tabelle 4.4 des Konzepts): Clip
+        holen, Auftrag koerperschnitt mit Art abfrage ueber personwork_job_batch mit versuche=1 und kein_platz=False, die
+        Abfragebilder gegen die gueltigen Bilder der Schublade (core.koerperweg.vergleichen, die Schublade erst jetzt
+        gelesen) und das Ergebnis in die Treffer-Datei. Ein gefundener Name wird an der Akte von jetzt geprueft
+        (_koerper_namen_pruefen); mit Namen und mindestens einem Melde-Schalter an ein Anstoss des Auswerters mit der
+        gueltigen Zeile und dem Abfragebild des Werts (Stufe KW12 Punkt 3a). Das Pose-Modell fragt der Abarbeiter davor
+        (_koerper_wartegrund). Kein Personenname im Dienst-Log.
+        -> (Ergebnis aus core.koerper_schlange, Grund als englischer Text)"""
         from core import frames as _frames
+        from core import koerper_schlange as _kq
         from core import koerperschnitt as _ks
         from core import koerperweg as _kw
-        from core import livewache as _lw
         from core import refquelle as _rq
         cfg, dd = self.cfg, self.cfg["data_dir"]
+        schlange = self._koerper_schlange()
         try:
-            if not _lw.pose_verfuegbar():
-                self.log.warning(f"{eid}: body query skipped — {_ks.GRUND_POSE}, so no body name for this event")
-                return
+            schlange.schritt("clip", time.time())
             try:
                 _frames.clip_holen(eid, data_dir=dd, frigate_url=cfg.get("frigate_url") or "",
                                    quelle="koerper_abfrage", tor_n=clip_tor_aus_cfg(cfg),
                                    tor_deckel_s=clip_tor_deckel_s_aus_cfg(cfg),
                                    vod=_frames.vod_an(cfg.get("clip_vod")), erzeugung=True,
                                    erzeugung_deckel_s=clip_erzeugung_deckel_s_aus_cfg(cfg))
-            except Exception as e:                       # noqa: BLE001  laut im Log, das Ereignis bleibt ohne Namen
-                self.log.warning(f"{eid}: body query dropped — {_ks.GRUND_CLIP_HOLEN} ({type(e).__name__}: {e})")
-                return
+            except Exception as e:                       # noqa: BLE001  Fall 4: der Abarbeiter zaehlt und loggt
+                return _kq.FEHL_FRIGATE, f"{_ks.GRUND_CLIP_HOLEN} ({type(e).__name__}: {e})"
+            schlange.schritt("job", time.time())
             try:
                 antwort = self.personwork_job_batch(_ks.auftrag(cfg, eid, None, "abfrage"),
-                                                    _ks.EVENT_ZEITWACHE_S + 60, versuche=1)
+                                                    _ks.EVENT_ZEITWACHE_S + 60, versuche=1, kein_platz=False)
             finally:
                 _frames.frei(eid, dd)
+            if antwort is False:                         # Fall 3: kein Platz in der Frist, keine Zeile
+                return _kq.KEIN_PLATZ, "no free background slot"
             grund, detail, bilder = _ks.antwort_lesen(antwort)
-            if grund in (_ks.GRUND_KEINE_ANTWORT, _ks.GRUND_JOB):
+            if grund in (_ks.GRUND_FRIGATE, _ks.GRUND_CLIP):
+                return _kq.FEHL_FRIGATE, f"{grund} ({detail})"
+            if grund == _ks.GRUND_KEINE_ANTWORT:
+                return _kq.FEHL_ANTWORT, f"{grund} ({detail})"
+            if grund == _ks.GRUND_JOB:
                 self.log.warning(f"{eid}: body query dropped — {grund} ({detail}); no body name for this event")
-                return
+                return _kq.AUFGEGEBEN, grund
             if grund or not bilder:
                 self.log.info(f"{eid}: body query without a body picture — {grund or 'no picture'} ({detail})")
-                return
-            erg = _kw.vergleichen([b["fingerabdruck"] for b in bilder],
-                                  _rq.body_read(cfg, states=(_rq.basis.BODY_STATES[1],)), cfg)
-            # Bauplan analysen/bauplan_koerper_spur.md, Stufe KS1 Punkt 4: ein Name, den das Gesicht im selben Clip schon
-            # bestaetigt hat, gilt nicht; gebucht wird ohne Namen (die letzte Zeile je Ereignis gilt)
-            if erg["person"] and erg["person"] in ((entry or {}).get("bestaetigt") or ()):
-                erg = dict(erg, person=None, stimmen=0, bild=None,
-                           grund="the name is already confirmed by a face in this clip")
+                return _kq.ERLEDIGT, grund or "no picture"
+            try:
+                gueltig = _rq.body_read(cfg, states=(_rq.basis.BODY_STATES[1],))
+            except Exception as e:                       # noqa: BLE001  Fall 1: der Eintrag wartet, nichts gebucht
+                self.log.warning(f"{eid}: body images not readable ({type(e).__name__}: {e}) — the body query waits")
+                return _kq.KEINE_BILDER, f"{type(e).__name__}: {e}"
+            if not gueltig:
+                return _kq.KEINE_BILDER, "no valid body image"
+            erg = _kw.vergleichen([b["fingerabdruck"] for b in bilder], gueltig, cfg)
+            zeile = entry
+            if erg["person"]:
+                zeile, erg = self._koerper_namen_pruefen(eid, entry, erg)
             _kw.treffer_buchen(dd, eid, erg)
             if erg["person"]:                            # Stufe FN3 Punkt 2: das verglichene Bild fuer /koerpernamen
                 try:
@@ -27439,9 +27475,172 @@ class Service:
             self.log.info(f"{eid}: body query done — {'a body name' if erg['person'] else 'no body name'} "
                           f"(best {erg['score']}, threshold {erg['schwelle']}: {erg['grund']})")
             if erg["person"] and any(cfg.get(k) for k in _kw.MELDE_SCHALTER):
-                self._koerper_anstossen(eid, entry, nachhol, bilder[erg["bild"]].get("png"), art="koerper")
-        except Exception as e:                           # noqa: BLE001  ein Faden darf den Dienst nie kosten
+                self._koerper_anstossen(eid, zeile, nachhol, bilder[erg["bild"]].get("png"), art="koerper")
+            return _kq.ERLEDIGT, erg["grund"]
+        except Exception as e:                           # noqa: BLE001  Fall 10: ein Eintrag darf den Faden nie kosten
             self.log.error(f"{eid}: body query failed ({type(e).__name__}: {e}) — no body name for this event")
+            return _kq.AUFGEGEBEN, f"{type(e).__name__}: {e}"
+        finally:
+            schlange.schritt(None, time.time())
+
+    def _koerper_namen_pruefen(self, eid, entry, erg):
+        """Einen gefundenen Koerper-Namen an der Akte von jetzt pruefen (Bauplan analysen/bauplan_koerper_rueckstau.md,
+        Stufe KR1 Punkt 8): die neuere der mitgereisten und der Akte-Zeile gilt; braucht das Ereignis keine Abfrage mehr
+        oder bestaetigt das Gesicht den Namen im Clip, wird ohne Namen gebucht. -> (gueltige Zeile, Ergebnis)"""
+        from core import akte as _akte
+        from core import koerperweg as _kw
+        zeile = entry or {}
+        b = zeile.get("start") or zeile.get("ts")
+        akte = _akte.sicht(self.log_path).heute(b, b + 1)[0].get(eid) if b is not None else None
+        if akte is not None and isinstance(akte.get("ts"), (int, float)) and not (zeile.get("ts") or 0) > akte["ts"]:
+            zeile = akte                                 # Regel wie _koerper_gang: die Zeile des Anstosses gilt, wenn neuer
+        if not _kw.abfrage_noetig(zeile)[0]:
+            erg = dict(erg, person=None, stimmen=0, bild=None, grund="the event needs no body query any more")
+        elif erg["person"] in (zeile.get("bestaetigt") or ()):
+            # Bauplan analysen/bauplan_koerper_spur.md, Stufe KS1 Punkt 4: ein Name, den das Gesicht im selben Clip schon
+            # bestaetigt hat, gilt nicht; gebucht wird ohne Namen (die letzte Zeile je Ereignis gilt)
+            erg = dict(erg, person=None, stimmen=0, bild=None,
+                       grund="the name is already confirmed by a face in this clip")
+        return zeile, erg
+
+    # ------------------------------------------------------------------ Koerper-Rueckstau KR1: Schlange und Abarbeiter
+    def _koerper_schlange(self):
+        """Die Schlange der Koerper-Abfragen (Bauplan analysen/bauplan_koerper_rueckstau.md, Stufe KR1 Punkt 3), beim
+        ersten Gebrauch angelegt, mit ihr das Zeichen `_kabr_zeichen` des Abarbeiters. -> core.koerper_schlange.Schlange"""
+        s = self.__dict__.get("_kabr_schlange")
+        if s is None:
+            from core import koerper_schlange as _kq
+            self.__dict__.setdefault("_kabr_zeichen", threading.Event())     # zuerst: wer die Schlange sieht, sieht es
+            s = self.__dict__.setdefault("_kabr_schlange", _kq.Schlange())
+        return s
+
+    def start_koerper_abarbeiter(self):
+        """Startet den einen Abarbeiter der Koerper-Abfragen (Faden `koerper-abarbeiter`, daemon) und meldet die Zeile
+        beim Ende an (Stufe KR1 Punkt 3, Muster start_unbekannt_verbraucher). -> None"""
+        self._koerper_schlange()
+        t = threading.Thread(target=self._koerper_abarbeiter_schleife, daemon=True, name="koerper-abarbeiter")
+        self._kabr_faden = t
+        t.start()
+        atexit.register(self.koerper_abarbeiter_ende)   # sys.exit laeuft durch atexit, execv nicht (neustart)
+
+    def koerper_abarbeiter_ende(self):
+        """Beim Ende des Dienstes (atexit, Neustart vor execv) genau eine INFO mit der Zahl der wartenden
+        Koerper-Abfragen, die wegfallen (Entscheid E1, Konzept 4.5); ohne gestarteten Faden nichts. -> None"""
+        if getattr(self, "_kabr_faden", None) is None:
+            return
+        n = self._koerper_schlange().anzahl()            # unter dem Schloss der Schlange, die Zeile danach
+        self.log.info(f"body query queue: {n} queued body query(ies) dropped at shutdown — the queue is kept in memory "
+                      f"only")
+
+    def _koerper_abarbeiter_schleife(self):
+        """Der Faden: Runde um Runde; ist die Schlange leer, Zeichen loeschen, nachzaehlen und ohne Frist auf das Zeichen
+        warten. Eine Ausnahme ist eine ERROR, der Faden lebt weiter und wartet DISPATCH_RETRY_S. -> None (endet nicht)"""
+        schlange = self._koerper_schlange()
+        while True:
+            try:
+                if self._koerper_runde():
+                    continue
+                self._kabr_zeichen.clear()
+                if schlange.anzahl() == 0:               # ein Einreihen zwischen Runde und clear setzt das Zeichen neu
+                    self._kabr_zeichen.wait()
+            except Exception as e:                       # noqa: BLE001  der Faden darf nie enden
+                self.log.error(f"body query worker: round failed ({type(e).__name__}: {e}) — the thread lives on")
+                time.sleep(DISPATCH_RETRY_S)
+
+    def _koerper_runde(self):
+        """Eine Runde des Abarbeiters (Stufe KR1 Punkt 5): Pflege, aus verwirft (E6), Wartegrund, sonst ein Eintrag ueber
+        _person_lauf und sein Abschluss nach Tabelle 4.4. -> bool, ob Arbeit da war"""
+        from core import koerper_schlange as _kq
+        schlange = self._koerper_schlange()
+
+        def wechsel(grund):                              # Eintritt und Ende von drawer und pose_model laut
+            vorher = schlange.warten(grund, time.time())
+            if vorher == grund:
+                return
+            n = schlange.anzahl()
+            if grund == _kq.WARTE_DRAWER:
+                self.log.info(f"body query queue waits: no valid body image in the drawer — {n} queued")
+            elif grund == _kq.WARTE_POSE:
+                self.log.warning(f"body query queue waits: pose model missing — {n} queued")
+            if vorher in (_kq.WARTE_DRAWER, _kq.WARTE_POSE):
+                self.log.info(f"body query queue resumes after waiting for {vorher} — {n} queued")
+        alt = schlange.altern(time.time())
+        if alt:
+            self.log.warning(f"body query queue: {alt} body query(ies) waited longer than {_kq.ALTER_MAX_S // 3600} h "
+                             f"— dropped as too old")
+        if not schlange.anzahl():
+            return False
+        if self.kette_stufe("person") == "aus":
+            weg = schlange.verwerfen()
+            if weg:
+                self.log.info(f"body query queue: {weg} queued body query(ies) dropped — person_pfad is off")
+            if not schlange.anzahl():
+                return False
+        grund = self._koerper_wartegrund()
+        wechsel(grund)
+        if grund is not None:
+            time.sleep(DISPATCH_RETRY_S if grund in (_kq.WARTE_DRAWER, _kq.WARTE_POSE) else VORLAUF_TAKT_S)
+            return True
+        e = schlange.nehmen()
+        if e is None:
+            return False
+        eid, erg, text = e["eid"], _kq.AUFGEGEBEN, None
+        with self._personlive_lock:
+            self._personlive_aktiv += 1
+        try:
+            erg, text = self._person_lauf(eid, e["entry"], e["nachhol"])
+        except Exception as ex:                          # noqa: BLE001  kein Eintrag bleibt „in Arbeit“
+            self.log.error(f"{eid}: body query given up — the body query worker failed ({type(ex).__name__}: {ex})")
+        finally:
+            with self._personlive_lock:
+                self._personlive_aktiv -= 1
+            ende = schlange.abschliessen(e, erg, DISPATCH_ATTEMPTS_MAX, PERSONWORK_VERSUCHE)
+        if erg in (_kq.KEIN_PLATZ, _kq.KEINE_BILDER):
+            wechsel(_kq.WARTE_SLOT if erg == _kq.KEIN_PLATZ else _kq.WARTE_DRAWER)
+        elif erg in (_kq.FEHL_FRIGATE, _kq.FEHL_ANTWORT):
+            m, n = ((DISPATCH_ATTEMPTS_MAX, e["frigate"]) if erg == _kq.FEHL_FRIGATE
+                    else (PERSONWORK_VERSUCHE, e["antwort"]))
+            if ende == _kq.ZURUECK:
+                self.log.info(f"{eid}: body query attempt {n} of {m} failed ({text}) — back in the queue")
+            else:
+                (self.log.warning if erg == _kq.FEHL_FRIGATE else self.log.error)(
+                    f"{eid}: body query given up after {m} attempts — {text}")
+            wechsel(_kq.WARTE_PAUSE)
+            time.sleep(DISPATCH_RETRY_S)
+        return True
+
+    def _koerper_wartegrund(self):
+        """Worauf der Abarbeiter wartet, statt zu rechnen (Stufe KR1 Punkt 6), in dieser Reihenfolge: leere Schublade
+        (nur im Zustand drawer gelesen), Lernlauf, Frigate unten, ein anderer Hintergrund-Kunde als die Ernte haelt das
+        Konto, Pose-Modell fehlt. -> Grund aus core.koerper_schlange oder None"""
+        from core import koerper_schlange as _kq
+        from core import livewache as _lw
+        if self._koerper_schlange().stand(time.time())["wartet_auf"] == _kq.WARTE_DRAWER and not self._koerper_scharf():
+            return _kq.WARTE_DRAWER
+        if (getattr(self, "_cutter_stand", None) or {}).get("laeuft"):
+            return _kq.WARTE_LERNLAUF
+        if self.vorlauf()._frigate_halt():
+            return _kq.WARTE_FRIGATE
+        belegt = self._plaetze.belegt_je_art()
+        if sum(belegt.get(a, 0) for a in Analyseplaetze.HINTERGRUND_ARTEN if a != "ernte"):
+            return _kq.WARTE_SLOT
+        if not _lw.pose_verfuegbar():
+            return _kq.WARTE_POSE
+        return None
+
+    def koerper_rueckstau_stand(self):
+        """Der Stand der Schlange fuer /health `koerper_rueckstau` (Stufe KR1 Punkt 9) plus faden_lebt.
+        -> dict; ohne gestarteten Faden faden_lebt None"""
+        st = self._koerper_schlange().stand(time.time())
+        t = getattr(self, "_kabr_faden", None)
+        st["faden_lebt"] = t.is_alive() if t is not None else None
+        return st
+
+    def _koerper_rot(self):
+        """Der Teil des Abarbeiters an `health_ok` (Stufe KR1 Punkt 9, ED008): rot nur, wenn der gestartete Faden tot
+        ist; nicht gestartet (Proben, --once) ist nicht rot. -> bool"""
+        t = getattr(self, "_kabr_faden", None)
+        return t is not None and not t.is_alive()
 
     # ------------------------------------------------------------------ Stufe KW12: der Auswerter
     def start_koerper_auswerter(self):
@@ -37202,6 +37401,7 @@ def main():
         svc.log.warning(f"calibration reset failed ({type(_kre).__name__}: "
                 f"{_kre}) — will retry on next start, marker not advanced")
     svc.start_koerper_auswerter()                 # Stufe KW12 Punkt 3b: vor der Wartung (Nachzug) und der Event-Queue
+    svc.start_koerper_abarbeiter()                # Koerper-Rueckstau KR1 Punkt 3: arbeitet die Koerper-Abfragen ab
     svc.start_wartung()
     svc.start_stoerungswaechter()
     svc.start_plattenwache()                      # .313 Issue #25

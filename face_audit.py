@@ -95,219 +95,15 @@ def resolve_backend(spec=None):
 
 
 _ORT_THREADS = None
-_THREADS_BENCH = None            # Ergebnis der Selbstmessung (fuer /health, Gate)
-# .505 E4 (05.09.2026, Widerleger W-E3c Notiz 7): Schloss um Cache-Pruefung UND
-# Messung in _ort_thread_opts. Ohne es sahen drei parallele Kaltaufrufe alle
-# `_ORT_THREADS is None`, massen alle (je ~1,3 s) und kamen dabei auf
-# ABWEICHENDE Ergebnisse — gemessen 6 gegen 1 Thread, der letzte Schreiber
-# gewann. Das ist beides falsch: die Messung wird verdreifacht (und misst dabei
-# sich selbst, weil drei Benches um dieselben Kerne konkurrieren), und welche
-# Threadzahl am Ende steht, entscheidet der Zufall. Lock statt RLock: hier laeuft
-# kein Weg aus dem gesperrten Abschnitt in sich selbst zurueck (`_threads_messen`
-# baut ueber `ort.InferenceSession` mit eigenen Optionen, nie ueber
-# `_ort_thread_opts`), und die Kappungs-Klammer haelt ihr eigenes Schloss zu
-# diesem Zeitpunkt nicht mehr (s. _insightface_sessions_gekappt).
+# .505 E4 (05.09.2026, Widerleger W-E3c Notiz 7): Schloss um Pruefung UND
+# Ableitung der Thread-Zahl in _ort_thread_opts. Ohne es sahen drei parallele
+# Kaltaufrufe alle `_ORT_THREADS is None` und rechneten alle; bis Stufe TR1
+# (analysen/bauplan_cpu_threads_regel.md) war das eine Messung, gemessen mit
+# ABWEICHENDEN Ergebnissen (6 gegen 1 Thread), der letzte Schreiber gewann.
+# Lock statt RLock: hier laeuft kein Weg aus dem gesperrten Abschnitt in sich
+# selbst zurueck, und die Kappungs-Klammer haelt ihr eigenes Schloss zu diesem
+# Zeitpunkt nicht mehr (s. _insightface_sessions_gekappt).
 _ORT_THREADS_SCHLOSS = _threading.Lock()
-
-
-def _threads_cache_pfad():
-    """Wo die gemessene Threadzahl liegt — im Datenordner, nicht im Image
-    (sie gehoert zur MASCHINE, nicht zum Build). Ohne VERIFY_DATA_DIR (nackter
-    CLI-Lauf) gibt es keinen Cache und der Bench laeuft je Prozess einmal."""
-    dd = (os.environ.get("VERIFY_DATA_DIR") or "").strip()
-    return os.path.join(dd, "state", "cpu_threads.json") if dd else None
-
-
-def _threads_schluessel(kerne):
-    """Was die Messung gueltig macht: erlaubte Kernzahl + CPU-Modell + Platzzahl.
-    Aendert sich eines (anderer Wirt, andere cgroup-Maske, mehr Analyse-Plaetze),
-    wird neu gemessen.
-
-    Die Platzzahl gehoert hier hinein, seit die Analyse mehrere Plaetze haben kann
-    (Konzept Parallel-Analyse §5.3): der Bench misst die beste Threadzahl fuer EINEN
-    Prozess und legt sie ab. Ohne die Platzzahl im Schluessel forderten zwei Worker
-    denselben gecachten Wert an, also gemeinsam die doppelte Threadzahl — auf
-    Maschinen, wo der Bench `kerne` oder `kerne//2` gewaehlt hat, ist das
-    Ueberbuchung, und der Cache haette sie still konserviert."""
-    modell = ""
-    try:
-        with open("/proc/cpuinfo") as f:
-            for z in f:
-                if z.startswith("model name"):
-                    modell = z.split(":", 1)[1].strip()
-                    break
-    except OSError:
-        _logbuch.swallowed(_log, _logbuch.WARNING, "ignored")
-    try:
-        plaetze = max(1, int(os.environ.get("SUSLIK_ANALYSE_PLAETZE") or 1))
-    except ValueError:
-        plaetze = 1
-    # Bei einem Platz bleibt der Schluessel bitgleich zu vorher — bestehende
-    # Cache-Dateien behalten ihre Gueltigkeit und werden nicht neu vermessen.
-    return f"{kerne}|{modell}" if plaetze == 1 else f"{kerne}|{modell}|p{plaetze}"
-
-
-def _bench_graph(n=256, stufen=4):
-    """Winziger ONNX-Graph fuer die Threadzahl-Messung: eine Kette aus
-    MatMul+Relu. Bewusst KEIN Modell von Platte — der Bench soll nichts laden,
-    nichts cachen und auf jeder Variante gleich aussehen. MatMul ist die
-    Operation, die onnxruntime ueber den Intra-Op-Pool verteilt; genau dort
-    entsteht der gemessene Hybrid-Effekt."""
-    import onnx
-    from onnx import helper, TensorProto
-    W = np.linspace(-0.05, 0.05, n * n, dtype=np.float32).reshape(n, n)
-    init = helper.make_tensor("W", TensorProto.FLOAT, [n, n],
-                              W.tobytes(), raw=True)
-    knoten, ein = [], "X"
-    for i in range(stufen):
-        knoten.append(helper.make_node("MatMul", [ein, "W"], [f"m{i}"]))
-        knoten.append(helper.make_node("Relu", [f"m{i}"],
-                                       ["Y" if i == stufen - 1 else f"r{i}"]))
-        ein = f"r{i}"
-    g = helper.make_graph(
-        knoten, "threadbench",
-        [helper.make_tensor_value_info("X", TensorProto.FLOAT, [n, n])],
-        [helper.make_tensor_value_info("Y", TensorProto.FLOAT, [n, n])],
-        [init])
-    m = helper.make_model(g, opset_imports=[helper.make_opsetid("", 13)])
-    m.ir_version = 8            # konservativ: laeuft auf jeder ORT-Version im Haus
-    return m.SerializeToString(), n
-
-
-def _bench_modell():
-    """Das ECHTE Netz fuer den Bench, wenn es im Image liegt -> Pfad|None.
-
-    2d106det ist Teil des buffalo_l-Pakets und liegt deshalb in ALLEN FUENF
-    Images (StrukturMass nennt genau diese Quelle — kein zweites Literal).
-    Ein echtes Faltungsnetz misst die Threadzahl belastbarer als ein
-    synthetischer Graph: gemessen 31.08. auf dieser Maschine (12 Kerne
-    zugeteilt, im Leerlauf) liegt das Optimum bei 6-8 Threads, 12 Threads
-    kosten 1,2- bis 2-fach mehr — genau der Effekt, um den es geht. Fehlt die
-    Datei (Fremdumgebung, nackter Checkout), faellt der Bench auf den
-    synthetischen Graphen zurueck."""
-    try:
-        p = os.path.join(StrukturMass.MODELL_DIR, StrukturMass.MODELL_DATEI)
-        return p if os.path.exists(p) else None
-    except Exception:                                         # noqa: BLE001
-        _logbuch.swallowed(_log, _logbuch.WARNING, "returning None")
-        return None
-
-
-def _threads_messen(kerne, budget_s=2.0):
-    """Kleiner Startup-Bench: welche Intra-Op-Threadzahl ist auf DIESER CPU
-    wirklich die schnellste? -> (beste, tabelle_ms) oder (None, {}).
-
-    ANLASS (gemessen 31.08. im Prod-Container, Core Ultra 9 285H): 4 Threads
-    rechnen DOPPELT so schnell wie 12. Auf Hybrid-CPUs (P- und E-Kerne) ist
-    die Kernzahl eben keine Leistungszahl — onnxruntime verteilt den Intra-Op-
-    Pool gleichmaessig, und der Lauf endet mit dem langsamsten Kern. Dieselbe
-    Klasse steckte schon im Guete-Deckel (.377: 12 Threads 33+57 ms, 4 Threads
-    4+13 ms) — dort war die Antwort ein fester Deckel fuer die Mini-Netze, hier
-    ist sie eine MESSUNG statt einer Annahme.
-
-    Der Bench kostet einmalig hoechstens budget_s und wird danach im
-    Datenordner gecacht. Er misst NICHT, wenn weniger als vier Kerne erlaubt
-    sind: dort gibt es strukturell nichts zu waehlen (die Kandidaten waeren
-    1 und 2) und der gemessene Hybrid-Effekt kann in so einer Zuteilung gar
-    nicht auftreten."""
-    if kerne < 4:
-        return None, {}
-    import time as _t
-    import onnxruntime as ort
-    # Kandidaten: die kleinen Stufen plus die HALBE Kernzahl (auf Intel-
-    # Hybriden liegt die Zahl der schnellen P-Kerne nahe daran) plus die volle
-    # Zahl als Gegenprobe. Alles abgeleitet, kein gewuerfelter Wert.
-    kandidaten = sorted({1, 2, 4, 8, max(1, kerne // 2), kerne}
-                        & set(range(1, kerne + 1)))
-    modell = _bench_modell()
-    if modell:
-        quelle, laeufe = modell, 6
-        # Diese Session liest NUR die Eingangs-Signatur und rechnet nie — sie
-        # bekommt trotzdem eine explizite Kappung (1 Thread): der Vertrag der
-        # ORT-Kappungs-Deckung kennt keine Ausnahmen, und ein ungekappter Pool
-        # nach Wirt-Kernzahl waere hier genauso falsch wie ueberall sonst.
-        _so0 = ort.SessionOptions()
-        _so0.intra_op_num_threads = 1
-        _so0.inter_op_num_threads = 1
-        _s0 = ort.InferenceSession(modell, sess_options=_so0,
-                                   providers=["CPUExecutionProvider"])
-        _in = _s0.get_inputs()[0]
-        form = [d if isinstance(d, int) and d > 0 else 1 for d in _in.shape]
-        eingabe = np.random.default_rng(11).random(form).astype(np.float32)
-        name_in = _in.name
-        del _s0
-    else:
-        quelle, laeufe = _bench_graph(), 3
-        quelle, n = quelle
-        eingabe = np.ascontiguousarray(
-            np.linspace(-1, 1, n * n, dtype=np.float32).reshape(n, n))
-        name_in = "X"
-    tabelle, ende = {}, _t.perf_counter() + float(budget_s)
-    for th in kandidaten:
-        if _t.perf_counter() > ende and tabelle:
-            break
-        so = ort.SessionOptions()
-        so.intra_op_num_threads = th
-        so.inter_op_num_threads = th
-        s = ort.InferenceSession(quelle, sess_options=so,
-                                 providers=["CPUExecutionProvider"])
-        s.run(None, {name_in: eingabe})               # Warmlauf
-        t0 = _t.perf_counter()
-        for _ in range(laeufe):
-            s.run(None, {name_in: eingabe})
-        tabelle[th] = round((_t.perf_counter() - t0) * 1000.0 / laeufe, 2)
-        del s
-    if not tabelle:
-        return None, {}
-    return min(tabelle, key=tabelle.get), tabelle
-
-
-def _threads_bestimmen(kerne):
-    """Die EINE Ermittlung: Cache -> Bench -> Kernzahl. Jeder Schritt darf
-    scheitern, ohne den Prozess zu kosten (fail-safe auf die Kernzahl, also
-    genau das Verhalten vor Welle 1)."""
-    global _THREADS_BENCH
-    if (os.environ.get("SUSLIK_CPU_THREADS_BENCH") or "").strip() == "0":
-        _THREADS_BENCH = {"quelle": "aus (SUSLIK_CPU_THREADS_BENCH=0)",
-                          "threads": kerne}
-        return kerne
-    schluessel, pfad = _threads_schluessel(kerne), _threads_cache_pfad()
-    if pfad:
-        try:
-            with open(pfad) as f:
-                d = json.load(f)
-            if d.get("schluessel") == schluessel and int(d.get("threads", 0)) > 0:
-                _THREADS_BENCH = {**d, "quelle": "cache"}
-                return int(d["threads"])
-        except Exception:
-            _logbuch.swallowed(_log, _logbuch.WARNING, "ignored")
-    try:
-        beste, tabelle = _threads_messen(kerne)
-    except Exception as e:                                    # noqa: BLE001
-        _log.warning(f"thread bench skipped "
-                         f"({type(e).__name__}: {str(e)[:80]}) -> {kerne} threads")
-        _THREADS_BENCH = {"quelle": "bench fehlgeschlagen", "threads": kerne}
-        return kerne
-    if not beste:
-        _THREADS_BENCH = {"quelle": "kein Bench (unter 4 Kernen)", "threads": kerne}
-        return kerne
-    import time as _t
-    d = {"schluessel": schluessel, "threads": int(beste),
-         "kerne": int(kerne), "tabelle_ms": tabelle, "ts": round(_t.time(), 1)}
-    _log.info(
-        f"cpu threads measured: {beste} of {kerne} allowed "
-        f"({', '.join(f'{t}={ms}ms' for t, ms in sorted(tabelle.items()))})")
-    if pfad:
-        try:
-            os.makedirs(os.path.dirname(pfad), exist_ok=True)
-            tmp = f"{pfad}.tmp.{os.getpid()}"
-            with open(tmp, "w") as f:
-                json.dump(d, f)
-            os.replace(tmp, pfad)
-        except Exception:
-            _logbuch.swallowed(_log, _logbuch.ERROR, "ignored", throttle=False)
-    _THREADS_BENCH = {**d, "quelle": "gemessen"}
-    return int(beste)
 
 
 def _cgroup_quote(wurzel="/sys/fs/cgroup"):
@@ -406,6 +202,15 @@ def _threads_ableiten(quote, cpuset_n, vorgabe):
     return max(1, os.cpu_count() or 1)
 
 
+# Stufe TR1 (analysen/bauplan_cpu_threads_regel.md): DER Deckel der kleinen Netze, an
+# dieser einen Stelle; gelesen von core/guete.py, engine_cpu.STUFEN_DECKEL,
+# Embedder._to_backend (1k3d68) und prototyp/pose_wache.py (RTMPose). Herkunft: die
+# Guete-Netze im Prod-Container gemessen, 12 Threads 33 und 57 ms gegen 4 Threads 4 und
+# 13 ms; 2d106det auf der Hybrid-CPU 4 Threads 3,63 ms gegen 12 Threads 6,97 ms;
+# 1k3d68 und RTMPose danach uebertragen, nicht einzeln gemessen. Kein Konfig-Schluessel.
+DECKEL_KLEINE_NETZE = 4
+
+
 def _ort_thread_opts(deckel=None):
     """SessionOptions mit EXPLIZIT gesetzter Intra-Op-Thread-Zahl.
 
@@ -436,8 +241,7 @@ def _ort_thread_opts(deckel=None):
     # Double-checked (.505 E4, W-E3c Notiz 7): der haeufige Fall — die Zahl steht
     # schon — laeuft weiter ohne Schloss; nur der EINE Kaltaufruf nimmt es, und
     # wer waehrenddessen ankommt, wartet auf das Ergebnis, statt ein zweites Mal
-    # zu messen (drei Kaltaufrufe ergaben sonst drei Benches mit abweichenden
-    # Ergebnissen, letzter Schreiber gewinnt).
+    # abzuleiten.
     if _ORT_THREADS is None:
         with _ORT_THREADS_SCHLOSS:
             if _ORT_THREADS is None:
@@ -449,16 +253,13 @@ def _ort_thread_opts(deckel=None):
                 # Test-LXC: Quote 12, nproc 8), bzw. bei `docker --cpus` mit voller
                 # Maske entstanden so zu grosse Pools und pthread_setaffinity-Zeilen
                 # im analyze.log. Die ausdrueckliche Vorgabe (N9: cpu_threads-Config,
-                # Service setzt ENV, Worker erbt) behaelt Vorrang und ueberspringt
-                # wie bisher den Bench.
+                # Service setzt ENV, Worker erbt) behaelt Vorrang.
                 _kerne = _threads_ableiten(_cgroup_quote(), _cpuset_erlaubt(), vorgabe)
-                # .384 (Welle 1, Etappe C): die Kernzahl ist auf Hybrid-CPUs KEINE
-                # Leistungszahl — gemessen 31.08. an 2d106det auf dieser Maschine
-                # (12 Kerne zugeteilt): 4 Threads 3,63 ms gegen 12 Threads 6,97 ms.
-                # Deshalb wird sie GEMESSEN statt angenommen; scheitert die Messung
-                # oder ist sie ausgeschaltet, gilt wieder die Kernzahl (Verhalten
-                # wie vorher, nie ein stiller Ausfall).
-                _ORT_THREADS = _kerne if vorgabe else _threads_bestimmen(_kerne)
+                # Stufe TR1 (analysen/bauplan_cpu_threads_regel.md): die Thread-Zahl ist die
+                # erlaubte Kernzahl oder die Vorgabe, ohne Messung und ohne gespeicherte Zahl;
+                # kleine Netze deckelt DECKEL_KLEINE_NETZE. Regel: Konzept
+                # analysen/konzept_cpu_threads_regel.md, Abschnitt 6.
+                _ORT_THREADS = _kerne
     threads = _ORT_THREADS if deckel is None else max(1, min(_ORT_THREADS, int(deckel)))
     so = ort.SessionOptions()
     so.intra_op_num_threads = threads
@@ -715,7 +516,7 @@ NORM_PSEUDO_GERAETE = {
 }
 
 
-def _ort_session(kind, dev, model_file, cache=None):
+def _ort_session(kind, dev, model_file, cache=None, deckel=None):
     """Baut EINE onnxruntime-Session fuers gewaehlte Backend. Validiert gegen die REAL verfuegbaren
     Provider; fehlt der gewuenschte EP -> LAUTE Warnung + CPU (kein STILLER Fallback, das versteckt
     Fehlkonfiguration und war ein bekannter Footgun). provider_options unterscheiden sich je Backend:
@@ -739,14 +540,14 @@ def _ort_session(kind, dev, model_file, cache=None):
             _log.info(f"note: no {dev} device node ({_knoten}) "
                               f"on this host -> CPU")
             return ort.InferenceSession(model_file, providers=["CPUExecutionProvider"],
-                                        sess_options=_ort_thread_opts())
+                                        sess_options=_ort_thread_opts(deckel=deckel))
         opts = {"device_type": dev}
         if cache:                                 # cache_dir NUR bei echtem Pfad — None wuerde als String
             opts["cache_dir"] = cache             # "None" landen und OpenVINO legt einen Ordner "None/" im CWD an
         from core.registry import ep_optionen as _ep_opt   # .541: geraete-eigene Optionen
         opts.update(_ep_opt("openvino", dev))
         s = ort.InferenceSession(model_file, providers=["OpenVINOExecutionProvider"],
-                                 provider_options=[opts], sess_options=_ort_thread_opts())
+                                 provider_options=[opts], sess_options=_ort_thread_opts(deckel=deckel))
         # EP war da, aber das DEVICE kann fehlen ("Device GPU is not available") -> onnxruntime faellt
         # STILL auf CPU zurueck. Erkennbar: OpenVINO-Provider faellt aus get_providers() raus. Dann laut
         # warnen (sonst laeuft der Dienst auf CPU und meldet GPU -> genau der Footgun, den wir vermeiden).
@@ -765,7 +566,7 @@ def _ort_session(kind, dev, model_file, cache=None):
             _log.error("note: no NVIDIA device node (/dev/nvidia*) "
                               "on this host -> CPU")
             return ort.InferenceSession(model_file, providers=["CPUExecutionProvider"],
-                                        sess_options=_ort_thread_opts())
+                                        sess_options=_ort_thread_opts(deckel=deckel))
         try:                                      # 'cuda:GPU' o.ae. -> int() wirft; dokumentiert ist ein
             _did = int(dev or 0)                  # lauter CPU-Fallback, kein Absturz des Dienstes
         except (TypeError, ValueError):
@@ -773,7 +574,7 @@ def _ort_session(kind, dev, model_file, cache=None):
             _did = 0
         s = ort.InferenceSession(
             model_file, providers=[("CUDAExecutionProvider", {"device_id": _did}),
-                                   "CPUExecutionProvider"], sess_options=_ort_thread_opts())
+                                   "CPUExecutionProvider"], sess_options=_ort_thread_opts(deckel=deckel))
         # Wie im OpenVINO-Zweig: der EP kann gelistet sein und trotzdem nicht binden (Treiber-/
         # cuDNN-Mismatch, GPU belegt) -> onnxruntime nimmt still CPUExecutionProvider. Ungeprueft
         # meldete der Startup-Check "cuda engaged", waehrend real die CPU rechnete.
@@ -791,7 +592,7 @@ def _ort_session(kind, dev, model_file, cache=None):
             _log.error("note: no AMD KFD device node (/dev/kfd) "
                               "on this host -> CPU")
             return ort.InferenceSession(model_file, providers=["CPUExecutionProvider"],
-                                        sess_options=_ort_thread_opts())
+                                        sess_options=_ort_thread_opts(deckel=deckel))
         try:
             _did = int(dev or 0)
         except (TypeError, ValueError):
@@ -800,7 +601,7 @@ def _ort_session(kind, dev, model_file, cache=None):
             _did = 0
         s = ort.InferenceSession(
             model_file, providers=[("MIGraphXExecutionProvider", {"device_id": _did}),
-                                   "CPUExecutionProvider"], sess_options=_ort_thread_opts())
+                                   "CPUExecutionProvider"], sess_options=_ort_thread_opts(deckel=deckel))
         # Wie bei OpenVINO/CUDA: EP gelistet heisst nicht gebunden -> LAUT statt still.
         if "MIGraphXExecutionProvider" not in s.get_providers():
             _log.error(f"WARN: MIGraphX device '{dev or 0}' not "
@@ -809,11 +610,11 @@ def _ort_session(kind, dev, model_file, cache=None):
         return s
     if kind == "cpu":
         return ort.InferenceSession(model_file, providers=["CPUExecutionProvider"],
-                                sess_options=_ort_thread_opts())
+                                sess_options=_ort_thread_opts(deckel=deckel))
     _log.error(f"WARN: Backend '{kind}:{dev}' not available "
                       f"(present: {avail}) -> CPUExecutionProvider")
     return ort.InferenceSession(model_file, providers=["CPUExecutionProvider"],
-                                sess_options=_ort_thread_opts())
+                                sess_options=_ort_thread_opts(deckel=deckel))
 
 # ---------------------------------------------------------------- Frigate I/O
 def fetch_index():
@@ -1198,9 +999,12 @@ class Embedder:
         deckeln. self._rec bleibt auf cpu unangetastet: der traegt seine Kappung schon aus
         _init_rec_onnx (Neuaufbau waere nur doppelte Ladezeit)."""
         kind, dev = self._backend
+        # Stufe TR1: 1k3d68 (landmark_3d_68) traegt denselben Deckel wie in der CPU-Engine.
+        def _deckel(task):
+            return DECKEL_KLEINE_NETZE if task == "landmark_3d_68" else None
         if kind == "cpu":
             for task, model in self.app.models.items():
-                s = _ort_session("cpu", None, model.model_file)
+                s = _ort_session("cpu", None, model.model_file, deckel=_deckel(task))
                 model.session = s
                 model.input_name = s.get_inputs()[0].name
                 model.output_names = [o.name for o in s.get_outputs()]
@@ -1229,7 +1033,7 @@ class Embedder:
         def _dev(task):                               # MIXED ist ein OpenVINO-Untermodus, kein generisches Backend
             return mixed.get(task, "GPU") if (kind == "openvino" and dev == "MIXED") else dev
         for task, model in self.app.models.items():
-            s = _ort_session(kind, _dev(task), model.model_file, cache)
+            s = _ort_session(kind, _dev(task), model.model_file, cache, deckel=_deckel(task))
             model.session = s
             model.input_name = s.get_inputs()[0].name
             model.output_names = [o.name for o in s.get_outputs()]

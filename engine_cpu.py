@@ -87,7 +87,8 @@ nicht besser. Zwei Messungen dieses Hauses sagen es:
     gemessen, .377b). Das sind GENAU die Modelle, die hier als Stufen `e` (fiqa)
     und `t` (ediffiqa) laufen — dieselben Dateien, dieselbe Groessenklasse.
   * Auch mittlere Netze verlieren: 2d106det 4 Threads 3,63 ms gegen 12 Threads
-    6,97 ms (`face_audit._ort_thread_opts`, 31.08.2026, diese Maschine).
+    6,97 ms (31.08.2026, diese Maschine). Beide Messungen stehen als Herkunft am
+    einen Deckel der kleinen Netze, `face_audit.DECKEL_KLEINE_NETZE`.
 
 Dazu kommt der Punkt, den ein einzelner Session-Deckel nicht sieht: der Worker
 faehrt N RECHENSTRAENGE im selben Prozess (`worker_dienst --threads N`). Jeder
@@ -190,14 +191,14 @@ CACHE_VORGABE = "/data/clips/ov_cache_models"
 # ---------------------------------------------------------------- Thread-Regie
 # Deckel je MODELLKLASSE (Begruendung und Herleitung im Modulkopf). Der Wert ist
 # eine OBERGRENZE; gerechnet wird immer das Minimum aus ihm und dem Strang-Budget.
+# Die Zahl der kleinen Netze steht an EINER Stelle, `face_audit.DECKEL_KLEINE_NETZE`
+# (Stufe TR1, analysen/bauplan_cpu_threads_regel.md); dort auch ihre Herkunft.
 #
 #   e, t   die beiden Guete-Netze — DIESELBEN Dateien, die `core/guete.py` mit
-#          `deckel=4` faehrt, und dort ist die 4 im Prod-Container GEMESSEN
-#          (12 Threads 33+57 ms gegen 4 Threads 4+13 ms). Wortwoertlich uebernommen.
+#          demselben Deckel faehrt (im Prod-Container gemessen).
 #   fd, p  1k3d68 und RTMPose, beide auf kleinen Eingaengen (192er bzw.
-#          pose_wache.INPUT_SIZE). Analogie zur 2d106det-Messung (4 Threads 3,63 ms
-#          gegen 12 Threads 6,97 ms, face_audit._ort_thread_opts) — uebertragen,
-#          nicht einzeln nachgemessen; das steht auch im Kopf.
+#          pose_wache.INPUT_SIZE). Analogie zur 2d106det-Messung — uebertragen,
+#          nicht einzeln nachgemessen; ausserhalb der Engine gilt derselbe Deckel.
 #   r      der Erkennungs-Kopf (adaface). Das groesste Netz des Urteilspfads und
 #          die Stufe, an der der Feldtester den 3-7x-Unterschied gemessen hat
 #          (48,7 gegen 192,2 ms). Kein Klassen-Deckel: hier zahlt sich Breite aus,
@@ -205,7 +206,9 @@ CACHE_VORGABE = "/data/clips/ov_cache_models"
 #   det    der Detektor (det_10g) auf der grossen Leinwand — dito.
 #   zb     der zweite Blick (Bauplan zweiter_blick, Stufe ZB1): derselbe Detektor auf dem Feld
 #          worker_kern.ZB_FELD; wie det ohne Klassen-Deckel. Nicht eigens gemessen.
-STUFEN_DECKEL = {"e": 4, "t": 4, wk.FD: 4, "p": 4, "r": None, "det": None, wk.ZB: None}
+STUFEN_DECKEL = {"e": face_audit.DECKEL_KLEINE_NETZE, "t": face_audit.DECKEL_KLEINE_NETZE,
+                 wk.FD: face_audit.DECKEL_KLEINE_NETZE, "p": face_audit.DECKEL_KLEINE_NETZE,
+                 "r": None, "det": None, wk.ZB: None}
 
 
 
@@ -239,8 +242,9 @@ def _stufen_deckel(straenge):
     Hausregel aus `_ort_thread_opts`. Sie schlaegt aber NICHT den Klassen-Deckel:
     `cpu_threads` ist eine OBERGRENZE, keine Vorschrift, und der Deckel der
     Mini-Netze ist gemessen. Dieselbe Lesart hat `core/guete.py`, das seine beiden
-    Netze mit `deckel=4` baut, egal was der Betreiber gesetzt hat — waere das anders,
-    rechneten dieselben zwei Modelle im Worker langsamer als im Dienst."""
+    Netze mit demselben Deckel `face_audit.DECKEL_KLEINE_NETZE` baut, egal was der
+    Betreiber gesetzt hat — waere das anders, rechneten dieselben zwei Modelle im
+    Worker langsamer als im Dienst."""
     kerne, quelle = _kerne()
     vorgabe = quelle.startswith("cpu_threads")
     budget = kerne if vorgabe else max(1, kerne // max(1, int(straenge)))
@@ -338,9 +342,7 @@ def _so(marke):
     Klasse kleiner zu fahren — derselbe, mit dem `core/guete.py` seine Mini-Netze
     auf 4 setzt.
 
-    ZURUECKGEGEBEN WIRD DIE ZAHL AUS DEN OPTIONEN, nicht unser Wunsch: der
-    Haus-Griff deckelt zusaetzlich mit seiner eigenen, GEMESSENEN Threadzahl
-    (`_threads_bestimmen`), und das Ergebnis kann kleiner sein als unser Deckel. Wer
+    ZURUECKGEGEBEN WIRD DIE ZAHL AUS DEN OPTIONEN, nicht unser Wunsch. Wer
     im Bericht den Wunsch statt der Wirkung nennt, baut genau die Diagnose-Luege,
     gegen die dieses Haus seine K1-Regel hat."""
     so = face_audit._ort_thread_opts(deckel=_threads_fuer(marke))

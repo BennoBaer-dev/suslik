@@ -359,12 +359,12 @@ def _session(pfad):
         s = _sess.get(pfad)
         if s is None:
             import onnxruntime as ort
-            from face_audit import _ort_thread_opts
+            from face_audit import DECKEL_KLEINE_NETZE, _ort_thread_opts
             # deckel=4 (.377b, GEMESSEN im Prod-Container unter Lauf-Last):
             # 12 Threads = 33+57 ms je Bild, 4 Threads = 4+13 ms — Mini-Netze
             # ersticken am Thread-Overhead. 4 ist das Messoptimum der Reihe
             # (1/2/4 Threads), nie mehr als die erlaubten Kerne.
-            s = ort.InferenceSession(pfad, sess_options=_ort_thread_opts(deckel=4),
+            s = ort.InferenceSession(pfad, sess_options=_ort_thread_opts(deckel=DECKEL_KLEINE_NETZE),
                                      providers=["CPUExecutionProvider"])
             _sess[pfad] = s
         return s

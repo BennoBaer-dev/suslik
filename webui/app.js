@@ -529,7 +529,7 @@ function syncAuswahlZaehlen() {
   if (z) z.textContent = n;
   var b = document.getElementById('sa-start');
   if (b && !b.disabled) {
-    b.textContent = n ? TT('js.syncauswahl.knopf', 'Transfer {n} selected to Frigate', {n: n})
+    b.textContent = n ? TT('js.syncauswahl.knopf', 'Send {n} to Frigate', {n: n})
                       : TT('js.syncauswahl.nichts', 'Nothing selected');
     /* .138: ein frueherer Fehlschlag hat den Knopf rot gefaerbt (scheitern());
        wer die Auswahl aendert, bekommt wieder einen normalen Start-Knopf —
@@ -550,8 +550,8 @@ function syncAbwahl(btn, weg) {
   d[weg ? 'abwahl' : 'zurueck'] = paar;
   /* .137: der Ruecksetz-Text kommt aus data-label — derselbe Knopf heisst auf der
      Entscheidungs-Kachel 'respect the deletion', nicht 'skip'. */
-  var zurueck = btn.dataset.label || (weg ? TT('js.syncauswahl.skip', 'skip')
-                                          : TT('js.syncauswahl.restore', 'restore'));
+  var zurueck = btn.dataset.label || (weg ? TT('js.syncauswahl.skip', 'Skip')
+                                          : TT('js.syncauswahl.restore', 'Restore'));
   btn.disabled = true; btn.textContent = weg ? TT('js.status.ueberspringen', 'skipping …')
                                              : TT('js.status.wiederherstellen', 'restoring …');
   fetch('/sync_abwahl', {method: 'POST', body: JSON.stringify(d)})
@@ -568,7 +568,7 @@ function syncAbwahl(btn, weg) {
 /* .137 'offer again': ein in Frigate geloeschtes oder frueher exportiertes Bild
    wieder zum normalen Kandidaten machen (POST /sync_wieder_anbieten). */
 function syncWiederAnbieten(btn) {
-  var zurueck = btn.dataset.label || TT('js.syncauswahl.wieder', 'offer again');
+  var zurueck = btn.dataset.label || TT('js.syncauswahl.wieder', 'Offer again');
   btn.disabled = true; btn.textContent = TT('js.syncauswahl.zurueck_laeuft', 'putting it back …');
   fetch('/sync_wieder_anbieten', {method: 'POST',
         body: JSON.stringify({bilder: [[btn.dataset.person, btn.dataset.ref]]})})

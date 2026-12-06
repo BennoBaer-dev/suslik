@@ -490,8 +490,7 @@ def anker_seite(saetze, kaputt, vorschlaege=None, dubletten=None):
                 f'data-frage="'
                 + t("lernanker.liste.frage_alle", alt=len(laeufe) - 1,
                     n=alt_n, neuester=html.escape(neuester)) + '">'
-                + t("lernanker.liste.knopf_alte",
-                    neuester=html.escape(neuester)) + '</button>')
+                + t("lernanker.liste.knopf_alte") + '</button>')
         lauf_zeile = (f'<div class="card">{t("lernanker.liste.lauf_zeile")}'
                       f' {knoepfe}{alle_knopf}</div>')
     # Dismiss mit Gedaechtnis (User 05.08.): verworfene Cluster verschwinden aus

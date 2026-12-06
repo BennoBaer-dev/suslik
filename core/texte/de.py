@@ -17,11 +17,12 @@ T = {
     "gesichter.galerie.bildzahl": "{n} Bilder",
     "gesichter.galerie.gemischt": "Katalog wirkt gemischt",
     "gesichter.galerie.vorschlag": "{n} Vorschläge zum Entfernen",
-    "gesichter.galerie.knopf_entfernen": "entfernen",
-    "gesichter.galerie.knopf_aehnliche": "passende Gesichter suchen",
+    "gesichter.galerie.knopf_entfernen": "Foto entfernen",
+    "gesichter.galerie.knopf_entfernen_aria": "Foto {ref} von {person} entfernen",
+    "gesichter.galerie.knopf_aehnliche": "Treffer suchen",
     "gesichter.galerie.knopf_qs": "Qualitätscheck",
-    "gesichter.galerie.knopf_loeschen": "Person löschen…",
-    "gesichter.galerie.knopf_umbenennen": "Person umbenennen\u2026",
+    "gesichter.galerie.knopf_loeschen": "Person löschen",
+    "gesichter.galerie.knopf_umbenennen": "Person umbenennen",
     "gesichter.galerie.hinweis_leer": "noch keine Bilder",
     "gesichter.upload.titel": "Foto hochladen",
     "gesichter.upload.attr_person": "bestehende Person…",
@@ -316,7 +317,7 @@ T = {
         "Alle Empfohlenen übernehmen ({n})",
     "aehnliche.vorschlaege.knopf_gewaehlt":
         "Ausgewählte für {person} übernehmen",
-    "aehnliche.vorschlaege.knopf_neu": "erneut suchen",
+    "aehnliche.vorschlaege.knopf_neu": "Erneut suchen",
     "aehnliche.vorschlaege.fuss":
         "Stand {stand} · empfohlen = sicher {person} + "
         "Referenzqualität",
@@ -334,6 +335,7 @@ T = {
     "aehnliche.vorrat.auch_anker": "auch in einer Gesichtsgruppe",
     "aehnliche.vorrat.knopf_gewaehlt": "Ausgewählte zu {person} übernehmen",
     # ------------------------------------------------- routes/frigate ---
+    "frigate.titel": "Frigate",
     "frigate.verbindung.titel": "Verbindung",
     "frigate.verbindung.satz":
         "Mein Programm liest Events und Snapshots über die HTTP-API "
@@ -540,9 +542,9 @@ T = {
     "lernanker.detail.skip_weiter": "Diese Gruppe überspringen",
     "lernanker.detail.skip_zurueck": "Überspringen — zurück zu den "
         "Gruppen",
-    "lernanker.detail.knopf_ja": "Ja, das ist {name}",
-    "lernanker.detail.knopf_andere": "Jemand anderes &#8230;",
-    "lernanker.detail.knopf_benennen_easy": "Diese Gruppe benennen &#8230;",
+    "lernanker.detail.knopf_ja": "{name} bestätigen",
+    "lernanker.detail.knopf_andere": "Andere Person wählen",
+    "lernanker.detail.knopf_benennen_easy": "Diese Gruppe benennen",
     "lernanker.detail.knopf_alle": "Alle Empfohlenen auswählen",
     "lernanker.detail.knopf_keine": "Alle abwählen",
     "lernanker.detail.attr_name": "Personenname (neu oder bestehend)",
@@ -564,7 +566,7 @@ T = {
         "Referenzen bleiben. Das lässt sich nicht rückgängig "
         "machen.",
     "lernanker.liste.knopf_alte":
-        "Alle alten Läufe löschen ({neuester} bleibt)",
+        "Alte Läufe löschen",
     "lernanker.liste.lauf_zeile":
         "Einen Lauf löschen — entfernt alle seine Gruppen und "
         "gesammelten Bilder endgültig (bereits übernommene "
@@ -605,7 +607,7 @@ T = {
         "seine Gesichter sind die eine Hälfte des Vergleichs.",
     "syncauswahl.link_diagnose_auf": "Diagnose öffnen",
     "syncauswahl.link_diagnose": "Diagnose",
-    "syncauswahl.link_system": "zurück zu System",
+    "syncauswahl.link_system": "Zurück zu System",
     "syncauswahl.kachel.frigate_abgelehnt":
         "Frigate hat abgewiesen: {fehler}",
     "syncauswahl.kachel.pruefe": "prüfe …",
@@ -615,11 +617,11 @@ T = {
     "syncauswahl.kachel.kein_gesicht": "kein Gesicht erkennbar",
     "syncauswahl.kachel.kein_grund": "kein Grund angegeben",
     "syncauswahl.kachel.senden": "senden",
-    "syncauswahl.kachel.knopf_skip": "überspringen",
+    "syncauswahl.kachel.knopf_skip": "Überspringen",
     "syncauswahl.kachel.attr_skip":
         "Dieses Bild nie senden — wird gemerkt, auch der "
         "automatische Abgleich überspringt es",
-    "syncauswahl.kachel.knopf_restore": "zurückholen",
+    "syncauswahl.kachel.knopf_restore": "Zurückholen",
     "syncauswahl.kachel.attr_restore":
         "Dieses Bild zurück auf die Kandidatenliste setzen",
     "syncauswahl.geloescht.satz_import":
@@ -627,7 +629,7 @@ T = {
     "syncauswahl.geloescht.satz_export":
         "wurde unter genau diesem Namen gesendet und ist dort jetzt weg",
     "syncauswahl.geloescht.badge": "in Frigate gelöscht",
-    "syncauswahl.knopf_anbieten": "wieder anbieten",
+    "syncauswahl.knopf_anbieten": "Wieder anbieten",
     "syncauswahl.geloescht.attr_anbieten":
         "Zurück auf die Kandidatenliste — der nächste Abgleich "
         "(manuell oder automatisch) sendet es wieder",
@@ -684,8 +686,7 @@ T = {
         "suslik schreibt gerade nicht nach Frigate.",
     "syncauswahl.knopf_alle": "Alle auswählen",
     "syncauswahl.knopf_keine": "Alle abwählen",
-    "syncauswahl.knopf_transfer": "{n} Ausgewählte nach Frigate "
-        "übertragen",
+    "syncauswahl.knopf_transfer": "{n} an Frigate senden",
     "syncauswahl.leer.titel": "Nichts zu senden",
     "syncauswahl.leer.satz":
         "Jede Referenz hat Frigate entweder schon erreicht oder ist "
@@ -698,7 +699,7 @@ T = {
     "syncauswahl.geloescht.zusatz": "— deine Entscheidung",
     "syncauswahl.geloescht.satz":
         "Bleibt bei deinen Referenzen, ist aber unter diesem Namen nicht mehr in Frigate. suslik sendet ohne deine "
-        "Entscheidung nie erneut, da das Löschen absichtlich sein kann. 'wieder anbieten' erlaubt das Senden "
+        "Entscheidung nie erneut, da das Löschen absichtlich sein kann. 'Wieder anbieten' erlaubt das Senden "
         "einschließlich Auto-Abgleich; 'Löschung respektieren' blockiert dauerhaft.",
     "syncauswahl.aufklapp": "— anzeigen",
     "syncauswahl.api.titel":
@@ -727,7 +728,7 @@ T = {
     "syncauswahl.import.knopf": "Bilder, die nur Frigate hat, importieren",
     "syncauswahl.raus.satz":
         "Bewusst übersprungen: Bleibt bei deinen Referenzen und wird nie nach Frigate gesendet, auch nicht beim "
-        "Auto-Abgleich. 'zurückholen' setzt es zurück auf die Kandidatenliste.",
+        "Auto-Abgleich. 'Zurückholen' setzt es zurück auf die Kandidatenliste.",
     "syncauswahl.alter.unbekannt": "Alter unbekannt",
     "syncauswahl.alter.sekunden": "vor {s} s",
     "syncauswahl.alter.minuten": "vor {m} min",
@@ -807,8 +808,8 @@ T = {
         "Frigate",
     "live.kachel.pill_fremd": "nicht in Frigate",
     "live.knopf_test": "Quellentest ausführen",
-    "live.knopf_enable": "Einschalten",
-    "live.knopf_disable": "Ausschalten",
+    "live.knopf_enable": "Wächter einschalten",
+    "live.knopf_disable": "Wächter ausschalten",
     "live.banner.kameraliste":
         "Die Frigate-Kameraliste ließ sich nicht lesen: {fehler}",
     "live.sperre.cpu_titel": "CPU-Modus",
@@ -836,7 +837,7 @@ T = {
     "live.warnung.satz": "Live {n} hat ungespeicherte Änderungen.",
     "live.warnung.speichern": "Speichern und wechseln",
     "live.warnung.verwerfen": "Verwerfen",
-    "live.warnung.bleiben": "Hier bleiben",
+    "live.warnung.bleiben": "Weiter bearbeiten",
     "live.kein_platz": "{kamera} hat keinen Platz, und alle Plätze sind belegt. Leere zuerst einen Platz.",
     "live.abschnitt.engine": "Engine und Auslastung",
     "live.leer.titel": "Keine Kameras gefunden.",
@@ -1229,7 +1230,7 @@ T = {
     "faces.qualitaet.titel": "Bildqualität",
     "faces.qualitaet.stand":
         "zuletzt geprüft {wann} &middot; {n} Fund(e)",
-    "faces.qualitaet.knopf_check": "Qualitätscheck für meine Bilder",
+    "faces.qualitaet.knopf_check": "Qualitätscheck der Bilder",
     "faces.qualitaet.popup_satz":
         "Misst jedes Referenzbild neu (inkl. Gesichtsqualität) und sucht nach "
         "schwachen Bildern, Beinahe-Dubletten und verwechselten Gesichtern. "
@@ -1238,7 +1239,7 @@ T = {
     "faces.qualitaet.label_eine": "Eine Person:",
     "faces.qualitaet.knopf_start": "Qualitätscheck starten",
     "faces.qualitaet.knopf_abbrechen": "Abbrechen",
-    "faces.qualitaet.knopf_ergebnisse": "Letzte Ergebnisse &#8230;",
+    "faces.qualitaet.knopf_ergebnisse": "Vorherige Ergebnisse",
     "faces.qualitaet.satz": "Findet schwache oder verwechselte Bilder.",
     # ----------------------------------------------- routes/qualitaet ---
     "qualitaet.kopf.titel": "Qualität — Referenzen",
@@ -1353,13 +1354,13 @@ T = {
     "lernwizard.wizard.start_hinweis":
         "Aufräum-Schalter für automatisch gesammelte Unbekannte: "
         "kommt mit der Benennungs-Stufe.",
-    "lernwizard.wizard.knopf_letzte": "letzte {n}",
-    "lernwizard.wizard.knopf_alle": "ALLE erreichbaren",
+    "lernwizard.wizard.knopf_letzte": "Letzte {n}",
+    "lernwizard.wizard.knopf_alle": "Alle erreichbaren",
     "lernwizard.wizard.attr_eigen": "eigenes N",
     "lernwizard.wizard.knopf_go": "los",
     "lernwizard.wizard.scope_titel": "Umfang (Events, nicht Tage)",
     "lernwizard.wizard.scope_hinweis":
-        "ALLE geht die ganze erreichbare Historie durch (begrenzt "
+        "„Alle erreichbaren“ geht die ganze erreichbare Historie durch (begrenzt "
         "durch Frigates Aufbewahrung — die Bilanz unten zeigt, wie "
         "weit).",
     "lernwizard.wizard.auswahl_titel": "Deine Auswahl",
@@ -1765,12 +1766,12 @@ T = {
     "js.sync.fortschritt": "{done}/{total} Gesichter ({current}) {pct}%",
     "js.sync.fertig": "fertig: {ok} ok, {gate} übersprungen — Seite lädt neu …",
     "js.sync.fehler": "Abgleich fehlgeschlagen: {grund}",
-    "js.syncauswahl.knopf": "{n} Ausgewählte nach Frigate übertragen",
+    "js.syncauswahl.knopf": "{n} an Frigate senden",
     "js.syncauswahl.nichts": "Nichts ausgewählt",
     "js.syncauswahl.nichts_klein": "nichts ausgewählt",
-    "js.syncauswahl.skip": "überspringen",
-    "js.syncauswahl.restore": "zurückholen",
-    "js.syncauswahl.wieder": "wieder anbieten",
+    "js.syncauswahl.skip": "Überspringen",
+    "js.syncauswahl.restore": "Zurückholen",
+    "js.syncauswahl.wieder": "Wieder anbieten",
     "js.syncauswahl.zurueck_laeuft": "wird zurückgeholt …",
     "js.syncauswahl.frage": "{n} Referenzbild(er) nach Frigate senden?",
     "js.syncauswahl.fehl_knopf": "Übertragung fehlgeschlagen",
@@ -3642,8 +3643,6 @@ Personen zwischendurch auffüllen.</p>""",
     "systemstat.block.live": "Live",
     "systemstat.nicht_verfuegbar": "nicht verfügbar",
     "systemstat.kein_prozent": "kein Prozentwert",
-    "systemstat.ja": "ja",
-    "systemstat.nein": "nein",
     "systemstat.verlauf.leer": "noch kein Verlauf",
     "systemstat.verlauf.aria": "die letzte Stunde",
     "systemstat.cpu.anzahl": "Kerne",
@@ -3691,12 +3690,13 @@ Personen zwischendurch auffüllen.</p>""",
     "systemstat.frigate.max": "langsamste letzte Minute",
     "systemstat.frigate.anfragen": "Anfragen letzte Minute",
     "systemstat.kachel.rueckstau": "Rückstau",
-    "systemstat.rueckstau.laeuft": "Rückstand vorhanden",
     "systemstat.rueckstau.stand": "Eingereiht · in der Schlange · in Arbeit",
     "systemstat.rueckstau.stand_wert": "{gesamt} · {schlange} · {arbeit}",
     "systemstat.rueckstau.fenster": "Rückschau-Fenster",
     "systemstat.rueckstau.stufe": "Rückstau {stufe}",
     "systemstat.rueckstau.stufe_wert": "{n} · ältestes {alter} s",
+    "systemstat.rueckstau.koerper_min": "{n} · ältestes {alter} min",
+    "systemstat.rueckstau.koerper_h": "{n} · ältestes {alter} h",
     "systemstat.kachel.live": "Live-Engine",
     "systemstat.live.waechter": "Wächter aktiv",
     "systemstat.live.supervisor": "Supervisor",

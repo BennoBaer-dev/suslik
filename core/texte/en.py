@@ -17,11 +17,12 @@ T = {
     "gesichter.galerie.bildzahl": "{n} images",
     "gesichter.galerie.gemischt": "catalogue looks mixed",
     "gesichter.galerie.vorschlag": "{n} removal suggestion(s)",
-    "gesichter.galerie.knopf_entfernen": "remove",
-    "gesichter.galerie.knopf_aehnliche": "find matching faces",
-    "gesichter.galerie.knopf_qs": "Quality-check",
-    "gesichter.galerie.knopf_loeschen": "Delete person\u2026",
-    "gesichter.galerie.knopf_umbenennen": "Rename person\u2026",
+    "gesichter.galerie.knopf_entfernen": "Remove photo",
+    "gesichter.galerie.knopf_entfernen_aria": "Remove photo {ref} of {person}",
+    "gesichter.galerie.knopf_aehnliche": "Find matches",
+    "gesichter.galerie.knopf_qs": "Check quality",
+    "gesichter.galerie.knopf_loeschen": "Delete person",
+    "gesichter.galerie.knopf_umbenennen": "Rename person",
     "gesichter.galerie.hinweis_leer": "no images yet",
     "gesichter.upload.titel": "Upload photo",
     "gesichter.upload.attr_person": "existing person\u2026",
@@ -322,7 +323,7 @@ T = {
         "threshold or the crop is smaller / less sharp — a look decides.",
     "aehnliche.vorschlaege.knopf_alle": "Apply all recommended ({n})",
     "aehnliche.vorschlaege.knopf_gewaehlt": "Apply selected to {person}",
-    "aehnliche.vorschlaege.knopf_neu": "search again",
+    "aehnliche.vorschlaege.knopf_neu": "Search again",
     "aehnliche.vorschlaege.fuss":
         "as of {stand} · recommended = confidently {person} + reference "
         "quality",
@@ -348,6 +349,7 @@ T = {
     # tragen \\u-Escape-Folgen im JS-Quelltext und warten auf den
     # window.T-Weg (Stufe 1). HTML-Entities (&mdash; &rsquo; &amp;) in
     # Werten sind Byte-Treue zum Original.
+    "frigate.titel": "Frigate",
     "frigate.verbindung.titel": "Connection",
     "frigate.verbindung.satz":
         "My program reads events and snapshots from your Frigate over its "
@@ -572,9 +574,9 @@ T = {
     "lernanker.grund.bin_limit": "bin limit reached ({k} kept)",
     "lernanker.detail.skip_weiter": "Skip this group",
     "lernanker.detail.skip_zurueck": "Skip — back to the groups",
-    "lernanker.detail.knopf_ja": "Yes, it&rsquo;s {name}",
-    "lernanker.detail.knopf_andere": "Someone else &#8230;",
-    "lernanker.detail.knopf_benennen_easy": "Name this group &#8230;",
+    "lernanker.detail.knopf_ja": "Confirm {name}",
+    "lernanker.detail.knopf_andere": "Choose another person",
+    "lernanker.detail.knopf_benennen_easy": "Name this group",
     "lernanker.detail.knopf_alle": "Select all recommended",
     "lernanker.detail.knopf_keine": "Deselect all",
     "lernanker.detail.attr_name": "person name (new or existing)",
@@ -593,7 +595,7 @@ T = {
         "harvested images? Only the newest run {neuester} is kept. "
         "References already adopted into recognition stay. This cannot "
         "be undone.",
-    "lernanker.liste.knopf_alte": "Delete all old runs (keep {neuester})",
+    "lernanker.liste.knopf_alte": "Delete old runs",
     "lernanker.liste.lauf_zeile":
         "Delete a run — permanently removes all its clusters and "
         "harvested images (references you already adopted stay):",
@@ -636,7 +638,7 @@ T = {
         "is one half of the comparison.",
     "syncauswahl.link_diagnose_auf": "open the diagnosis",
     "syncauswahl.link_diagnose": "diagnosis",
-    "syncauswahl.link_system": "back to System",
+    "syncauswahl.link_system": "Back to System",
     "syncauswahl.kachel.frigate_abgelehnt": "Frigate rejected: {fehler}",
     "syncauswahl.kachel.pruefe": "checking …",
     "syncauswahl.kachel.vorpruefung_ok": "pre-check ok",
@@ -645,11 +647,11 @@ T = {
     "syncauswahl.kachel.kein_gesicht": "no face detectable",
     "syncauswahl.kachel.kein_grund": "no reason given",
     "syncauswahl.kachel.senden": "send",
-    "syncauswahl.kachel.knopf_skip": "skip",
+    "syncauswahl.kachel.knopf_skip": "Skip",
     "syncauswahl.kachel.attr_skip":
         "Never send this image — remembered, the automatic sync skips "
         "it too",
-    "syncauswahl.kachel.knopf_restore": "restore",
+    "syncauswahl.kachel.knopf_restore": "Restore",
     "syncauswahl.kachel.attr_restore":
         "Put this image back on the candidate list",
     "syncauswahl.geloescht.satz_import":
@@ -657,7 +659,7 @@ T = {
     "syncauswahl.geloescht.satz_export":
         "was sent under this exact name and is gone there now",
     "syncauswahl.geloescht.badge": "deleted in Frigate",
-    "syncauswahl.knopf_anbieten": "offer again",
+    "syncauswahl.knopf_anbieten": "Offer again",
     "syncauswahl.geloescht.attr_anbieten":
         "Put it back on the candidate list — the next sync (manual or "
         "automatic) sends it again",
@@ -714,7 +716,7 @@ T = {
         "suslik does not write to Frigate right now.",
     "syncauswahl.knopf_alle": "Select all",
     "syncauswahl.knopf_keine": "Deselect all",
-    "syncauswahl.knopf_transfer": "Transfer {n} selected to Frigate",
+    "syncauswahl.knopf_transfer": "Send {n} to Frigate",
     "syncauswahl.leer.titel": "Nothing to send",
     "syncauswahl.leer.satz":
         "Every reference either already reached Frigate or is deselected.",
@@ -725,7 +727,7 @@ T = {
     "syncauswahl.geloescht.zusatz": "— your decision",
     "syncauswahl.geloescht.satz":
         "Still in your library, but gone from Frigate under that name. suslik never re-sends without your choice "
-        "because deletion may be intentional. 'offer again' re-enables sending, including auto-sync; 'respect the "
+        "because deletion may be intentional. 'Offer again' re-enables sending, including auto-sync; 'respect the "
         "deletion' blocks it permanently.",
     "syncauswahl.aufklapp": "— show",
     "syncauswahl.api.titel":
@@ -751,7 +753,7 @@ T = {
         "tell them apart. Review before importing.",
     "syncauswahl.import.knopf": "Import Frigate-only images into suslik",
     "syncauswahl.raus.satz":
-        "Intentionally skipped: stays in your library and is never sent to Frigate, even by auto-sync. 'restore' "
+        "Intentionally skipped: stays in your library and is never sent to Frigate, even by auto-sync. 'Restore' "
         "returns it to the candidate list.",
     "syncauswahl.alter.unbekannt": "age unknown",
     "syncauswahl.alter.sekunden": "{s} s ago",
@@ -835,8 +837,8 @@ T = {
         "configured here, but this camera is not in Frigate right now",
     "live.kachel.pill_fremd": "not in Frigate",
     "live.knopf_test": "Run source test",
-    "live.knopf_enable": "Enable",
-    "live.knopf_disable": "Disable",
+    "live.knopf_enable": "Enable watcher",
+    "live.knopf_disable": "Disable watcher",
     "live.banner.kameraliste":
         "Could not read the Frigate camera list: {fehler}",
     "live.sperre.cpu_titel": "CPU mode",
@@ -863,7 +865,7 @@ T = {
     "live.warnung.satz": "Live {n} has unsaved changes.",
     "live.warnung.speichern": "Save and switch",
     "live.warnung.verwerfen": "Discard",
-    "live.warnung.bleiben": "Stay here",
+    "live.warnung.bleiben": "Keep editing",
     "live.kein_platz": "{kamera} has no slot, and every slot is taken. Clear a slot first.",
     "live.abschnitt.engine": "Engine and load",
     "live.leer.titel": "No cameras found.",
@@ -1267,7 +1269,7 @@ T = {
     "faces.qualitaet.stand": "last checked {wann} &middot; {n} finding(s)",
     # EIN Schluessel fuer Popup-Titel UND grossen Knopf (wortgleich im
     # Original — bewusste Wiederverwendung, kein Duplikat).
-    "faces.qualitaet.knopf_check": "Quality-check my pictures",
+    "faces.qualitaet.knopf_check": "Check photo quality",
     "faces.qualitaet.popup_satz":
         "Re-measures every reference picture (incl. its face quality) and "
         "looks for weak ones, near-duplicates and mixed-up faces. Takes a few "
@@ -1276,7 +1278,7 @@ T = {
     "faces.qualitaet.label_eine": "One person:",
     "faces.qualitaet.knopf_start": "Start check",
     "faces.qualitaet.knopf_abbrechen": "Cancel",
-    "faces.qualitaet.knopf_ergebnisse": "Last results &#8230;",
+    "faces.qualitaet.knopf_ergebnisse": "Previous results",
     "faces.qualitaet.satz": "Finds weak or mixed-up pictures.",
     # ----------------------------------------------- routes/qualitaet ---
     # NICHT eingezogen (bewusst, Stufe-0-Grenzen): der Luecken-Block
@@ -1415,13 +1417,13 @@ T = {
     "lernwizard.wizard.start_hinweis":
         "Clean-up switch for auto-collected unknowns: arrives with the "
         "naming stage.",
-    "lernwizard.wizard.knopf_letzte": "last {n}",
-    "lernwizard.wizard.knopf_alle": "ALL reachable",
+    "lernwizard.wizard.knopf_letzte": "Last {n}",
+    "lernwizard.wizard.knopf_alle": "All reachable",
     "lernwizard.wizard.attr_eigen": "own N",
     "lernwizard.wizard.knopf_go": "go",
     "lernwizard.wizard.scope_titel": "Scope (events, not days)",
     "lernwizard.wizard.scope_hinweis":
-        "ALL walks the whole reachable history (bounded by Frigate's "
+        "'All reachable' walks the whole reachable history (bounded by Frigate's "
         "retention — the balance below shows how far).",
     "lernwizard.wizard.auswahl_titel": "Your selection",
     # {wann}/{clips} kommen vorformatiert aus der Route (§8.8/§8.9).
@@ -1836,12 +1838,12 @@ T = {
     "js.sync.fortschritt": "{done}/{total} faces ({current}) {pct}%",
     "js.sync.fertig": "done: {ok} ok, {gate} skipped — reloading …",
     "js.sync.fehler": "sync failed: {grund}",
-    "js.syncauswahl.knopf": "Transfer {n} selected to Frigate",
+    "js.syncauswahl.knopf": "Send {n} to Frigate",
     "js.syncauswahl.nichts": "Nothing selected",
     "js.syncauswahl.nichts_klein": "nothing selected",
-    "js.syncauswahl.skip": "skip",
-    "js.syncauswahl.restore": "restore",
-    "js.syncauswahl.wieder": "offer again",
+    "js.syncauswahl.skip": "Skip",
+    "js.syncauswahl.restore": "Restore",
+    "js.syncauswahl.wieder": "Offer again",
     "js.syncauswahl.zurueck_laeuft": "putting it back …",
     "js.syncauswahl.frage": "Send {n} reference image(s) to Frigate?",
     "js.syncauswahl.fehl_knopf": "transfer failed",
@@ -3664,8 +3666,6 @@ between.</p>""",
     "systemstat.block.live": "Live",
     "systemstat.nicht_verfuegbar": "not available",
     "systemstat.kein_prozent": "no percentage",
-    "systemstat.ja": "yes",
-    "systemstat.nein": "no",
     "systemstat.verlauf.leer": "no history yet",
     "systemstat.verlauf.aria": "the last hour",
     "systemstat.cpu.anzahl": "Cores",
@@ -3713,12 +3713,13 @@ between.</p>""",
     "systemstat.frigate.max": "slowest last minute",
     "systemstat.frigate.anfragen": "requests last minute",
     "systemstat.kachel.rueckstau": "Backlog",
-    "systemstat.rueckstau.laeuft": "Backlog present",
     "systemstat.rueckstau.stand": "Queued · waiting · running",
     "systemstat.rueckstau.stand_wert": "{gesamt} · {schlange} · {arbeit}",
     "systemstat.rueckstau.fenster": "Look-back window",
     "systemstat.rueckstau.stufe": "Backlog {stufe}",
     "systemstat.rueckstau.stufe_wert": "{n} · oldest {alter} s",
+    "systemstat.rueckstau.koerper_min": "{n} · oldest {alter} min",
+    "systemstat.rueckstau.koerper_h": "{n} · oldest {alter} h",
     "systemstat.kachel.live": "Live engine",
     "systemstat.live.waechter": "Watchers active",
     "systemstat.live.supervisor": "Supervisor",

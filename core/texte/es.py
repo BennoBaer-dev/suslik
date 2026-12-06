@@ -16,11 +16,12 @@ T = {
     "gesichter.galerie.bildzahl": "{n} imágenes",
     "gesichter.galerie.gemischt": "el catálogo parece mezclado",
     "gesichter.galerie.vorschlag": "{n} sugerencia(s) para quitar",
-    "gesichter.galerie.knopf_entfernen": "quitar",
-    "gesichter.galerie.knopf_aehnliche": "buscar rostros coincidentes",
+    "gesichter.galerie.knopf_entfernen": "Quitar foto",
+    "gesichter.galerie.knopf_entfernen_aria": "Quitar foto {ref} de {person}",
+    "gesichter.galerie.knopf_aehnliche": "Buscar coincidencias",
     "gesichter.galerie.knopf_qs": "Comprobar calidad",
-    "gesichter.galerie.knopf_loeschen": "Eliminar persona\u2026",
-    "gesichter.galerie.knopf_umbenennen": "Renombrar persona\u2026",
+    "gesichter.galerie.knopf_loeschen": "Eliminar persona",
+    "gesichter.galerie.knopf_umbenennen": "Renombrar persona",
     "gesichter.galerie.hinweis_leer": "aún sin imágenes",
     "gesichter.upload.titel": "Subir foto",
     "gesichter.upload.attr_person": "persona existente\u2026",
@@ -308,7 +309,7 @@ T = {
     "aehnliche.vorschlaege.knopf_alle":
         "Aplicar todos los recomendados ({n})",
     "aehnliche.vorschlaege.knopf_gewaehlt": "Aplicar la selección a {person}",
-    "aehnliche.vorschlaege.knopf_neu": "buscar de nuevo",
+    "aehnliche.vorschlaege.knopf_neu": "Buscar de nuevo",
     "aehnliche.vorschlaege.fuss":
         "a fecha de {stand} · recomendado = {person} con confianza + "
         "calidad de referencia",
@@ -326,6 +327,7 @@ T = {
     "aehnliche.vorrat.auch_anker": "también en un grupo de caras",
     "aehnliche.vorrat.knopf_gewaehlt": "Aplicar la selección a {person}",
     # ------------------------------------------------- routes/frigate ---
+    "frigate.titel": "Frigate",
     "frigate.verbindung.titel": "Conexión",
     "frigate.verbindung.satz":
         "Mi programa lee eventos e instantáneas de tu Frigate a través de "
@@ -533,10 +535,10 @@ T = {
         "límite por perspectiva alcanzado ({k} conservadas)",
     "lernanker.detail.skip_weiter": "Omitir este grupo",
     "lernanker.detail.skip_zurueck": "Omitir — volver a los grupos",
-    "lernanker.detail.knopf_ja": "Sí, es {name}",
-    "lernanker.detail.knopf_andere": "Otra persona &#8230;",
+    "lernanker.detail.knopf_ja": "Confirmar {name}",
+    "lernanker.detail.knopf_andere": "Elegir otra persona",
     "lernanker.detail.knopf_benennen_easy":
-        "Poner nombre a este grupo &#8230;",
+        "Nombrar este grupo",
     "lernanker.detail.knopf_alle": "Seleccionar todas las recomendadas",
     "lernanker.detail.knopf_keine": "Quitar toda la selección",
     "lernanker.detail.attr_name": "nombre de la persona (nuevo o existente)",
@@ -558,7 +560,7 @@ T = {
         "incorporadas al reconocimiento se conservan. No se puede "
         "deshacer.",
     "lernanker.liste.knopf_alte":
-        "Eliminar todas las ejecuciones antiguas (conservar {neuester})",
+        "Eliminar ejecuciones antiguas",
     "lernanker.liste.lauf_zeile":
         "Eliminar una ejecución — elimina de forma permanente todos sus "
         "grupos e imágenes extraídas (las referencias que ya incorporaste "
@@ -600,7 +602,7 @@ T = {
         "de rostros es una de las dos mitades de la comparación.",
     "syncauswahl.link_diagnose_auf": "abrir el diagnóstico",
     "syncauswahl.link_diagnose": "diagnóstico",
-    "syncauswahl.link_system": "volver a Sistema",
+    "syncauswahl.link_system": "Volver a Sistema",
     "syncauswahl.kachel.frigate_abgelehnt": "Frigate rechazó: {fehler}",
     "syncauswahl.kachel.pruefe": "comprobando …",
     "syncauswahl.kachel.vorpruefung_ok": "comprobación previa correcta",
@@ -609,11 +611,11 @@ T = {
     "syncauswahl.kachel.kein_gesicht": "no se detecta ningún rostro",
     "syncauswahl.kachel.kein_grund": "sin motivo indicado",
     "syncauswahl.kachel.senden": "enviar",
-    "syncauswahl.kachel.knopf_skip": "omitir",
+    "syncauswahl.kachel.knopf_skip": "Omitir",
     "syncauswahl.kachel.attr_skip":
         "No enviar nunca esta imagen — queda recordada y la "
         "sincronización automática también la omite",
-    "syncauswahl.kachel.knopf_restore": "restaurar",
+    "syncauswahl.kachel.knopf_restore": "Restaurar",
     "syncauswahl.kachel.attr_restore":
         "Devolver esta imagen a la lista de candidatas",
     "syncauswahl.geloescht.satz_import":
@@ -621,7 +623,7 @@ T = {
     "syncauswahl.geloescht.satz_export":
         "se envió exactamente con este nombre y allí ya no está",
     "syncauswahl.geloescht.badge": "eliminada en Frigate",
-    "syncauswahl.knopf_anbieten": "ofrecer de nuevo",
+    "syncauswahl.knopf_anbieten": "Ofrecer de nuevo",
     "syncauswahl.geloescht.attr_anbieten":
         "Devolverla a la lista de candidatas — la próxima sincronización "
         "(manual o automática) la envía de nuevo",
@@ -680,7 +682,7 @@ T = {
         "suslik no escribe en Frigate ahora mismo.",
     "syncauswahl.knopf_alle": "Seleccionar todo",
     "syncauswahl.knopf_keine": "Quitar toda la selección",
-    "syncauswahl.knopf_transfer": "Transferir {n} seleccionadas a Frigate",
+    "syncauswahl.knopf_transfer": "Enviar {n} a Frigate",
     "syncauswahl.leer.titel": "Nada que enviar",
     "syncauswahl.leer.satz":
         "Cada referencia o bien ya llegó a Frigate o bien está "
@@ -806,8 +808,8 @@ T = {
         "Frigate",
     "live.kachel.pill_fremd": "no está en Frigate",
     "live.knopf_test": "Ejecutar prueba de fuente",
-    "live.knopf_enable": "Activar",
-    "live.knopf_disable": "Desactivar",
+    "live.knopf_enable": "Activar vigilancia",
+    "live.knopf_disable": "Desactivar vigilancia",
     "live.banner.kameraliste":
         "No se pudo leer la lista de cámaras de Frigate: {fehler}",
     "live.sperre.cpu_titel": "Modo CPU",
@@ -835,7 +837,7 @@ T = {
     "live.warnung.satz": "Live {n} tiene cambios sin guardar.",
     "live.warnung.speichern": "Guardar y cambiar",
     "live.warnung.verwerfen": "Descartar",
-    "live.warnung.bleiben": "Quedarse aquí",
+    "live.warnung.bleiben": "Seguir editando",
     "live.kein_platz": "{kamera} no tiene puesto y todos los puestos están ocupados. Vacía primero un puesto.",
     "live.abschnitt.engine": "Motor y carga",
     "live.leer.titel": "No se han encontrado cámaras.",
@@ -1235,7 +1237,7 @@ T = {
     "faces.qualitaet.titel": "Calidad de imagen",
     "faces.qualitaet.stand":
         "última comprobación {wann} &middot; {n} hallazgo(s)",
-    "faces.qualitaet.knopf_check": "Comprobar la calidad de mis imágenes",
+    "faces.qualitaet.knopf_check": "Comprobar calidad de foto",
     "faces.qualitaet.popup_satz":
         "Vuelve a medir cada imagen de referencia (incl. la calidad facial) y "
         "busca imágenes débiles, casi duplicadas y rostros confundidos. Tarda "
@@ -1244,7 +1246,7 @@ T = {
     "faces.qualitaet.label_eine": "Una persona:",
     "faces.qualitaet.knopf_start": "Iniciar comprobación",
     "faces.qualitaet.knopf_abbrechen": "Cancelar",
-    "faces.qualitaet.knopf_ergebnisse": "Últimos resultados &#8230;",
+    "faces.qualitaet.knopf_ergebnisse": "Resultados anteriores",
     "faces.qualitaet.satz": "Encuentra imágenes débiles o confundidas.",
     # ----------------------------------------------- routes/qualitaet ---
     "qualitaet.kopf.titel": "Calidad — banco de referencias",
@@ -1358,13 +1360,13 @@ T = {
     "lernwizard.wizard.start_hinweis":
         "Interruptor de limpieza para los desconocidos recogidos "
         "automáticamente: llega con la fase de nombres.",
-    "lernwizard.wizard.knopf_letzte": "últimos {n}",
-    "lernwizard.wizard.knopf_alle": "TODOS los alcanzables",
+    "lernwizard.wizard.knopf_letzte": "Últimos {n}",
+    "lernwizard.wizard.knopf_alle": "Todos los alcanzables",
     "lernwizard.wizard.attr_eigen": "N propio",
     "lernwizard.wizard.knopf_go": "ir",
     "lernwizard.wizard.scope_titel": "Alcance (eventos, no días)",
     "lernwizard.wizard.scope_hinweis":
-        "TODOS repasa todo el historial alcanzable (limitado por la "
+        "«Todos los alcanzables» repasa todo el historial alcanzable (limitado por la "
         "retención de Frigate — el balance de abajo muestra hasta dónde).",
     "lernwizard.wizard.auswahl_titel": "Tu selección",
     "lernwizard.wizard.auswahl_zeile":
@@ -1765,12 +1767,12 @@ T = {
     "js.sync.fortschritt": "{done}/{total} rostros ({current}) {pct}%",
     "js.sync.fertig": "hecho: {ok} ok, {gate} omitidos — recargando …",
     "js.sync.fehler": "la sincronización falló: {grund}",
-    "js.syncauswahl.knopf": "Transferir {n} seleccionadas a Frigate",
+    "js.syncauswahl.knopf": "Enviar {n} a Frigate",
     "js.syncauswahl.nichts": "Nada seleccionado",
     "js.syncauswahl.nichts_klein": "nada seleccionado",
-    "js.syncauswahl.skip": "omitir",
-    "js.syncauswahl.restore": "restaurar",
-    "js.syncauswahl.wieder": "ofrecer de nuevo",
+    "js.syncauswahl.skip": "Omitir",
+    "js.syncauswahl.restore": "Restaurar",
+    "js.syncauswahl.wieder": "Ofrecer de nuevo",
     "js.syncauswahl.zurueck_laeuft": "devolviéndola …",
     "js.syncauswahl.frage": "¿Enviar {n} imagen(es) de referencia a Frigate?",
     "js.syncauswahl.fehl_knopf": "la transferencia falló",
@@ -3650,8 +3652,6 @@ del día vaya completando a las personas conocidas entre medias.</p>""",
     "systemstat.block.live": "En directo",
     "systemstat.nicht_verfuegbar": "no disponible",
     "systemstat.kein_prozent": "sin porcentaje",
-    "systemstat.ja": "sí",
-    "systemstat.nein": "no",
     "systemstat.verlauf.leer": "aún sin histórico",
     "systemstat.verlauf.aria": "la última hora",
     "systemstat.cpu.anzahl": "Núcleos",
@@ -3699,12 +3699,13 @@ del día vaya completando a las personas conocidas entre medias.</p>""",
     "systemstat.frigate.max": "más lento del último minuto",
     "systemstat.frigate.anfragen": "peticiones del último minuto",
     "systemstat.kachel.rueckstau": "Cola pendiente",
-    "systemstat.rueckstau.laeuft": "Trabajo pendiente",
     "systemstat.rueckstau.stand": "En cola · esperando · en análisis",
     "systemstat.rueckstau.stand_wert": "{gesamt} · {schlange} · {arbeit}",
     "systemstat.rueckstau.fenster": "Ventana hacia atrás",
     "systemstat.rueckstau.stufe": "Cola {stufe}",
     "systemstat.rueckstau.stufe_wert": "{n} · más antiguo {alter} s",
+    "systemstat.rueckstau.koerper_min": "{n} · más antiguo {alter} min",
+    "systemstat.rueckstau.koerper_h": "{n} · más antiguo {alter} h",
     "systemstat.kachel.live": "Motor en directo",
     "systemstat.live.waechter": "Vigilantes activos",
     "systemstat.live.supervisor": "Supervisor",
