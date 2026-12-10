@@ -5,7 +5,12 @@ import json
 import os
 
 from core import sprache as _sp
+from core.readmefirst import KONTAKT   # Adresse der Hinweisleiste; readmefirst importiert nur os und logbuch
 from core.sprache import t, t_html
+
+# Bauplan analysen/bauplan_hinweis_messen.md, Stufe HL1 Punkt 1: Kennung des Merkers der Hinweisleiste im localStorage.
+# Eine neue Leiste bekommt eine neue Kennung, damit sie den Merker einer alten nicht erbt.
+LEISTE_HA_MERKER = "vd-leiste-ha-1"
 
 # Cache-Stempel fuer Statik (User-Fund 04.08.: Browser hielt nach einem
 # Hotfix-Deploy DERSELBEN Version das alte app.js fest — Knoepfe ohne
@@ -46,64 +51,45 @@ _STATIK_STEMPEL = _statik_stempel()
 # der Seite (Stufe-1-Pflicht: Linktext == Seitentitel aus DEMSELBEN
 # Schluessel; verifyd.py uebergibt an layout() dieselben nav.*-Literale).
 def _nav():
+    # Bauplan analysen/bauplan_menue_sechs.md, Stufe MS1 (07.12.2026): sechs Hauptpunkte, Activity, People, Live,
+    # Frigate, Configuration, System. Die Seite des KI-Bildmodells und die Seite Recognition test sind seit Stufe VA3
+    # des Ausbaus vom 09.12.2026 ausgebaut.
     return [
         # OA1 (Eigentuemer 24.10.2026, Bauplan analysen/bauplan_offen_ausblenden.md):
         # der Unterreiter "To label" (/offen) ist aus dem Menue heraus. Beim
         # Feldtester rechnete die Seite je Aufruf rund 18 Minuten im Dienst weiter,
         # obwohl der Proxy nach 31 s abbrach. Seit Bauplan analysen/bauplan_benennen.md,
         # Stufe BN3 ist die Seite selbst weg: /offen und /review leiten auf /unbekannte
-        # um, die Seite „Unbekannte“ zum Benennen (Faces, in Easy und Expert); die
+        # um, die Seite „Unbekannte“ zum Benennen (in Easy und Expert); die
         # Texte stehen in archiv/unbekannte_offen_alt/.
         # MU1 (Bauplan analysen/bauplan_menue_unbekannte.md): „Unbekannte“ steht
-        # zusaetzlich hier als dritter Unterreiter nach Events, wo bis 0.1.1.037
-        # /offen stand; der Eintrag unter Faces bleibt. Grund: der Eigentuemer
+        # hier nach Events, wo bis 0.1.1.037 /offen stand. Grund: der Eigentuemer
         # suchte die Seite auf Prod neben Events (26.10.2026 14:13:34 „Der
         # Menuepunkt Unbekannte soll wieder unter Aktivitaet rechts neben Events
-        # stehen“, 14:14:50 „Pack es einfach an beiden jetzt hin“). Auf
-        # /unbekannte leuchtet oben Aktivitaet, der erste passende Bereich.
+        # stehen“). Seit Stufe MS1 steht sie nur hier.
         # Bauplan analysen/bauplan_today_seite.md, Stufe TY2 Punkt 2: der Reiter „Durchgaenge“ (/durchgaenge) zwischen
         # Heute und Events traegt die Zahlen und die Liste der Durchgaenge, die bis dahin auf Heute standen.
         (t("nav.bereich.activity"), [("/heute", t("nav.heute")),
                                      ("/durchgaenge", t("nav.durchgaenge")),
                                      ("/ereignisse", t("nav.ereignisse")),
                                      ("/unbekannte", t("nav.unbekannte"))]),
-        # .220 (User 16.08., Mockup-Abnahme): der Gesichts-Bereich "eingedampft" —
-        # People + Face-Learn verschmelzen zu FACES mit Kachel-Startseite
-        # (Avatar-Leiste, gefuehrter Lern-Fluss). Easy sieht nur die Startseite,
-        # Expert behaelt alle Detail-Blaetter als Unterreiter (NUR_EXPERT_BLAETTER
-        # blendet aus, nichts wird geloescht; Erreichbarkeit fuer Easy laeuft ueber
-        # die Kachel-Knoepfe — dasselbe Muster wie bei Configuration).
-        (t("nav.bereich.faces"), [("/faces", t("nav.faces")),
-                                  ("/gesichter", t("nav.gesichter")),
-                                  ("/unbekannte", t("nav.unbekannte")),
-                                  ("/qualitaet", t("nav.qualitaet"))]),
-        # .254 (User 17.08.: "ich vermisse den Knopf fuer das Lernen oben im
-        # Menue, er gehoert da rein"): Learn kehrt als Hauptbereich zurueck —
-        # Startseite ist der NEUE gefuehrte Lernfluss (.246); Anchors/Suggestions
-        # ziehen aus Faces mit (Expert-Unterreiter). Person learn bleibt bewusst
-        # unter Person (fachliche Heimat, .220-Entscheid ungebrochen).
-        (t("nav.bereich.learn"), [("/lernlauf", t("nav.lernlauf")),
-                                  ("/lernlauf/anker", t("nav.anker")),
-                                  ("/lernen", t("nav.lernen"))]),
-        # Person als EIGENER Hauptbereich neben People (User 04.08. abend):
-        # People zeigt die GESICHTER, Person die KOERPER-Bilder je Person.
-        # Bauplan analysen/bauplan_koerperweg_neu.md, Stufe KW4 Punkt 2: die flache
-        # Seite „Body images“ (/koerperbilder); seit Stufe FN3 (Bauplan
-        # analysen/bauplan_feldnachzug_0110.md) dahinter „Named persons“ (/koerpernamen).
-        # Die alten Eintraege (/person, /person/kontrolle, /person/modell, /personlauf)
-        # sind aus dem Menue; ihre Routen und Seiten sind mit Stufe KW6 ausgebaut.
-        (t("nav.bereich.person"), [("/koerperbilder", t("nav.person")),
+        # People (Stufe MS1, Entscheide M3 und M4 des Plans): Faces mit der Kachel-Startseite ist der erste Reiter
+        # und das Ziel des Punkts; dahinter Known, der Gesichts-Lernlauf mit Anchors und Suggestions, Quality und
+        # die Seiten der Koerpererkennung, Body images (/koerperbilder, Bauplan analysen/bauplan_koerperweg_neu.md,
+        # Stufe KW4) und Recognized by body (/koerpernamen, Bauplan analysen/bauplan_feldnachzug_0110.md, Stufe
+        # FN3). NUR_EXPERT_BLAETTER blendet in Easy Known, Anchors und Suggestions aus (fuenf Reiter in Easy, acht
+        # in Expert), nichts wird geloescht; Easy erreicht sie ueber die Kachel-Knoepfe der Startseite.
+        (t("nav.bereich.people"), [("/faces", t("nav.faces")),
+                                   ("/gesichter", t("nav.gesichter")),
+                                   ("/lernlauf", t("nav.lernlauf")),
+                                   ("/lernlauf/anker", t("nav.anker")),
+                                   ("/lernen", t("nav.lernen")),
+                                   ("/qualitaet", t("nav.qualitaet")),
+                                   ("/koerperbilder", t("nav.person")),
                                    ("/koerpernamen", t("nav.koerpernamen"))]),
-        # Vision detect zwischen Person und Area (konzept_vision.md v2 §4): der
-        # dritte Erkennungspfad. V1 zeigt Verbindung + Test; Galerie-Wizard und
-        # Status folgen. Der Reiter steht auch AUS sichtbar da — eine Seite, die
-        # erklaert, was sie tut, ist leichter zu finden als eine, die je nach
-        # Config verschwindet (dieselbe Begruendung wie bei "Judged images").
-        (t("nav.bereich.vision"), [("/vision", t("nav.vision"))]),
-        # Live direkt neben Vision (live_reiter_bauplan.md §2.1, User woertlich).
-        # Der Reiter steht auch sichtbar da, wenn kein Waechter laeuft — dieselbe
-        # Begruendung wie bei "Vision detect": eine Seite, die erklaert, was sie
-        # tut, ist leichter zu finden als eine, die je nach Config verschwindet.
+        # Live (live_reiter_bauplan.md §2.1). Der Reiter steht auch sichtbar da,
+        # wenn kein Waechter laeuft: eine Seite, die erklaert, was sie tut, ist
+        # leichter zu finden als eine, die je nach Config verschwindet.
         # .200 (Fix 6, Usersicht-Review): die Ergebnis-Seite der Waechter war nur
         # ueber die Today-Seitenleiste erreichbar — "und wo sehe ich jetzt, was er
         # gesehen hat?" hatte keinen Menue-Weg.
@@ -112,8 +98,6 @@ def _nav():
         # Areas war .83-.221 ein eigener Hauptbereich; .222 (User): "kein extra
         # Punkt mehr" — das Blatt lebt als Expert-Unterreiter von Configuration,
         # Easy erreicht es ueber die Areas-Kachel der Property-set-up-Reihe.
-        # .83-.219 stand hier "Learn" als eigener Hauptbereich; .220 loest ihn auf:
-        # Face learn/Anchors leben unter FACES, Person learn unter PERSON.
         # .137: der Frigate-Abgleich bekam einen EIGENEN Hauptbereich (User 06.08.).
         # .216 (User 16.08.): der Bereich heisst "Frigate" und beginnt mit einer
         # Kachel-Startseite im /erkennung-Muster (Connection/Cameras/Sync/FR-Zustand);
@@ -138,11 +122,6 @@ def _nav():
             # dort erhalten, Easy blendet nur aus).
             ("/kette", t("nav.kette")),
             ("/konfiguration", t("nav.konfiguration"))]),
-        # Recognition test als EIGENER Einstieg neben System (konzept_vision.md v2 §4,
-        # User-Entscheid 08.08.): die Seite prueft einen Durchgang ueber ALLE DREI
-        # Wege (Gesicht/Koerper/Vision) und ist damit kein Vision-Detail. EINE Seite,
-        # zwei Einstiege — der Vision-Reiter verlinkt dieselbe Adresse.
-        (t("nav.bereich.erkennungstest"), [("/erkennungstest", t("nav.erkennungstest"))]),
         # .341: der System-Bereich bekommt einen zweiten Unterreiter — die
         # Systemstatistik (Bauplan analysen/bauplan_systemstatistik.md). Damit
         # erscheint hier ueberhaupt zum ersten Mal eine zweite Ebene: layout()
@@ -203,10 +182,11 @@ BLATT = {"/setup": "/kameras", "/aehnliche": "/gesichter", "/event": "/heute", "
 # Nur ausgeblendet, nie gesperrt — die Seiten bleiben per URL erreichbar.
 NUR_EXPERT_BLAETTER = {"/kameras", "/benachrichtigungen", "/kette", "/konfiguration",
                        "/sync_auswahl", "/areas",
-                       # .220: die Faces-Detail-Blaetter — Easy fuehrt ueber
-                       # die Kachel-Knoepfe der Startseite dorthin. .254:
-                       # /lernlauf ist RAUS aus der Menge (eigener Learn-
-                       # Hauptbereich, sein Unterreiter darf in Easy leuchten).
+                       # .220: die Detail-Blaetter unter People — Easy fuehrt
+                       # ueber die Kachel-Knoepfe der Startseite Faces dorthin.
+                       # /lernlauf gehoert nicht in die Menge, sein Reiter
+                       # steht auch in Easy (Stufe MS1 des Bauplans
+                       # analysen/bauplan_menue_sechs.md).
                        # BN3 (Bauplan analysen/bauplan_benennen.md, Entscheid 6
                        # im Konzept): /unbekannte ist RAUS, die Seite zum
                        # Benennen steht in Easy und Expert.
@@ -226,11 +206,13 @@ NUR_EXPERT_BLAETTER = {"/kameras", "/benachrichtigungen", "/kette", "/konfigurat
 # .299 (Tranche B): /setup, /unbekannte, /live_alerts und /video sind RAUS —
 # die verifyd-Innenseiten (Wizard, Unbekannte, Live-Alerts, Event, Video,
 # Banner, Leer-Zustaende) liegen auf der Sprachschicht.
-# .300 (Tranche C): /person*, /personlauf, /vision, /erkennungstest und
-# /system sind RAUS — die Routen-Module (system/vision/visiontest/
-# visionwizard/personwizard/bausteine) liegen auf der Sprachschicht
+# .300 (Tranche C): /person*, /personlauf, die Seiten des KI-Bildmodells, /erkennungstest und
+# /system sind RAUS — die Routen-Module (system, personwizard, bausteine und die drei
+# des KI-Bildmodells) liegen auf der Sprachschicht
 # (/person* und /personlauf sind seit Stufe KW6 des Bauplans
-# analysen/bauplan_koerperweg_neu.md ausgebaut, routes/personwizard im Archiv).
+# analysen/bauplan_koerperweg_neu.md ausgebaut, routes/personwizard im Archiv;
+# die Seiten des KI-Bildmodells und /erkennungstest seit Stufe VA3 des Ausbaus vom 09.12.2026,
+# ihre drei Routen-Module im Archiv des Projekts).
 # Sprach-Stufe 3: /hilfe ist RAUS (Anleitungen via t_html). Der Vertrag
 # bleibt bestehen: eine Seite, deren Inhalt (noch) nicht auf der
 # Sprachschicht liegt, traegt ihren AKTIV-Pfad hier ein und bekommt die
@@ -419,6 +401,19 @@ def layout(titel, aktiv, inhalt, banner=None, refresh=None, banner_aktion=None,
               'try{if(localStorage.getItem(k)==="1"){h.remove();return;}}catch(e){}'
               'h.hidden=false;h.querySelector(".hinweis-x").onclick=function(){'
               'try{localStorage.setItem(k,"1")}catch(e){}h.remove();};})();</script>')
+    # Bauplan analysen/bauplan_hinweis_messen.md, Stufe HL1 Punkt 1 (Eigentuemer 10.12.2026 09:28:32 und 10:01:42):
+    # auffaellige Leiste zur geplanten Version fuer Home Assistant, oben auf jeder Seite, neben der Hinweiszeile und
+    # nach ihrem Muster (hidden, Merker im localStorage, das x setzt ihn und entfernt den Block). Ohne KONTAKT kein Block.
+    leiste = ""
+    if KONTAKT:
+        leiste = (f'<div class="leiste" id="leiste-ha" hidden>{html.escape(t("ui.leiste.ha_app", kontakt=KONTAKT))}'
+                  f'<button class="hinweis-x" title="{html.escape(t("ui.hinweis.x_tooltip"))}" '
+                  f'aria-label="{html.escape(t("ui.hinweis.x_aria"))}">&times;</button></div>'
+                  '<script>(function(){var h=document.getElementById("leiste-ha");if(!h)return;'
+                  f'var k={json.dumps(LEISTE_HA_MERKER)};'
+                  'try{if(localStorage.getItem(k)==="1"){h.remove();return;}}catch(e){}'
+                  'h.hidden=false;h.querySelector(".hinweis-x").onclick=function(){'
+                  'try{localStorage.setItem(k,"1")}catch(e){}h.remove();};})();</script>')
     r = f'<meta http-equiv="refresh" content="{int(refresh)}">' if refresh else ""
     # .371 (User 29.08.: "muss einmal als Knopf deutlich sichtbar sein, am besten
     # ueberall"): deshalb hier im Layout und nicht auf einer einzelnen Seite.
@@ -590,7 +585,7 @@ def layout(titel, aktiv, inhalt, banner=None, refresh=None, banner_aktion=None,
             f'<div class="kopf"><nav><div class="inner"><span class="marke">{mark}suslik'
             f'{f" <small>{html.escape(ver)}</small>" if ver else ""}{upd}</span>{lage_rot}{nav}{rmk}{kalk}{anwk}{gpuk}{rechts}</div></nav>'
             f"{unter}</div>"
-            f"<main>{b}{hw}{inhalt}</main>"
+            f"<main>{b}{leiste}{hw}{inhalt}</main>"
             f"<footer>{_fuss()}</footer>{rmjs}</html>")
 
 

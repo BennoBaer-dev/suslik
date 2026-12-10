@@ -26,7 +26,7 @@ restore* below) to restore all settings and skip the wizard entirely. Otherwise,
    variant are offered). See [hardware-acceleration.md](hardware-acceleration.md).
 4. **Import references** — optionally import your existing Frigate face references into suslik's
    master library (with live progress). You can run the same import later without re-running the
-   wizard: **Faces → Known → Import / resync from Frigate**, or the *only in Frigate* section
+   wizard: **People → Known → Import / resync from Frigate**, or the *only in Frigate* section
    of the **Frigate sync** page. The System page only shows the sync balance and links there.
 5. **Write back to Frigate?** — decide whether suslik may correct Frigate's `sub_label` and send
    face references back (parallel operation) or stay read-only. Pre-filled with your current
@@ -49,7 +49,7 @@ Everything persistent is under the `/data` volume you mounted:
 | `learn/` | enrollment data and the persistent unknown pool |
 | `state/` | judgments, ground-truth labels, write-back log; `state/koerper_treffer.jsonl` holds the results of the body recognition: one line per comparison, a rename of a person appends more lines, and per event the last line counts; `state/anwesenheit/` holds the presence marks (one file per day: who was seen where, per quarter hour: confirmed by face or the live watcher, or via person recognition when that switch is on — personal data); `state/archiv/` holds removed reference sets, the copy of the old stock from the one-time migration (`vor_refquelle_<date>/`) and the parts replaced by a restore — nothing in it is deleted |
 | `live/` | live watchers: per-camera evidence pictures of triggers and name messages, the appearance videos sent over Telegram and shown in the live day view, and the alert log |
-| `personlern/` | only on systems that ran an older version: the material of the old person-learn run (model, harvested images, runs, vision galleries). Nothing reads it any more. The maintenance step "data cleanup" moves the whole folder into the trash, which suslik empties 7 days later |
+| `personlern/` | only on systems that ran an older version: the material of the old person-learn run (model, harvested images, runs, galleries). Nothing reads it any more. The maintenance step "data cleanup" moves the whole folder into the trash, which suslik empties 7 days later |
 | `clips/`, `events/` | cached recorded clips (auto-pruned) and per-event crops/logs |
 | `backups/` | tar backups written by versions before the reference source; suslik writes none any more and leaves the old ones in place — the full backup below replaces them |
 
@@ -82,7 +82,27 @@ are deleted directly. suslik empties each day folder of the trash 7 days later; 
 back out by hand. This runs in the maintenance step "data cleanup" at start and every day at 06:00, except for the
 pieces of the unknown queue: the consumer of the unknown queue moves those itself in each of its rounds. The 7-day
 periods are fixed defaults and cannot be changed in the UI. References and the archive `state/archiv/refquelle/`
-are never moved to the trash, and the trash is not part of the full backup.
+are never moved to the trash, and the trash is not part of the full backup. The **Clean up now** button on the
+System page deletes every day folder of the trash at once, today's folder included (see *Disk space card* below);
+after that nothing in them can be taken back.
+
+### Disk space card (System page)
+
+The **Disk space** card on the System page has the **Clean up now** and **Measure now** buttons and, below them, what
+uses the space. The free space itself is shown in the Disk tile above.
+
+**Clean up now** is for when the disk is running full. It asks first, because nothing it deletes comes back. It
+deletes cached clips that are not in use right now (also clips from your own video files), all face learning runs
+with the faces you did not adopt, and every day folder of the trash. It keeps your references, the faces that events
+or unknown persons still use, pass checks, body images, events and live-watch pictures. If a learning run or a pass
+check is still open, it leaves the learning runs alone and the card says so. Afterwards the card shows the free space
+before and after, until the next restart. Videos of past events can no longer be played in suslik after a clean-up.
+
+**What uses the space** shows the clip cache, reference data with archives, the trash and the learning runs, each with
+a bar. It is measured at every start, every day at 06:00, after each clean-up and when you press **Measure now**; a
+size that is not known yet shows as *not measured*. **Measure now** deletes nothing and answers at once; the
+measurement runs in the background, and the table shows the new sizes with the time of the measurement after you
+reload the page. While a clean-up is running it starts nothing, because the clean-up measures at its end.
 
 ## Key settings
 
@@ -216,10 +236,9 @@ These are the settings most people touch (all set via the wizard/UI; names shown
 - **Recognition threshold** — the time-window criterion (how many consistent frames within the
   window count as "recognized"). The defaults are calibrated; change only if you know why.
   The same similarity threshold also drives the live watchers' preliminary name stage.
-- **Recognition chain** — its own page in the **Configuration** menu: the order face → person → vision with a
-  plain-language condition per step (always / only when the face path could not confirm
-  everyone / off). The vision step is parked and does not run (see
-  [person-recognition.md](person-recognition.md)).
+- **Recognition chain** — its own page in the **Configuration** menu: the order face → person with a
+  plain-language condition for the person step (always / only when the face path could not confirm
+  everyone / off).
 - **Body images and person recognition** — see [person-recognition.md](person-recognition.md) for how the
   path works. **`person_pfad`** (`immer` = always, the default \| `nur_wenn_gesicht_leer` = only when the
   face path could not confirm everyone on the walk-through; when a video shows several people, an event whose

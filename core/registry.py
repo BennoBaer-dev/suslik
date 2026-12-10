@@ -461,8 +461,8 @@ BENENNEN_WERK = {
 
 # ---------------------------------------------------------------- Seite „Benannte Personen“
 # Bauplan analysen/bauplan_feldnachzug_0110.md, Stufe FN3 Punkt 4; gelesen je Aufruf von routes/koerpernamen. Werkswerte,
-# kein Config-Schluessel. BENANNT_TAGE: so viele Kalendertage, heute mitgezaehlt, rechnet die Seite (wie die
-# Durchgangsliste, verifyd Service.vision_test_lage, Entscheid 1 des Bauplans). BENANNT_JE_PERSON: so viele Bilder je Person
+# kein Config-Schluessel. BENANNT_TAGE: so viele Kalendertage, heute mitgezaehlt, rechnet die Seite (wie frueher die
+# Durchgangsliste der Seite Recognition test, Entscheid 1 des Bauplans). BENANNT_JE_PERSON: so viele Bilder je Person
 # hoechstens, das neueste zuerst; der Eigentuemer 23.11.2026 09:28:11 „nur 10 oder 20 Treffer … in einer Zeile“, die
 # Fotos der Abnahme zeigen sie bei 1280 px in einer Zeile.
 BENANNT_TAGE = 3
@@ -1036,7 +1036,7 @@ WEB_ROUTES = (
     "/backup_voll", "/backup_voll_wiederherstellen", "/benachrichtigung_speichern", "/benachrichtigungen",
     "/benennen_zuweisen", "/cache_aufraeumen", "/catchup_start", "/config_sichern", "/config_wiederherstellen",
     "/doc", "/durchgaenge", "/enroll",
-    "/ereignisse", "/erkennung", "/erkennung_live", "/erkennungstest", "/faces", "/fremde", "/frigate",
+    "/ereignisse", "/erkennung", "/erkennung_live", "/faces", "/fremde", "/frigate",
     "/gesichter", "/gpu", "/gpu_speichern", "/gt", "/health", "/heute", "/kalibrierung",
     "/kalibrierung_fuellen", "/kalibrierung_fuellstand", "/kameras", "/kameras/steckbriefe_neu",
     "/kameras_speichern", "/kette", "/koerperbilder", "/koerperbilder/bestaetigen", "/koerperbilder/cutter",
@@ -1050,7 +1050,7 @@ WEB_ROUTES = (
     "/live_alarmbild", "/live_alerts", "/live_kalib_bild", "/live_kalib_leeren", "/live_messung",
     "/live_platz", "/live_schalter", "/live_speichern", "/live_status", "/live_test", "/log",
     "/log/suslik-logs.tar.gz", "/neustart", "/offen", "/person_loeschen", "/person_umbenennen",
-    "/person_umbenennen/status", "/pruefen", "/qualitaet", "/qualitaet/start", "/qualitaet/status", "/readme",
+    "/person_umbenennen/status", "/platz_messen", "/pruefen", "/qualitaet", "/qualitaet/start", "/qualitaet/status", "/readme",
     "/readme_gesehen", "/readme_noetig", "/reconcile_status", "/ref_entfernen", "/ref_entfernen_batch",
     "/ref_pruef_neu", "/review", "/setup", "/setup_speichern", "/sprache_speichern", "/support/cache_leeren",
     "/support/dateiprobe", "/support/debug", "/support/einspielen", "/support/feinmessung",
@@ -1059,15 +1059,13 @@ WEB_ROUTES = (
     "/sync_wieder_anbieten", "/system", "/systemstat", "/test_mqtt", "/test_pushover", "/test_telegram",
     "/unbekannt_benennen", "/unbekannt_besucher", "/unbekannt_merge", "/unbekannt_merge_viele",
     "/unbekannt_nicht_p", "/unbekannt_nicht_p_auswahl", "/unbekannt_objekt", "/unbekannt_reconcile",
-    "/unbekannt_seite", "/unbekannt_verwerfen", "/unbekannte", "/upload", "/vision", "/vision/galerie",
-    "/vision/galerie/abnahme", "/vision/galerie/vergessen", "/vision/galerie/weg", "/vision/konfig",
-    "/vision/modell_manuell", "/vision/nachanalyse", "/vision/schalter", "/vision/schluessel",
-    "/vision/test", "/vision/urteil", "/vorrat_aufnehmen", "/vorschlaege_neu", "/vorschlag_aufnehmen",
+    "/unbekannt_seite", "/unbekannt_verwerfen", "/unbekannte", "/upload", "/vorrat_aufnehmen", "/vorschlaege_neu",
+    "/vorschlag_aufnehmen",
 )
 WEB_ROUTE_PREFIXES = (
     "/anlern/crops/", "/clip/", "/doc/", "/event/", "/events/", "/hilfe/", "/kalibrierung/", "/koerperbilder/bild/",
     "/lernlauf/crop/", "/lernlauf/satz/", "/lernlauf/vorrat/", "/live/", "/live_bild/",
-    "/live_kalibrierung/", "/pass/", "/static/", "/support/", "/video/", "/vision/galerie/bild/",
+    "/live_kalibrierung/", "/pass/", "/static/", "/support/", "/video/",
 )
 WEB_ROUTE_OTHER = "other"
 # Routen, deren Zeile nur auf DEBUG steht: /health, der Takt der Selbstwache (LEBENSZEICHEN_WEG), der Sekundentakt
@@ -1252,366 +1250,28 @@ SUPPORT_SECRET_MUSTER = ("token", "password", "passwort", "key", "secret",
                          "webhook", "user")
 
 
-# --- Secret-Vertrag Vision (konzept_vision.md §9 + E8, Zug V1) ----------------------
-# ZWEI Geheimnis-Traeger, nicht einer: das Key-Feld UND die Endpunkt-URL. Eine
-# Adresse kann Zugangsdaten VOR dem Hostnamen tragen oder als Abfrage-Parameter
-# anhaengen; beides ist derselbe Wert wie im Key-Feld und erscheint an MEHR
-# Stellen — Status, Export, Log, Fehlermeldung. (Das woertliche Muster steht
-# hier bewusst NICHT: das Datenschutz-Gate sucht im Image genau danach, und ein
-# Kommentar, der es zitiert, macht das Gate blind fuer den echten Fall —
-# .167, Befund aus dem Audit am .166-Image.) Deshalb hier EINE Feldliste
-# statt verstreuter Literale (Muster EXPORT_VERBINDUNG); Anzeige/Status/Log/Fehler
-# nehmen sie, das Gate prueft gegen sie.
+# --- Geheimnisse in Endpunkt-Adressen und der alte Block im Config-Store ----------------
+# ZWEI Geheimnis-Traeger: ein Schluessel-Feld UND die Endpunkt-Adresse. Eine Adresse kann Zugangsdaten VOR dem
+# Hostnamen tragen oder als Abfrage-Parameter anhaengen. (Das woertliche Muster steht hier bewusst NICHT: das
+# Datenschutz-Gate sucht im Image genau danach, und ein Kommentar, der es zitiert, macht das Gate blind fuer den
+# echten Fall — .167, Befund aus dem Audit am .166-Image.) endpunkt_anzeige maskiert beide Traeger in EINER
+# Funktion; Support (core/support.url_maskiert) und Live-Waechter nehmen sie.
 #
-# E8 (User-Entscheid 08.08.): der Key wird MITGENOMMEN wie die anderen
-# Meldekanal-Secrets — Restore/Umzug bleiben heil, dafuer ist er in
-# /config_sichern + /backup_voll enthalten. Das ist DEKLARIERT
-# (VISION_EXPORT_HINWEIS steht als Karten-Text an beiden Download-Knoepfen) und
-# die qs-Stufe "Key-Austritt" prueft genau diese Trennung: ueberall ROT, nur in
-# Export/Backup erlaubt.
-VISION_STORE_KEY = "vision"                 # Top-Level-Block im Config-Store
-VISION_SECRET_FELDER = ("api_key",)         # Klartext-Geheimnis, nie rendern
-VISION_URL_FELDER = ("endpunkt",)           # zweiter Key-Traeger -> endpunkt_anzeige
+# Der dritte Erkennungsweg mit KI-Bildmodell ist ausgebaut (Stufe VA5 seines Ausbaus, 09.12.2026); sein Block im
+# Config-Store bleibt bei Bestandsanlagen liegen (Entscheid E6). Support maskiert ihn ohne Zutun ueber den Feldnamen
+# (SUPPORT_SECRET_MUSTER) und die Wert-Achse. Die Feldliste darunter hat keinen Leser in Python mehr; sie bleibt, weil
+# Abschnitt 10 von tools/image_privacy_audit.sh sie liest (Grund in tools/leitlinien_totercode_bestand.txt).
+VISION_SECRET_FELDER = ("api_key",)         # Klartext-Geheimnis des alten Blocks, nie rendern
+VISION_URL_FELDER = ("endpunkt",)           # zweiter Traeger -> endpunkt_anzeige
 # Query-Parameter, die in einer URL ein Geheimnis tragen (klein geschrieben; der
 # Ersetzer arbeitet case-insensitiv).
 SECRET_QUERY_PARAM = ("key", "api_key", "api-key", "token", "access_token")
-# Sprach-Stufe 2 Tranche D (3a): die UI-ANZEIGE laeuft ueber den Schluessel
-# system.backup.hinweis (core/texte, uebersetzbar); diese Konstante bleibt
-# die englische Referenz-Quelle — das Gate prueft die Wortgleichheit
-# en.T["system.backup.hinweis"] == VISION_EXPORT_HINWEIS (kein Zweit-Literal).
+# E8 (User-Entscheid 08.08.): Config-Sicherungen (/config_sichern, /backup_voll) tragen die Schluessel der
+# Meldekanaele und des alten Blocks im Klartext, damit Restore und Umzug heil bleiben. Das ist DEKLARIERT: der
+# Hinweis steht als Karten-Text an beiden Download-Knoepfen. Sprach-Stufe 2 Tranche D (3a): die UI-ANZEIGE laeuft
+# ueber den Schluessel system.backup.hinweis (core/texte, uebersetzbar); diese Konstante bleibt die englische
+# Referenz-Quelle, en.T["system.backup.hinweis"] == VISION_EXPORT_HINWEIS (kein Zweit-Literal).
 VISION_EXPORT_HINWEIS = ("contains your API keys — treat this file like a password")
-
-# --- Messwerte-Registry Vision (konzept_vision.md v2 §5, Zug V2) --------------------
-# "Die Werte kommen aus EINER zentralen Messwerte-Registry (qs_ebenen-Regel), nie als
-# Streu-Literal ins UI." Die Modell-Auswahl der Config-Seite markiert damit jedes
-# Modell, das wir REAL vermessen haben; alles andere heisst "untested here" — ohne
-# behauptete Zahl, ohne Empfehlung.
-#
-# ZWEI GETRENNTE FAEHIGKEITEN, nie zu einer Note verrechnet (§5, Messbefund 08.08.):
-#   erkennen  "residents identified" — Zwangswahl zwischen zwei bekannten Personen.
-#             Die Guenstig-Klasse schafft das ueberall (72/72).
-#   abweisen  "strangers rejected"   — derselbe Aufbau mit einem FREMDEN als Kandidat,
-#             Sollantwort NEITHER. Genau hier fallen die Klassen auseinander.
-# Deshalb steht an jeder Kachel eine DOPPEL-Angabe. Wer nur eine Zahl zeigt, verspricht
-# eine Faehigkeit, die das Modell nachweislich nicht hat.
-#
-# HAKEN-REGEL (nachrechenbar, damit "✓" nie Geschmackssache ist):
-#   ✓  jedes gemessene Urteil dieser Art war richtig (Quote == 1,0)
-#   ✗  mindestens ein gemessenes Urteil war falsch
-#   —  ungemessen (dann steht auch keine Zahl da)
-# Der Bruch steht IMMER daneben — der Haken ist Abkuerzung, nie die ganze Aussage.
-#
-# SCHLUESSEL ist `<modell>|<kachel>`: dasselbe Modell verhaelt sich auf zwei
-# Plattformen messbar verschieden (Qwen3.5-9B lokal gegen denselben Namen bei einem
-# externen Anbieter), ein Modellname allein waere also eine falsche Zusage.
-# `roh_archiviert=False` heisst: die Zahl stammt aus einem Lauf OHNE archiviertes
-# Roh-JSON (Praezedenz §2.5) — sie wird gezeigt, aber als nicht nachpruefbar markiert.
-VISION_MESSWERTE_STAND = "2026-08-08"
-# METHODIK: welcher Weg hat die Zahl erzeugt? Die Angabe ist Pflicht, weil zwei
-# Messreihen mit UNTERSCHIEDLICHER Methodik nebeneinanderliegen und ihre Zahlen
-# nicht vergleichbar sind. Die aeltere wird NICHT geloescht — sie ist die grosse
-# Stichprobe (36 Fremd-Paare je Modell) und bleibt die Grundlage der Badges; die
-# neue faehrt die heutige Produkt-Methodik, ist aber klein (3 Fremd-Paare).
-METHODIK_EINZELBILD = "single image per judgement (method up to 0.1.0.159)"
-METHODIK_GITTER = "candidate grid: the whole walk-through as ONE picture (method since 0.1.0.160)"
-
-VISION_MESSWERTE = {
-    "gemini-3.5-flash-lite|gemini": {
-        "erkennen": (72, 72), "abweisen": (11, 36), "datum": "2026-08-08",
-        "quelle": "scratchpad/gemini_sym_reihe.json", "roh_archiviert": True,
-        "methodik": METHODIK_EINZELBILD,
-        "notiz": "identifies residents reliably, lets most strangers through",
-        "gitter": {
-            "erkennen": (8, 8), "abweisen": (0, 3), "konsistent_falsch": 1,
-            "datum": "2026-08-09", "methodik": METHODIK_GITTER,
-            "quelle": "scratchpad/leiter_gitter_matrix.json",
-            "roh_archiviert": True, "offen": 1,
-            "unvollstaendig": "1 of 12 pairs never completed",
-        },
-    },
-    "gemini-3.5-flash|gemini": {
-        "erkennen": None, "abweisen": (22, 22), "datum": "2026-08-08",
-        "quelle": "scratchpad/gemini_sym_reihe.json", "roh_archiviert": True,
-        "methodik": METHODIK_EINZELBILD,
-        "unvollstaendig": ("stopped by the free-tier quota after 22 of 36 stranger "
-                           "runs — the remaining 14 were never asked"),
-        "notiz": "no stranger got through in the runs that finished",
-        "gitter": {
-            "erkennen": (7, 7), "abweisen": (0, 1), "konsistent_falsch": 0,
-            "datum": "2026-08-09", "methodik": METHODIK_GITTER,
-            "quelle": "scratchpad/leiter_gitter_matrix.json",
-            "roh_archiviert": True, "offen": 4,
-            "unvollstaendig": ("the free-tier quota stopped it again: 4 of 12 "
-                               "pairs never completed"),
-        },
-    },
-    "gpt-5.4-mini|gpt": {
-        "erkennen": (72, 72), "abweisen": (2, 36), "datum": "2026-08-08",
-        "quelle": "scratchpad/openai_sym_reihe.json", "roh_archiviert": True,
-        "methodik": METHODIK_EINZELBILD,
-        "notiz": "identifies residents reliably, almost never rejects a stranger",
-        "gitter": {
-            "erkennen": (9, 9), "abweisen": (1, 3), "konsistent_falsch": 0,
-            "datum": "2026-08-09", "methodik": METHODIK_GITTER,
-            "quelle": "scratchpad/leiter_gitter_matrix.json",
-            "roh_archiviert": True, "offen": 0,
-        },
-    },
-    "gpt-5.4|gpt": {
-        "erkennen": None, "abweisen": (16, 36), "datum": "2026-08-08",
-        "quelle": "scratchpad/openai_sym_reihe.json", "roh_archiviert": True,
-        "methodik": METHODIK_EINZELBILD,
-        "notiz": "rejects about half the strangers",
-        "gitter": {
-            "erkennen": (9, 9), "abweisen": (1, 3), "konsistent_falsch": 1,
-            "datum": "2026-08-09", "methodik": METHODIK_GITTER,
-            "quelle": "scratchpad/leiter_gitter_matrix.json",
-            "roh_archiviert": True, "offen": 0,
-        },
-    },
-    "claude-sonnet-5|anthropic": {
-        "erkennen": None, "abweisen": (21, 36), "datum": "2026-08-08",
-        "quelle": "scratchpad/anthropic_fremd_reihe.json", "roh_archiviert": True,
-        "methodik": METHODIK_EINZELBILD,
-        "notiz": "rejects about half the strangers",
-        "gitter": {
-            "erkennen": (9, 9), "abweisen": (2, 3), "konsistent_falsch": 0,
-            "datum": "2026-08-09", "methodik": METHODIK_GITTER,
-            "quelle": "scratchpad/leiter_gitter_matrix.json",
-            "roh_archiviert": True, "offen": 0,
-        },
-    },
-    "claude-haiku-4-5|anthropic": {
-        # NUR mit der Gitter-Methodik gemessen — die aeltere Reihe kannte dieses
-        # Modell nicht, deshalb steht oben nichts.
-        "erkennen": None, "abweisen": None, "datum": "2026-08-09",
-        "quelle": "scratchpad/leiter_gitter_matrix.json", "roh_archiviert": True,
-        "methodik": METHODIK_GITTER,
-        "notiz": "only measured with the candidate-grid method",
-        "gitter": {
-            "erkennen": (8, 9), "abweisen": (1, 3), "konsistent_falsch": 1,
-            "datum": "2026-08-09", "methodik": METHODIK_GITTER,
-            "quelle": "scratchpad/leiter_gitter_matrix.json",
-            "roh_archiviert": True, "offen": 0,
-        },
-    },
-    "claude-opus-5|anthropic": {
-        "erkennen": None, "abweisen": (29, 29), "datum": "2026-08-08",
-        "quelle": "stand.md 2026-08-08 (run over Claude-Code sub-agents)",
-        "roh_archiviert": False,
-        "methodik": METHODIK_EINZELBILD,
-        "notiz": "rejected every stranger it was shown — but see the note on the source",
-    },
-    "Qwen/Qwen3.5-9B|custom": {
-        "erkennen": (72, 72), "abweisen": (9, 36), "datum": "2026-08-08",
-        "quelle": "scratchpad/ionos_sym_reihe.json", "roh_archiviert": True,
-        "methodik": METHODIK_EINZELBILD,
-        "notiz": "measured through an external OpenAI-compatible service",
-    },
-    "Qwen/Qwen3.5-9B|lokal": {
-        "erkennen": (12, 12), "abweisen": None, "datum": "2026-08-07",
-        # Belegpfad ohne Rechnernamen (05.09.2026, Kontroll-Agent .506 Befund A: der
-        # Hostname-Fragment stand seit .168 klein geschrieben im public Export).
-        "quelle": ("scratchpad/llamacpp_<messrechner>_test.json, "
-                   "scratchpad/llamacpp_tempo_test.json"),
-        "roh_archiviert": True,
-        "methodik": METHODIK_EINZELBILD,
-        "notiz": ("run on a machine of our own (llama.cpp, Q8_0); strangers were "
-                  "never part of that set"),
-    },
-    "Qwen/Qwen3.5-4B|lokal": {
-        "erkennen": (12, 12), "abweisen": None, "datum": "2026-08-08",
-        "quelle": "scratchpad/llamacpp_4b_test.json", "roh_archiviert": True,
-        "methodik": METHODIK_EINZELBILD,
-        "notiz": ("same result as the 9B on the same material, at about half the "
-                  "working set; strangers were never part of that set"),
-    },
-}
-
-
-def vision_messung(modell, kachel=None):
-    """(eintrag, exakt) fuer ein Modell. `exakt` False heisst: gemessen wurde
-    dasselbe Modell auf einer ANDEREN Plattform — die Zahl wird gezeigt, aber als
-    fremde Plattform gekennzeichnet (dasselbe Gewicht laeuft je nach Server
-    messbar anders). Kein Treffer -> (None, False)."""
-    m = str(modell or "").strip()
-    if not m:
-        return None, False
-    if kachel:
-        e = VISION_MESSWERTE.get(f"{m}|{kachel}")
-        if e:
-            return e, True
-    for schluessel, e in VISION_MESSWERTE.items():
-        if schluessel.split("|", 1)[0] == m:
-            return e, False
-    return None, False
-
-
-def vision_badge(modell, kachel=None):
-    """Die Anzeige-Form eines Messwerts fuer die Modell-Karte — EINE Quelle fuer
-    Seite, Wizard und Gate. Immer beide Faehigkeiten, immer mit Bruch."""
-    e, exakt = vision_messung(modell, kachel)
-    if not e:
-        return {"gemessen": False, "text": "untested here", "erkennen": "—",
-                "abweisen": "—", "exakt": False, "quelle": "", "datum": "",
-                "roh_archiviert": True, "notiz": "", "unvollstaendig": ""}
-
-    def _teil(w):
-        if not w:
-            return "—", ""
-        ok, n = w
-        return ("✓" if ok == n else "✗"), f"{ok}/{n}"
-
-    ze, be = _teil(e.get("erkennen"))
-    za, ba = _teil(e.get("abweisen"))
-    text = (f"residents {ze}{(' ' + be) if be else ''} · "
-            f"strangers {za}{(' ' + ba) if ba else ''}")
-    return {"gemessen": True, "text": text, "erkennen": ze, "abweisen": za,
-            "erkennen_bruch": be, "abweisen_bruch": ba, "exakt": exakt,
-            "quelle": e.get("quelle", ""), "datum": e.get("datum", ""),
-            "roh_archiviert": bool(e.get("roh_archiviert", True)),
-            "notiz": e.get("notiz", ""),
-            "unvollstaendig": e.get("unvollstaendig", "")}
-
-
-# --- Klassen-Anker je Anbieter (0.1.0.168) ------------------------------------------
-# Die Frage, die ein Nutzer wirklich hat: "welches Modell muss ich mindestens
-# nehmen?". Sie laesst sich aus den Bruechen allein nicht ablesen, weil die
-# Gitter-Reihe klein ist — deshalb steht hier je Anbieter EIN Anker, und er sagt
-# dazu, worauf er beruht. Das ist eine EINSCHAETZUNG aus der Messung, kein
-# Messwert; der Ton bleibt Bericht, nie Vorschrift ("from X" statt "use X").
-#
-# KEINE PREISE, KEINE KOSTEN (User-Entscheid 09.08., ausdruecklich): das Produkt
-# — weder gerendert noch als stille Daten.
-# nennt keine Betraege. Preise veralten, haengen an Tarif und Region, und eine
-# Zahl im Code waere eine Zusage, die niemand halten kann. Wer das wissen will,
-# liest die Seite des Anbieters.
-VISION_KLASSEN_ANKER = {
-    "anthropic": {
-        "ab": "from Sonnet 5",
-        "grund": ("Sonnet 5 got every resident pair right and was the only model "
-                  "with no consistent error at all"),
-    },
-    "gemini": {
-        "ab": "from Gemini Flash (not Lite)",
-        "grund": ("Flash made no consistent error in the pairs that finished; "
-                  "Lite did"),
-    },
-    "gpt": {
-        "ab": "from GPT-5.4",
-        "grund": ("mini also worked in the grid measurement, with less reserve "
-                  "on the stranger side"),
-    },
-}
-VISION_KLASSEN_DATUM = "2026-08-09"
-# Der Querschnitts-Befund, der ueber ALLEN Modellklassen steht — er gehoert an
-# jede Kachel, weil er die Modellwahl relativiert.
-VISION_MATERIAL_SATZ = (
-    "Across every model class the thinnest candidate grid (3 cells) was the "
-    "weakest case: not one stranger pair on it came out right, and it carried "
-    "two of the three consistent errors. Material beats model class — more "
-    "usable pictures of a walk-through help more than a bigger model."
-)
-
-
-def vision_klassen_hinweis(kachel):
-    """Der Orientierungssatz "ab welcher Modellklasse traegt es" fuer EINE
-    Anbieter-Kachel (.165, User-Wunsch 09.08.).
-
-    ERZEUGT, nicht geschrieben: der Satz entsteht vollstaendig aus
-    VISION_MESSWERTE. Das ist Absicht — ein von Hand formulierter
-    Anbieter-Satz waere ein Streu-Literal, das beim naechsten Messlauf
-    stillschweigend unwahr wird. Sortiert wird nach der Fremd-Abweisung, weil
-    genau daran sich die Klassen hier unterschieden haben; die Erkennung war,
-    wo gemessen, ueberall voll.
-
-    TON (Vorgabe): mess-bezogen, kein Muss. Der Satz sagt, was HIER gemessen
-    wurde, mit Datum und Bruch — er empfiehlt nichts und verspricht nichts fuer
-    fremdes Material.
-
-    Rueckgabe: dict(text, modelle, datum, hat) — leeres `hat`, wenn fuer diese
-    Kachel nichts vermessen ist (dann steht auf der Seite auch nichts)."""
-    eintraege = []
-    for schluessel, e in VISION_MESSWERTE.items():
-        m, _, k = schluessel.partition("|")
-        if k != kachel:
-            continue
-        eintraege.append((m, e))
-    if not eintraege:
-        return {"text": "", "modelle": [], "datum": "", "hat": False}
-
-    def _quote(w):
-        return (w[0] / w[1]) if (w and w[1]) else -1.0
-
-    eintraege.sort(key=lambda x: (-_quote(x[1].get("abweisen")), x[0]))
-    fremd, eigen, daten, gitter = [], [], [], []
-    for m, e in eintraege:
-        if e.get("datum"):
-            daten.append(e["datum"])
-        marke = "" if e.get("roh_archiviert", True) else " (no raw result kept)"
-        a = e.get("abweisen")
-        if a:
-            fremd.append(f"{m} {a[0]}/{a[1]}{marke}")
-        r = e.get("erkennen")
-        if r:
-            eigen.append(f"{m} {r[0]}/{r[1]}{marke}")
-        # Die NEUERE Reihe mit der heutigen Produkt-Methodik (Kandidaten-
-        # Gitter). Sie steht getrennt, weil ihre Zahlen mit den obigen nicht
-        # vergleichbar sind — andere Methodik, viel kleinere Stichprobe.
-        g = e.get("gitter") or {}
-        if g.get("erkennen") or g.get("abweisen"):
-            st = []
-            if g.get("erkennen"):
-                st.append(f"{g['erkennen'][0]}/{g['erkennen'][1]} residents")
-            if g.get("abweisen"):
-                st.append(f"{g['abweisen'][0]}/{g['abweisen'][1]} strangers")
-            if g.get("konsistent_falsch"):
-                st.append(f"{g['konsistent_falsch']} consistent error(s)")
-            if g.get("offen"):
-                st.append(f"{g['offen']} pair(s) never finished")
-            gitter.append(f"{m} " + ", ".join(st))
-    teile = []
-    if fremd:
-        teile.append("turning strangers away: " + ", ".join(fremd))
-    if eigen:
-        teile.append("recognising people you taught it: " + ", ".join(eigen))
-    if not teile:
-        return {"text": "", "modelle": [], "datum": "", "hat": False,
-                "anker": "", "anker_grund": "", "material": ""}
-    datum = max(daten) if daten else ""
-    text = ("In our measurement" + (f" ({datum})" if datum else "") + ", "
-            + "; ".join(teile)
-            + ". Those are our numbers on our material and our galleries — not "
-              "a recommendation, and no promise about yours.")
-    if gitter:
-        text += (" Re-measured with the method suslik actually uses now (the "
-                 "whole walk-through as ONE candidate grid): "
-                 + "; ".join(gitter)
-                 + ". That run is small — 3 candidates, up to 12 pairs per "
-                   "model — so read it as a direction, not as a quota.")
-    # Der Klassen-Anker (0.1.0.168): welche Klasse hat in der Gitter-Reihe
-    # getragen. Er steht als EIGENES Feld neben dem Zahlen-Satz, damit die
-    # Anzeige ihn hervorheben kann, ohne ihn nachzubauen.
-    a = VISION_KLASSEN_ANKER.get(kachel) or {}
-    anker = ""
-    if a.get("ab"):
-        anker = (f"{a['ab']} in the candidate-grid runs "
-                 f"({VISION_KLASSEN_DATUM}) — {a['grund']}. Small sample: "
-                 "3 candidates, up to 12 pairs per model.")
-    return {"text": text, "modelle": [m for m, _ in eintraege], "datum": datum,
-            "hat": True, "anker": anker, "anker_grund": a.get("grund", ""),
-            "material": VISION_MATERIAL_SATZ}
-
-
-def vision_gemessene_modelle(kachel=None):
-    """Alle vermessenen Modellnamen (optional je Kachel) — fuer die Anzeige
-    'we measured these' und fuer die Gate-Deckungspruefung."""
-    aus = []
-    for schluessel in VISION_MESSWERTE:
-        m, k = schluessel.split("|", 1)
-        if kachel is None or k == kachel:
-            aus.append(m)
-    return tuple(sorted(set(aus)))
 
 
 def _autoritaet(u):
@@ -1670,47 +1330,6 @@ def endpunkt_anzeige(url):
             neu.append(paar)
         u = kopf + "?" + "&".join(neu) + frag
     return u
-
-
-def vision_maskiert(vcfg):
-    """Der Vision-Config-Block in ANZEIGE-Form: Secrets zu '•••• set'/'',
-    URL-Felder durch endpunkt_anzeige. Reine Logik — Status, Seite, Log und
-    Fehlertexte nehmen NUR diese Form, nie den Rohblock."""
-    aus = dict(vcfg or {})
-    for f in VISION_SECRET_FELDER:
-        aus[f] = "•••• set" if str(aus.get(f) or "") else ""
-    for f in VISION_URL_FELDER:
-        aus[f] = endpunkt_anzeige(aus.get(f))
-    return aus
-
-
-def vision_geheimnisse(vcfg):
-    """Alle Klartext-Geheimnisse des Blocks als Menge — Eingang fuer den
-    Log-Filter des Adapters (fehlertext_filtern) und fuer das Gate."""
-    aus = set()
-    for f in VISION_SECRET_FELDER:
-        w = str((vcfg or {}).get(f) or "").strip()
-        if w:
-            aus.add(w)
-    for f in VISION_URL_FELDER:
-        u = str((vcfg or {}).get(f) or "")
-        a = _autoritaet(u)
-        if a:
-            autor = u[a[0]:a[1]]
-            at = autor.rfind("@")
-            if at > 0:
-                aus.add(autor[:at])
-                for teil in autor[:at].split(":"):
-                    if len(teil) >= 4:
-                        aus.add(teil)
-        t = _query_teile(u)
-        if t:
-            for paar in t[1]:
-                if "=" in paar:
-                    name, wert = paar.split("=", 1)
-                    if name.strip().lower() in SECRET_QUERY_PARAM and wert:
-                        aus.add(wert)
-    return aus
 
 
 # --- Dateinamen-Vertrag (Vorgriff auf konzept_struktur v3 §2; Issues #11 + #12) ---------

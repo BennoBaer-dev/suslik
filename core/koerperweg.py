@@ -38,7 +38,8 @@ DIE REGEL DER KOERPER-ERKENNUNG (Stufe KW12, R1 bis R3; Eigentuemer 21.11.2026 â
       schreibt sie in die Zeile. `stimmen_zaehlen` summiert sie; eine Zeile ohne das Feld (Bestand vor KW12) zaehlt
       eine Stimme.
   R2. Ein Koerper-Name gilt, sobald die Person im Durchgang `koerper_stimmen` Stimmen hat (Werk 3), gezaehlt ueber alle
-      ihre Treffer-Ereignisse des Durchgangs; die geparkte Vision-Stimme zaehlt im Durchgang ohne Gesicht eine dazu.
+      ihre Treffer-Ereignisse des Durchgangs. Die Stimme des ausgebauten dritten Wegs (KI-Bildmodell), die im Durchgang
+      ohne Gesicht eine dazuzaehlte, gibt es seit dessen Ausbau nicht mehr; `moegliche_personen` haelt ihre Reserve.
   R3. `koerper_namen` sagt allein, fuer welche Ereignisse eines Durchgangs ein Koerper-Name gilt, und zwar nur auf
       Ereignissen ohne eigenen Gesichts-Namen (Feld `spur_ohne_namen` der Zeile von evs, Stufe KS2 des Bauplans
       analysen/bauplan_koerper_spur.md; fehlt es, gilt: keine bestaetigten Namen im Clip): fuer eine Person mit Quelle
@@ -315,7 +316,7 @@ def treffer_buchen(data_dir, eid, ergebnis):
 def treffer_bild_ablegen(data_dir, eid, png):
     """Das Abfragebild eines Treffers mit Namen atomar als TREFFER_BILD in events/<eid>/ ablegen, eine vorhandene Datei
     ersetzen (Stufe FN3, Bauplan analysen/bauplan_feldnachzug_0110.md; Leser routes/koerpernamen). Die Endung ist nicht
-    .jpg: die Leser der Gesichtsbilder (routes/event.py, core/visionurteil.py, verifyd) nehmen jede .jpg des Ordners. Kein
+    .jpg: die Leser der Gesichtsbilder (routes/event.py, verifyd) nehmen jede .jpg des Ordners. Kein
     Personenname im Dateinamen; aufgeraeumt wird mit dem Ereignisordner (Service.crops_retention). -> Pfad der Datei"""
     from core import atomar as _at
     pfad = os.path.join(data_dir, "events", eid, TREFFER_BILD)
@@ -440,7 +441,8 @@ def _zeit(z):
 
 def moegliche_personen(karte, t0, ab):
     """Der Vorfilter eines Tags (Stufe KW12 Punkt 3b): die Personen, deren Stimmen in Treffer-Zeilen ab t0 (eine Zeile
-    ohne lesbare Zeit zaehlt mit) plus eine moegliche Vision-Stimme mindestens ab erreichen. -> Menge"""
+    ohne lesbare Zeit zaehlt mit) plus eine Stimme Reserve mindestens ab erreichen (die Reserve galt der Stimme des
+    ausgebauten dritten Wegs; sie bleibt, bis die offene Liste entscheidet). -> Menge"""
     summe = collections.Counter()
     for z in karte.values():
         if _zeit(z) is None or _zeit(z) >= t0:

@@ -70,25 +70,29 @@ T = {
     "readme.inhalt": "Sisältö",
     "readme.neu.titel": "Uutta tässä versiossa",
     "readme.neu.text":
-        "Tämä versio tuo paljon muutoksia. Tärkeimmät:\n\n"
-        "Opitut kasvot tallennetaan uudella tavalla. Jokainen kasvokuva on nyt "
-        "oma kokonaisuutensa, jossa on kuva, mittaukset ja alkuperä. Tämä "
-        "valmistelee parempaa esivalintaa ja suosituksia siitä, mitkä kuvat "
-        "sopivat viitekuviksi. Ensimmäisellä käynnistyskerralla versio siirtää "
-        "kasvosi kerran. Mitään ei poisteta, vanhat tiedostot jäävät paikalleen.\n\n"
-        "Tuntemattomat kasvot tunnistetaan ja kohdistetaan paremmin. Tapahtuman "
-        "kasvot ryhmitellään samankaltaisuuden mukaan, ja niitä verrataan "
-        "tuntemattomiin, jotka sinulla jo on. Jos ryhmä sopii johonkin niistä, se "
-        "lisätään siihen, muuten syntyy uusi tuntematon.\n\n"
-        "Tuntemattomat, jotka muistuttavat tunnettua henkilöä, on nyt koottu "
-        "kohtaan ”Todennäköisesti tunnistetut”. Siellä voit liittää ne kyseiseen "
-        "henkilöön tai todeta, ettei se ole hän.\n\n"
-        "Jos tämän version kanssa tulee ongelmia, voit palata versioon 0.1.1.010. "
-        "Vaihda image takaisin versioon 0.1.1.010 ja käynnistä uudelleen, "
-        "datakansiolle ei tarvitse tehdä mitään. Silloin puuttuvat ne kasvot, "
-        "jotka tämä versio on oppinut päivityksen jälkeen. Ja sitä, mitä "
-        "0.1.1.010 oppii sen jälkeen, myöhempi päivitys ei ota mukaan.\n\n"
-        "Kaikki palaute ilahduttaa minua, varsinkin kun jokin menee pieleen.",
+        "Huomioita tästä testiversiosta. Henkilöntunnistus on edelleen esikatselu.\n\n"
+        "• Vision on poistettu\n\n"
+        "Tunnistustapa tekoälykuvamallin kautta on poistettu kokonaan; se oli jo kytketty pois. Sen sivuja, asetuksia "
+        "ja ilmoituksia ei enää ole; tallennetut arvot jäävät käyttämättä.\n\n"
+        "• Valikossa kuusi pääkohtaa\n\n"
+        "Päävalikko näyttää nyt kohdat Toiminta, Henkilöt, Live, Frigate, Asetukset ja Järjestelmä. Kasvot, Kasvojen "
+        "oppimisajo ja kehosivut ovat välilehtiä kohdassa Henkilöt; Tuntemattomat on kohdassa Toiminta.\n\n"
+        "• Tilaa vapaaksi ”Siivoa nyt” -painikkeella\n\n"
+        "Järjestelmä-sivun Levytila-kortin painike tyhjentää roskakorin ja poistaa kaikki kasvojen oppimisajot niine "
+        "kasvoineen, joita et ottanut käyttöön, sekä välimuistissa olevat leikkeet, joita mikään ei nyt tarvitse. "
+        "Viitteesi säilyvät; menneiden tapahtumien videoita ei voi sen jälkeen enää toistaa suslikissa.\n\n"
+        "• Mikä vie tilaa\n\n"
+        "Painikkeen alla oleva taulukko näyttää, kuinka paljon tilaa leikkeet, viitetiedot, roskakori ja oppimisajot "
+        "vievät. Mittaus tehdään jokaisella käynnistyksellä, joka päivä klo 06.00 ja jokaisen siivouksen jälkeen.\n\n"
+        "• Vähemmän kuormaa, kun tapahtumia on paljon\n\n"
+        "Sen, onko käynti jo vahvistettu kasvojen perusteella, suslik tarkistaa nyt tapahtumarekisteriin viimeksi "
+        "lisätyistä riveistä koko rekisterin sijaan. Tulos on sama; työtä on paljon vähemmän.\n\n"
+        "• Henkilömäärä jo haun yhteydessä\n\n"
+        "Kuinka monta henkilöä live-tapahtumassa on, suslik kysyy nyt Frigatelta heti leikkeen haun yhteydessä. "
+        "Analyysin ei enää tarvitse kysyä sitä itse.\n\n"
+        "• Tapahtumat ilman leikettä\n\n"
+        "Jos Frigate ei toimita tapahtumalle leikettä, esimerkiksi katkoksen jälkeen, sitä ei enää lasketa "
+        "epäonnistuneeksi analyysiksi. Siksi suslik ei enää käynnistä analyysiaan turhaan uudelleen.",
     "readme.person.titel": "Henkilöntunnistus",
     "readme.person.text":
         "Henkilöntunnistus antaa henkilölle nimen, kun hänen kasvojaan ei tunnistettu tai kasvoja ei näkynyt. Se "
@@ -106,7 +110,7 @@ T = {
         "kasvot säilyvät. Jos käytit vanhaa oppimisajoa, henkilöntunnistuksen täytyy oppia uudelleen. Kiitos "
         "ymmärryksestäsi.",
     "readme.generell.titel": "Yleistä",
-    "readme.generell.text": "Skenaariotunnistukseni nojaa Frigaten henkilöiden havaitsemiseen. Heti kun Frigate ilmoittaa henkilöstä, haen koko henkilötapahtuman. Tällainen tapahtuma on joskus muutaman sekunnin, joskus useita minuutteja pitkä. Käyn sen kokonaan läpi löytääkseni siitä jokaisen henkilön.\n\nSillä ei ole väliä, onko Frigaten oma kasvontunnistus päällä. Sitä tarvitaan vain, jos haluat täsmäyttää kasvot Frigaten kanssa.\n\nTarkistus ei koskaan käytä detect-streamia. Se käyttää tallennetta, eli parasta streamia, jonka kamera antaa Frigatelle.\n\nTarkistus käynnistyy kahdella tavalla. Joko Frigaten henkilötapahtumasta, se on skenaarion tie. Tai live-vahdista: se hakee käynnissä olevan streamin suoraan kamerasta tai Frigaten proxyn kautta, etsii siitä kasvot ja lähtee siitä liikkeelle.\n\nHenkilö tunnistetaan kolmella tavalla. Kasvoista. Koko henkilöstä, pelkästä kuvasta, ilman kasvoja. Vision-mallilla, ja se tie on vielä beta.\n\nMinulla on täällä 4K-kamerat, kuvataajuus niin korkealla kuin se menee, vähintään 15 kuvaa sekunnissa. Bittinopeus yhtä lailla. Matala bittinopeus jättää liikkuvat kasvot epäteräviksi.",
+    "readme.generell.text": "Skenaariotunnistukseni nojaa Frigaten henkilöiden havaitsemiseen. Heti kun Frigate ilmoittaa henkilöstä, haen koko henkilötapahtuman. Tällainen tapahtuma on joskus muutaman sekunnin, joskus useita minuutteja pitkä. Käyn sen kokonaan läpi löytääkseni siitä jokaisen henkilön.\n\nSillä ei ole väliä, onko Frigaten oma kasvontunnistus päällä. Sitä tarvitaan vain, jos haluat täsmäyttää kasvot Frigaten kanssa.\n\nTarkistus ei koskaan käytä detect-streamia. Se käyttää tallennetta, eli parasta streamia, jonka kamera antaa Frigatelle.\n\nTarkistus käynnistyy kahdella tavalla. Joko Frigaten henkilötapahtumasta, se on skenaarion tie. Tai live-vahdista: se hakee käynnissä olevan streamin suoraan kamerasta tai Frigaten proxyn kautta, etsii siitä kasvot ja lähtee siitä liikkeelle.\n\nHenkilö tunnistetaan kahdella tavalla. Kasvoista. Koko henkilöstä, pelkästä kuvasta, ilman kasvoja.\n\nMinulla on täällä 4K-kamerat, kuvataajuus niin korkealla kuin se menee, vähintään 15 kuvaa sekunnissa. Bittinopeus yhtä lailla. Matala bittinopeus jättää liikkuvat kasvot epäteräviksi.",
     "readme.aktuell.titel": "Mitä parhaillaan työstän",
     "readme.aktuell.text":
         "Tunnistusta, kun yhdessä tapahtumassa on useita henkilöitä. "
@@ -398,20 +402,15 @@ T = {
         "kallein paikallinen vaihe (kehon embedding laitteistollasi)",
     "konfiguration.kette.person_zeitpunkt":
         "tapahtumaa kohti, päätetään käynnin päätelmästä",
-    "konfiguration.kette.vision_titel": "Vision",
-    "konfiguration.kette.vision_kosten":
-        "yksi pyyntö käyntiä kohti määrittämääsi Vision-päätepisteeseen",
-    "konfiguration.kette.vision_zeitpunkt": "käynnin päätteeksi",
     "konfiguration.kette.immer_an": "aina",
     "konfiguration.kette.immer_hinweis": "(ei tänään kytkettävissä pois)",
     "konfiguration.kette.gesicht_erkl":
-        "kasvotie on jokaisen analyysin selkäranka — henkilö ja Vision "
-        "riippuvat sen käyntipäätelmästä",
+        "kasvotie on jokaisen analyysin selkäranka — henkilö "
+        "riippuu sen käyntipäätelmästä",
     "konfiguration.kette.grund_person_vorrat":
         "Kehokuvat-sivulla ei ole vielä yhtään hyväksyttyä kuvaa",
     "konfiguration.kette.grund_person_pose":
         "asentomalli puuttuu, joten kehokuvaa ei voi leikata",
-    "konfiguration.kette.grund_vision": "Vision-tunnistus on kytketty pois",
     "konfiguration.kette.grund_aus": "kytketty täällä pois",
     "konfiguration.kette.status_aus": "tila: ei käynnissä ({grund})",
     "konfiguration.kette.zeile_kosten": "kustannus: {kosten}",
@@ -1174,9 +1173,9 @@ T = {
     "livekalib.js.aus": "pois",
     "erkennung.titel": "Tunnistus",
     "erkennung.kopf.satz":
-        "Neljä tapaa, joilla järjestelmäsi voi tunnistaa jonkun — "
+        "Kolme tapaa, joilla järjestelmäsi voi tunnistaa jonkun — "
         "jokainen omana korttinaan: kytke, näe että se toimii, aseta se. "
-        "Live-kytkin vaikuttaa heti; kehon ja Visionin muutokset tulevat "
+        "Live-kytkin vaikuttaa heti; kehon muutokset tulevat "
         "voimaan painikkeella Tallenna + käynnistä uudelleen.",
     "erkennung.kipp.label": "Päällä",
     "erkennung.kipp.attr_verriegelt":
@@ -1200,7 +1199,7 @@ T = {
     "erkennung.gesicht.satz":
         "Tarkin tapa: jokainen käynti tarkistetaan niiden henkilöiden "
         "kasvoja vasten, jotka olet järjestelmälle opettanut. Se on "
-        "selkäranka — keho ja Vision riippuvat sen käyntipäätelmästä, "
+        "selkäranka — keho riippuu sen käyntipäätelmästä, "
         "siksi sillä ei ole tänään pois-kytkintä.",
     "erkennung.gesicht.beweis_personen": "{n} henkilöä",
     "erkennung.gesicht.beweis_bilder": "{n} viitekuvaa",
@@ -1212,8 +1211,6 @@ T = {
     "erkennung.status.pose_fehlt":
         "ei käynnissä (asentomalli puuttuu, joten kehokuvaa ei voi leikata)",
     "erkennung.status.hier_aus": "ei käynnissä (kytketty täällä pois)",
-    "erkennung.status.vision_aus":
-        "ei käynnissä (Vision-tunnistus on kytketty pois)",
     "erkennung.koerper.knopf_register": "Rekisteröi keho …",
     "erkennung.koerper.melden.titel": "Ilmoittaa:",
     "erkennung.koerper.melden.nur_anzeige": "ei mitään (vain näyttö)",
@@ -1226,18 +1223,6 @@ T = {
     # Stufe KW12: Labels der Unteroptionen wie in en (die Hilfe zitiert sie englisch).
     "erkennung.unter.immer": "Always",
     "erkennung.unter.nur_ohne_gesicht": "Only if no face",
-    "erkennung.unter.wenn_noetig": "If needed",
-    "erkennung.vision.titel": "Vision-tekoäly",
-    "erkennung.vision.status_paused": "Pysäytetty",
-    "erkennung.vision.beta": "Beta",
-    "erkennung.vision.satz":
-        "Kuvatekoäly tuomarina vaikeisiin tapauksiin. Vaatii mallin "
-        "päätepisteen (paikallinen tai maksullinen) — jokainen tarkistus "
-        "kuluttaa pyyntöjä.",
-    "erkennung.vision.beweis_an": "päätepiste yhdistetty",
-    "erkennung.vision.beweis_aus": "ei yhdistettyä päätepistettä",
-    "erkennung.vision.knopf_connect": "Yhdistä malli …",
-    "erkennung.vision.knopf_register": "Rekisteröi Vision …",
     "erkennung.abschnitt_property": "Tontin asetukset",
     "erkennung.areas.titel": "Alueet",
     "erkennung.areas.satz":
@@ -1704,14 +1689,10 @@ T = {
     "lernwizard.expert.lauf_bleibt":
         "tämä ajo säilyy — sen ankkurit pysyvät käytettävissä",
     "nav.bereich.activity": "Toiminta",
-    "nav.bereich.faces": "Kasvot",
-    "nav.bereich.learn": "Opetus",
-    "nav.bereich.person": "Kehontunnistus",
-    "nav.bereich.vision": "Vision",
+    "nav.bereich.people": "Henkilöt",
     "nav.bereich.live": "Live",
     "nav.bereich.frigate": "Frigate",
     "nav.bereich.configuration": "Asetukset",
-    "nav.bereich.erkennungstest": "Tunnistustesti",
     "nav.bereich.system": "Järjestelmä",
     "nav.heute": "Tänään",
     "nav.durchgaenge": "Käynnit",
@@ -1724,8 +1705,7 @@ T = {
     "nav.anker": "Ankkurit",
     "nav.lernen": "Ehdotukset",
     "nav.person": "Kehokuvat",
-    "nav.koerpernamen": "Nimetyt henkilöt",
-    "nav.vision": "Vision-tunnistus",
+    "nav.koerpernamen": "Kehosta tunnistetut",
     "nav.live": "Live-vahdit",
     "nav.live_alerts": "Live-ilmoitukset",
     "nav.erkennung": "Tunnistus",
@@ -1734,7 +1714,6 @@ T = {
     "nav.areas": "Alueet",
     "nav.kette": "Tunnistusketju",
     "nav.konfiguration": "Lisäasetukset",
-    "nav.erkennungstest": "Tunnistustesti",
     "nav.system": "Järjestelmä",
     "nav.systemstat": "Järjestelmätilastot",
     "nav.sync_auswahl": "Frigate-täsmäytys",
@@ -1774,7 +1753,6 @@ T = {
     "titel.live_kamera": "Live — {kamera}",
     "titel.video": "Video",
     "titel.event": "Tapahtuma",
-    "titel.vision_galerie": "Rakenna kirjasto",
     "titel.hilfe": "Näin se toimii",
     "setup.sprache.titel": "Kieli",
     "setup.sprache.satz":
@@ -1946,61 +1924,6 @@ T = {
     "js.areas.entfernen_frage":
         'Poistetaanko alue "{name}"? Sen kamerat siirtyvät takaisin '
         'Defaultiin — muu ei muutu.',
-    "js.vision.nicht_erreichbar":
-        "palvelua ei tavoitettu — mitään ei tallennettu",
-    "js.vision.gespeichert":
-        "tallennettu — tunnistus käyttää tästä lähtien tätä yhteyttä",
-    "js.vision.gespeichert_neustart":
-        "tallennettu — palvelu käynnistyy kohta uudelleen",
-    "js.vision.gespeichert_reload":
-        "tallennettu — palvelu käynnistyy uudelleen, tämä sivu latautuu "
-        "kohta uudelleen",
-    "js.vision.treffer": "{n}/2 oikein",
-    "js.vision.tokens": "{ist} tokenia vs {soll}",
-    "js.vision.dirty_titel": "Et ole tallentanut tätä yhteyttä",
-    "js.vision.dirty_text":
-        'Testi käyttäisi juuri kirjoittamiasi arvoja. Tunnistus käyttää '
-        'edelleen TALLENNETTUA yhteyttä, kunnes painat "Tallenna yhteys" '
-        '— pelkkä vihreä testi ei muuta päätelmiä.',
-    "js.vision.dirty_save": "Tallenna ensin, testaa sitten",
-    "js.vision.dirty_test": "Testaa tallentamatta",
-    "js.vision.stufe1": "tavoitettavuus ja malli",
-    "js.vision.stufe2": "pakkovalinnan muotokoe",
-    "js.vision.stufe3": "tokenien määrä",
-    "js.vision.stufe_laeuft":
-        "vaihe {nr}/3 — {name} … (paikallinen malli CPU:lla voi kestää "
-        "minuutteja)",
-    "js.vision.test_fehl": "testiä ei voitu ajaa",
-    "js.vision.stufe_stop": "pysähtyi vaiheessa {nr} — katso alla oleva loki",
-    "js.vision.fertig": "valmis — {ampel}",
-    "js.vision.stufe_fehl": "vaihetta {nr} ei voitu ajaa",
-    "js.vision.neustart_warte":
-        "palvelu ei juuri nyt vastaa — tämä sivu latautuu kohta uudelleen",
-    "js.vision.prompt_frage": "Palautetaanko kysymys oletussanamuotoon?",
-    "js.vision.prompt_zurueck":
-        'oletussanamuoto palautettu — ota se käyttöön painamalla '
-        '"Tallenna yhteys"',
-    "js.vision.kachel_frage":
-        "Sinulla on tallentamattomia muutoksia. Palveluntarjoajan vaihto "
-        "hylkää ne. Jatketaanko?",
-    "js.vision.pick": "— valitse —",
-    "js.vision.untested": "täällä testaamaton",
-    "js.vision.neu_pruefen":
-        "yhteys on muuttunut — tarkista uudelleen, niin näet sen mallit",
-    "js.vision.key_laeuft":
-        "kysytään palveluntarjoajalta, mitkä mallit ovat käytettävissä …",
-    "js.vision.key_fehl": "tarkistus epäonnistui",
-    "js.vision.key_fehl2": "tarkistusta ei voitu ajaa",
-    "js.rt.start": "Vision-ajo käynnistyy …",
-    "js.rt.fehl": "ajoa ei voitu käynnistää",
-    "js.rt.nach_fehl": "ei voitu käynnistää",
-    "js.vw.geliehen": "riviltä {reihe}",
-    "js.vw.vergessen_frage":
-        "Unohdetaanko kuvat, jotka hylkäsit tästä kirjastosta? Niitä "
-        "voidaan ehdottaa uudelleen.",
-    "js.vw.leer_frage":
-        "{n} solua ei voitu täyttää. Hyväksytäänkö kirjasto silti?",
-    "js.vw.kopiert": "kuvia kopioidaan kirjastoon …",
     "js.live.phase_verbinden": "Yhdistetään",
     "js.live.phase_messen": "Mitataan",
     "js.live.phase_auswerten": "Arvioidaan",
@@ -2136,6 +2059,7 @@ T = {
         "kytkeä sen Frigatessa pois, jos et muuten käytä sitä.",
     "ui.hinweis.x_tooltip": "Älä näytä tätä huomautusta enää",
     "ui.hinweis.x_aria": "Piilota huomautus pysyvästi",
+    "ui.leiste.ha_app": "Suunnittelen suslikia Home Assistantin lisäosaksi (add-on); siellä toimivat valitettavasti vain Intel-grafiikka ja CPU. Jos haluat auttaa, kirjoita minulle: {kontakt}",
     "setupwiz.frigate.status_ok": "✓ Yhdistetty — {n} kameraa löytyi",
     "setupwiz.frigate.status_fehl": "✗ Frigatea ei tavoitettu: {fehler}",
     "setupwiz.frigate.status_fehl_keine": "ei kameroita",
@@ -2403,10 +2327,34 @@ T = {
         "jokaisen tapahtuman jälkeen ja päivittäisellä levyvahdilla, joka "
         "tiivistää tahdin 10 minuuttiin, kun tilaa on vähän).",
     "system.disk.knopf": "Siivoa nyt",
+    "system.disk.knopf_messen": "Mittaa nyt",
     "system.disk.warnung":
         "Vapaana on vain {gb} GB ja leikkeiden välimuisti on jo tyhjä — "
         "vapauta tilaa datalevyltä, muuten uusia tapahtumia ei voi "
         "tallentaa.",
+    "js.disk.frage":
+        "Vapautetaanko tilaa nyt? Tämä poistaa pysyvästi: kaikki välimuistin "
+        "leikkeet, jotka eivät ole käytössä (myös omista videotiedostoista "
+        "syötetyt), kaikki kasvojen oppimisajot kaikkine tietoineen, joita et "
+        "ole ottanut käyttöön, sekä roskakorin. Menneiden tapahtumien videoita "
+        "ei sen jälkeen voi enää avata täällä.",
+    "system.disk.laeuft":
+        "Siivous käynnissä klo {zeit} alkaen. Lataa sivu uudelleen "
+        "nähdäksesi tuloksen.",
+    "system.disk.letzter":
+        "Viimeisin siivous {zeit}: vapaa tila kasvoi {vor} GB:stä {nach} "
+        "GB:hen.",
+    "system.disk.letzter_lernlauf":
+        "Oppimisajo tai läpikulun tarkistus oli kesken, joten oppimisajoja "
+        "ei siivottu kokonaan.",
+    "system.disk.letzter_fehler": "{n} virhettä, katso loki.",
+    "system.disk.belegung": "Mikä vie tilaa",
+    "system.disk.gemessen": "mitattu {zeit}",
+    "system.disk.zeile.clips": "Leikkeiden välimuisti",
+    "system.disk.zeile.referenzen": "Viitetiedot arkistoineen",
+    "system.disk.zeile.papierkorb": "Roskakori",
+    "system.disk.zeile.lernlaeufe": "Oppimisajot",
+    "system.disk.ungemessen": "ei mitattu",
     "system.ampel.ok": "OK",
     "system.ampel.check": "TARKISTA",
     "system.drift.banner":
@@ -2434,7 +2382,7 @@ T = {
     "system.backup.knopf_restore": "Palauta tiedostosta…",
     "system.backup.careful": "Huomio:",
     "system.backup.careful_config":
-        "tämä tiedosto {hinweis} (ilmoituskanavat ja Vision-tunnistus), "
+        "tämä tiedosto {hinweis} (ilmoituskanavat), "
         "jotta palautus toisella koneella todella toimii.",
     "system.backup.restore_satz":
         "Palautus korvaa nykyiset asetukset (edelliset säilyvät "
@@ -2480,405 +2428,6 @@ T = {
     "system.tools.titel": "Työkalut",
     "system.docs.titel": "Ohjeet",
     "system.docs.link": "Dokumentaatio GitHubissa",
-    "vision.zeit.nie": "ei koskaan",
-    "vision.titel": "Vision-tunnistus",
-    "vision.kopf.dirty": "ei tallennettu",
-    "vision.hinweis.titel": "Mitä tähän tarvitset",
-    "vision.schalter.knopf_aus": "Kytke pois",
-    "vision.schalter.knopf_an": "Kytke päälle",
-    "vision.schalter.fehlt": "Puuttuu vielä:",
-    # Bauplan analysen/bauplan_koerperweg_neu.md, Stufe KW6 Punkt 4: Vision geparkt (Seiten und Schalter).
-    "vision.geparkt_satz":
-        "Vision on pysäytetty tässä versiossa, eikä sitä voi ottaa käyttöön. Se palaa, kun se rakennetaan uudelleen uusien kehokuvien varaan.",
-    "vision.schalter.fehlt_galerien":
-        "{n}/{soll} hyväksyttyä kirjastoa — rakenna yksi kohdassa "
-        "'Rakenna kirjasto'",
-    "vision.schalter.fehlt_test": "vihreä yhteystesti",
-    "vision.schalter.fehlt_kandidaten":
-        "arvioidut kuvat ehdokkaiden lähteeksi — ne ilmestyvät, kun "
-        "käynti on kesken; kytke 'diagnoosikeräys' päälle "
-        "Kehontunnistus-sivulla, jos haluat niiden säilyvän",
-    "vision.schalter.titel_an": "Vision-tunnistus on päällä",
-    "vision.schalter.titel_aus": "Vision-tunnistus on pois",
-    "vision.schalter.aus_satz":
-        "Niin kauan kuin se on pois, mitään ei lähetetä minnekään eikä "
-        "yksikään kuva poistu tältä koneelta.",
-    "vision.frage.titel": "Miten vertailua kysytään",
-    "vision.frage.doppel_titel":
-        "Kysy jokaista paria kahdesti, kirjastot vaihdettuina",
-    "vision.frage.doppel_satz":
-        "Tämä on asemakoe. A ensimmäisessä ajossa ja B vaihdetussa ajossa "
-        "tarkoittavat SAMAA kirjastoa, joten ristiriita paljastaa mallin, "
-        "joka yksinkertaisesti suosii sitä, mikä tulee ensin. Täällä "
-        "mitattuna: jokainen väärä vastaus kaikissa testisarjoissamme oli "
-        "&bdquo;A&ldquo;, ei koskaan &bdquo;B&ldquo;. Pois kytkeminen "
-        "puolittaa pyynnöt &mdash; ja vertailu nojaa silloin yhteen "
-        "ainoaan vastaukseen, eikä mikään tarkista sitä.",
-    "vision.meld.titel": "Lisäilmoitukset",
-    "vision.meld.satz":
-        "Molemmat ovat pois, kunnes kytket ne päälle, eikä kumpikaan "
-        "muuta olemassa olevia hälytyksiä: Vision ei voi laukaista "
-        "hälytystä, peruuttaa sitä eikä kumota kasvo- ja kehoteitä.",
-    "vision.meld.judged_titel": "Kerro minulle, kun käynti on arvioitu",
-    "vision.meld.judged_satz":
-        "Lyhyt huomautus tavanomaisilla kanavillasi heti, kun päätelmä on "
-        "valmis &mdash; todellisella äänimäärällä. Se saapuu käynnin "
-        "päätyttyä, ja paikallisella mallilla se voi olla minuutteja "
-        "myöhemmin. Tietoa, ei hälytys.",
-    "vision.meld.alarm_titel":
-        "Ilmoita minulle, kun Vision on eri mieltä kuin kehontunnistus",
-    "vision.meld.alarm_satz":
-        "Laukeaa vain, kun ajo todella tapahtui, malli vastasi eikä se "
-        "silti vahvistanut ketään. Se pysyy hiljaa, kun materiaalia ei "
-        "yksinkertaisesti ollut tarpeeksi &mdash; se olisi kohinaa. "
-        "Opetettujen henkilöiden tunnistaminen on tämän tien vahva puoli, "
-        "joten vahvistamatta jättäminen merkitsee jotain; tuntemattomien "
-        "henkilöiden torjuminen on heikko puoli, siksi Vision ei koskaan "
-        "anna ääntä siihen suuntaan.",
-    "vision.kachel.was_key": "syötät API-avaimen",
-    "vision.kachel.was_host": "syötät palvelimen ja portin",
-    "vision.kachel.was_url": "syötät URL:n ja halutessasi avaimen",
-    "vision.kachel.titel": "Missä malli ajetaan",
-    "vision.kachel.satz":
-        "Valitse palveluntarjoaja. Kolmelle nimetylle virallinen "
-        "API-osoite on jo sisäänrakennettu &mdash; syötät vain avaimesi. "
-        "Mitään ei lähetetä minnekään, ennen kuin painat itse painiketta.",
-    "vision.verb.key_gespeichert":
-        "&bull;&bull;&bull;&bull; tallennettu &mdash; jätä tyhjäksi, niin "
-        "se säilyy",
-    "vision.verb.key_pflicht_ph": "liitä avaimesi tähän",
-    "vision.verb.key_frei_ph": "vain jos palvelimesi vaatii sellaisen",
-    "vision.verb.host": "Palvelin",
-    "vision.verb.host_ph": "koneen nimi tai osoite",
-    "vision.verb.port": "Portti",
-    "vision.verb.host_satz":
-        "Vain kone &mdash; osoitteen loput suslik täydentää itse. "
-        "Esimerkkiportti on se, jota llama.cpp käyttää oletuksena; ota "
-        "se, jota omasi kuuntelee.",
-    "vision.verb.endpunkt": "Päätepisteen URL",
-    "vision.verb.endpunkt_satz":
-        "Tämä on esimerkki OpenAI-yhteensopivasta päätepisteestä &mdash; "
-        "korvaa se omallasi, jos käytät toista palveluntarjoajaa.",
-    "vision.verb.betriebsart": "Tämä päätepiste on",
-    "vision.verb.betriebsart_extern": "internetissä",
-    "vision.verb.betriebsart_lokal": "omassa verkossani",
-    "vision.verb.adresse": "API-osoite",
-    "vision.verb.adresse_satz":
-        "Kiinteästi sisäänrakennettu &mdash; tässä ei voi kirjoittaa "
-        "väärin.",
-    "vision.verb.key": "API-avain",
-    "vision.verb.key_frei_satz":
-        "Tässä valinnainen &mdash; useimmat paikalliset palvelimet eivät "
-        "vaadi avainta. Paina painiketta silti: se hakee myös listan "
-        "malleista, joita palvelimellasi on.",
-    "vision.verb.titel": "Yhteys",
-    "vision.modell.titel": "Malli",
-    "vision.modell.verweigert": "päätepiste kieltäytyi yhteydestä",
-    "vision.modell.geprueft": "Tarkistettu {zeit} vasten",
-    "vision.modell.opt_wahl": "&mdash; valitse &mdash;",
-    "vision.modell.ungetestet": "täällä testaamaton",
-    "vision.modell.opt_verschollen":
-        " — tallennettu aiemmin, päätepiste ei listaa sitä juuri nyt",
-    "vision.modell.wahl_satz":
-        "Valitse yksi listasta &mdash; nimen vieressä oleva huomautus on "
-        "meiltä, nimet ovat päätepisteen omia.",
-    "vision.modell.verschollen_satz":
-        "Tämä malli on tallennettu ja edelleen käytössä, mutta päätepiste "
-        "ei listannut sitä tällä kertaa. Tarkista nimi tai valitse yksi "
-        "listasta.",
-    "vision.modell.fremde_plattform": "mitattu toisella alustalla",
-    "vision.modell.kein_rohergebnis": "tähän ei ole arkistoitu raakatulosta",
-    "vision.modell.gemessen": "mitattu {datum} &middot; {quelle}",
-    "vision.modell.ungemessen_satz":
-        "Täällä ei mitattu &mdash; se ei ole tuomio, vain rehellisyyttä. "
-        "Aja alla oleva yhteystesti, ennen kuin luotat siihen.",
-    "vision.modell.manuell": "Mallin ID käsin",
-    "vision.modell.manuell_ph": "tarkka mallin ID",
-    "vision.modell.manuell_knopf": "Tarkista tämä ID",
-    "vision.modell.manuell_satz":
-        "Päätepisteille, jotka eivät listaa kaikkea: ID tarkistetaan "
-        "ensin pienellä tekstipyynnöllä; tarkistamatonta ei voi "
-        "tallentaa.",
-    "vision.prompt.standard_satz":
-        "Tämä on mitattu oletussanamuoto. Niin kauan kuin jätät sen juuri "
-        "tällaiseksi, päätelmiä ei merkitä muokatuiksi.",
-    "vision.prompt.titel": "Kysymys, jonka suslik esittää",
-    "vision.prompt.satz":
-        "Voit muuttaa sanamuotoa. Viimeinen kappale on kiinteä: se on "
-        "yhden sanan ohje, josta vastauksen jäsennin riippuu, ja se on "
-        "se, mikä mitattiin.",
-    "vision.prompt.knopf_zurueck": "Palauta oletus",
-    "vision.zahlen.think": "Kytke mallin ajattelu pois",
-    "vision.zahlen.think_satz":
-        "Versiosta 0.1.0.211 lähtien oletuksena päällä: vaikeissa "
-        "vertailuruudukoissa ajatteleva malli voi puhua itsensä "
-        "tokenibudjetin yli, ja ajo päättyy ilman päätelmää. Tiukat "
-        "päätepisteet hylkäävät kytkimen; suslik toistaa pyynnön silloin "
-        "kertaalleen ilman sitä ja sanoo sen.",
-    "vision.zahlen.titel": "Rajat",
-    "vision.zahlen.max_tokens": "Enimmäistokenit vastausta kohti",
-    "vision.zahlen.timeout": "Aikakatkaisu pyyntöä kohti (s)",
-    "vision.zahlen.satz":
-        "Mitattu: yhdessä ajossa 3000 tokenia oli liian vähän &mdash; "
-        "vastaus katkesi ja laskettiin päätelmän puuttumiseksi, ja sama "
-        "kysymys oli oikein 12000:lla. Paikallinen malli CPU-koneella "
-        "tarvitsee minuutteja pyyntöä kohti, verkossa oleva sekunteja.",
-    "vision.cloud.ziel_fallback": "päätepiste, jonka asetat yllä",
-    "vision.cloud.titel": "Kuvien lähettäminen ulkopuoliseen palveluun",
-    "vision.cloud.satz":
-        "Näissä kuvissa ei ole vain täällä asuvia ihmisiä: epävarmat "
-        "tapaukset ovat useimmiten tuntemattomia henkilöitä &mdash; "
-        "vierailijoita, kuriireja, naapureita, ohikulkijoita. Vastuu "
-        "siitä on sinulla, ei palvelun ylläpitäjällä. Vahvistuksesi "
-        "kirjataan aikaleimalla audit-lokiin; vaihto takaisin "
-        "paikalliseen malliin peruu sen.",
-    "vision.cloud.bestaetigung": "Ymmärrän ja vahvistan tämän",
-    "vision.cloud.bestaetigt": "(vahvistettu {zeit})",
-    "vision.test.treffer": "{n}/2 oikein",
-    "vision.test.tokens": "{ist} tokenia vs {soll}",
-    "vision.test.falsch": " (väärin)",
-    "vision.save.knopf": "Tallenna yhteys",
-    "vision.save.dirty":
-        "tallentamattomia muutoksia &mdash; tunnistus käyttää edelleen "
-        "tallennettua yhteyttä",
-    "vision.test.titel": "Testaa tämä yhteys",
-    "vision.test.knopf": "Aja testi",
-    "vision.test.nicht_gelaufen": "ei ajettu",
-    "vision.test.stufe1": "tavoitettavuus",
-    "vision.test.stufe2": "pakkovalinta",
-    "vision.test.stufe3": "tokenien tarkistus",
-    "vision.test.ungetestet": "Ei vielä testattu.",
-    "vision.test.letzter": "Viimeisin ajo {zeit} vasten",
-    "vision.galerien.stand_gut": "hyväksytty {zeit} &middot; {zellen} solua",
-    "vision.galerien.pruefen": "vaatii vilkaisun",
-    "vision.galerien.keine": "ei vielä kirjastoa",
-    "vision.galerien.zu_wenig":
-        "hyväksyttyjä kehokuvia ei ole vielä tarpeeksi ({n} "
-        "käyttökelpoista)",
-    "vision.galerien.knopf_auffrischen": "Päivitä",
-    "vision.galerien.knopf_bauen": "Rakenna kirjasto",
-    "vision.galerien.zahl": "{n} käyttökelpoista kuvaa &middot; {reihen}",
-    "vision.galerien.titel": "Kirjastot",
-    "vision.galerien.stand":
-        "{n} kirjastoa valmiina ({min} vaaditaan) &mdash; Vision "
-        "tarvitsee vähintään kaksi, koska se vertaa aina yhtä henkilöä "
-        "toiseen.",
-    "vision.galerien.satz":
-        "Kirjasto voi olla vain henkilöillä, joille on opittu "
-        "kehomalli; kuvat tulevat kehomateriaalista, jonka olet jo "
-        "hyväksynyt. Vision arvioi aina vain henkilöitä, joilla on "
-        "kirjasto, ja se kertoo sen päätelmän yhteydessä.",
-    "visiontest.titel": "Tunnistustesti",
-    "visiontest.kopf.satz":
-        "Kasvot ja henkilö luetaan siitä, mikä tallennettiin silloin "
-        "&mdash; mitään ei lasketa uudelleen. Vision ajetaan nyt, "
-        "täsmälleen samaa tietä kuin normaalikäytössä.",
-    "visiontest.kosten":
-        "Testiajo kuluttaa oikeita pyyntöjä, täsmälleen kuin "
-        "normaalikäyttö: koko käynti menee sisään yhtenä "
-        "ehdokasruudukkona, ja jokainen verrattu kirjastopari kustantaa "
-        "kaksi pyyntöä, koska jokainen kysymys kysytään uudelleen "
-        "kirjastot vaihdettuina. Se lasketaan käsin tehdyksi "
-        "napsautukseksi, joten se ei syö päivärajaasi &mdash; mutta "
-        "maksullisella päätepisteellä se on rahaa, ja paikallisella "
-        "CPU-mallilla se kestää minuutteja.",
-    "visiontest.wer.niemand": "ketään ei tunnistettu",
-    "visiontest.wahl.kachel_zahlen":
-        "{events} tapahtumaa &middot; {kameras} kameraa",
-    "visiontest.wahl.vision_fertig": " &middot; Vision ajettu",
-    "visiontest.wahl.titel": "1 &middot; Mikä käynti",
-    "visiontest.wahl.leer":
-        "Käyntejä ei ole vielä kirjattu. Heti kun joku kulkee tontin yli, "
-        "ne ilmestyvät tähän.",
-    "visiontest.wahl.kopf_zahlen":
-        "{events} tapahtumaa &middot; {kameras} kameraa",
-    "visiontest.wahl.anderer": "valitse toinen käynti",
-    "visiontest.wahl.titel_offen": "1 &middot; Valitse käynti",
-    "visiontest.wahl.anzahl": "{n} tuoreinta käyntiä",
-    "visiontest.wahl.satz":
-        "Tuoreimmat käynnit, ryhmitelty täsmälleen kuten Tänään-sivulla.",
-    "visiontest.gesicht.kein_match": "ei osumaa",
-    "visiontest.gesicht.gezeigt": "näytetään {gezeigt}/{gesamt} kuvaa",
-    "visiontest.gesicht.ohne_bild":
-        "{fehlt} niistä {unbek} tapahtumasta, joilla ei ollut osumaa, ei "
-        "säilyttänyt kuvaa",
-    "visiontest.gesicht.kein_bild":
-        "tälle käynnille ei ole tallennettu kasvokuvaa",
-    "visiontest.gesicht.keines": "ei tunnettuja kasvoja",
-    "visiontest.gesicht.zeile": "{person} &middot; {events} tapahtumaa",
-    "visiontest.gesicht.best": " &middot; paras {best}",
-    "visiontest.gesicht.unbekannt":
-        "{n} tapahtumaa, joissa kasvot ilman osumaa",
-    "visiontest.gesicht.titel": "Kasvot",
-    "visiontest.gesicht.quelle":
-        "embedding-vertailu viitekasvojasi vasten &mdash; tämän käynnin "
-        "kirjanpidosta",
-    "visiontest.koerper.kandidaten":
-        "ehdokkaita, kukaan ei ylitä sääntöä: {liste}",
-    "visiontest.koerper.nichts": "mitään ei arvioitu",
-    "visiontest.koerper.zeile":
-        "{klasse} &middot; tulos {score} / {schwelle} &middot; {quelle}",
-    "visiontest.koerper.bild_weg": "kuva vanhentunut",
-    "visiontest.koerper.titel": "Henkilö",
-    "visiontest.koerper.quelle":
-        "DINOv2-embedding + luokitin tämän käynnin arvioiduille kuville",
-    "visiontest.log.warte":
-        "odotetaan mallia &mdash; tämä sivu päivittyy itsestään",
-    "visiontest.log.titel": "Mitä tapahtui",
-    "visiontest.gitter.alt": "tämän ajon ehdokasruudukko",
-    "visiontest.gitter.bildunterschrift":
-        "kuva, joka mallille todella näytettiin",
-    "visiontest.gitter.zeile":
-        "ehdokasruudukko: {n} solua tästä käynnistä, kysytty YHTENÄ "
-        "kuvana",
-    "visiontest.gitter.luecken": " ({n} solua jätetty tyhjäksi)",
-    "visiontest.runden.kein_votum": "ei ääntä &mdash; {grund}",
-    "visiontest.runden.paar": "{a} vs {b}",
-    "visiontest.nach.laeuft": "Tämä käynti analysoidaan uudelleen",
-    "visiontest.nach.stand":
-        "{fertig}/{gesamt} tapahtumaa valmiina &mdash; arvioidut kuvat "
-        "kerätään samalla mukaan, tämä kestää muutaman minuutin. Se on "
-        "hiljaista: ei ilmoituksia, ei mitään ulos. Tämä sivu päivittyy "
-        "itsestään.",
-    "visiontest.nach.titel": "Tälle käynnille ei ole tallennettu mitään",
-    "visiontest.nach.satz":
-        "Uusi analyysi tuo arvioidut kuvat takaisin &mdash; ja se täyttää "
-        "kaikki kolme tietä, ei vain Visionia. Se ajaa tavallisen "
-        "analyysin tämän käynnin tapahtumille kertaalleen uudelleen: "
-        "hiljaa, ilman ilmoituksia, ja se odottaa live-tunnistusta sen "
-        "sijaan, että työntäisi sen syrjään.",
-    "visiontest.nach.knopf": "Analysoi tämä käynti uudelleen",
-    "visiontest.felder.zellen": "ruudukon solut tälle ajolle",
-    "visiontest.felder.voten": "tälle ajolle vaaditut vahvistukset",
-    "visiontest.felder.doppel": "kysy jokaista paria kahdesti (vaihtokoe)",
-    "visiontest.felder.satz":
-        "Kaikki kolme pätevät vain TÄHÄN ajoon &mdash; mitään ei "
-        "tallenneta ja normaalikäyttö säilyttää omat asetuksensa. Tässä "
-        "käynnissä on {material} käyttökelpoista kuvaa &mdash; useampaa "
-        "solua voi pyytää huoletta, ruudukko vain pienenee. {galerien} "
-        "hyväksyttyä kirjastoa sallii enintään {voten_max} vertailua. Kun "
-        "vaihtokoe on päällä, vertailu kustantaa kaksi pyyntöä; ilman "
-        "sitä yhden &mdash; ja se nojaa silloin yhteen ainoaan "
-        "vastaukseen.",
-    "visiontest.laeufe.abgebrochen":
-        "keskeytyi (palvelu käynnistyi uudelleen)",
-    "visiontest.laeufe.kein_urteil": "ei päätelmää",
-    "visiontest.laeufe.von": "/ {n}",
-    "visiontest.laeufe.ohne_tausch": "ei vaihtoa",
-    "visiontest.laeufe.auto": "auto",
-    "visiontest.laeufe.offen": "+{n} avointa",
-    "visiontest.laeufe.titel": "Tämän käynnin ajot",
-    "visiontest.laeufe.kopf_wann": "milloin",
-    "visiontest.laeufe.kopf_zellen": "solut",
-    "visiontest.laeufe.kopf_noetig": "vaaditaan",
-    "visiontest.laeufe.kopf_backend": "backend",
-    "visiontest.laeufe.kopf_urteil": "päätelmä",
-    "visiontest.laeufe.kopf_voten": "äänet",
-    "visiontest.laeufe.kopf_anfragen": "pyyn.",
-    "visiontest.laeufe.kopf_zeit": "aika",
-    "visiontest.laeufe.satz":
-        "Uusimmat ensin. Vain se, mikä todella ajettiin &mdash; lista "
-        "tulee tämän käynnin omasta lokista ja katoaa sen mukana.",
-    "visiontest.vision.titel": "Vision",
-    "visiontest.vision.quelle_kurz":
-        "Vision-malli, joka vertaa tätä käyntiä kirjastoihisi",
-    "visiontest.vision.unkonfiguriert": "ei asetettu",
-    "visiontest.vision.attr_nichts": "vertailtavaa ei vielä ole",
-    "visiontest.vision.knopf": "Aja Vision tälle käynnille",
-    "visiontest.vision.nichts_satz":
-        "vertailtavaa ei vielä ole &mdash; analysoi tämä käynti ensin "
-        "uudelleen (painike ylhäällä)",
-    "visiontest.vision.laeuft_satz":
-        "ajo on juuri nyt käynnissä &mdash; alla oleva loki kasvaa sen "
-        "mukana",
-    "visiontest.vision.startet":
-        "käynnistyy &mdash; mitään ei ole vielä ilmoitettu",
-    "visiontest.vision.quelle":
-        "pakkovalinta kirjastojasi vasten: koko käynti menee sisään "
-        "YHTENÄ ehdokasruudukkona, ja jokainen pari kysytään kahdesti "
-        "kirjastot vaihdettuina",
-    "visiontest.vision.nicht_gelaufen": "ei ajettu tälle käynnille",
-    "visiontest.vision.verglichen":
-        "verrattu: {a} vastaan {b} &mdash; kaikista muista se ei sano "
-        "mitään",
-    "visiontest.vision.abgebrochen":
-        "ajo keskeytyi &mdash; palvelu käynnistyi uudelleen",
-    "visiontest.vision.kein_urteil": "ei päätelmää &mdash; {grund}",
-    "visiontest.vision.bilanz":
-        "{voten}/{bilder} vertailua antoi vastauksen &middot; {anfragen} "
-        "pyyntöä &middot; {dauer} s &middot; ajo {zeit}",
-    "visiontest.vision.reihenfolge": " &middot; järjestys: {quelle}",
-    "visiontest.vision.custom_prompt": " &middot; muokattu sanamuoto",
-    "visiontest.drei.titel": "2 &middot; Mitä kolme tietä sanovat",
-    "visiontest.drei.satz":
-        "Sama käynti, kolme riippumatonta päätelmää. Ne saavat olla eri "
-        "mieltä &mdash; juuri siitä on kysymys, kun niitä katsotaan "
-        "yhdessä.",
-    "visionwizard.schritt.person": "valitse henkilö",
-    "visionwizard.schritt.groesse": "valitse koko",
-    "visionwizard.schritt.vorschlag": "tarkista ehdotus",
-    "visionwizard.schritt.abnahme": "hyväksy",
-    "visionwizard.titel": "Rakenna kirjasto",
-    "visionwizard.kopf.satz":
-        "Kirjasto on pieni ruudukko yhden henkilön kuvia &mdash; juuri "
-        "siihen Vision-malli vertaa uutta kuvaa. Se rakennetaan "
-        "kehokuvista, jotka olet jo hyväksynyt; mitään uutta ei "
-        "tallenneta eikä yhtään videota avata.",
-    "visionwizard.person.stand_gut": "kirjasto hyväksytty {zeit}",
-    "visionwizard.person.zu_wenig":
-        "{n} käyttökelpoista kuvaa &mdash; ei vielä tarpeeksi kirjastoon. "
-        "Aja henkilöiden oppimisajo useammalle käynnille.",
-    "visionwizard.person.max_gitter":
-        "suurin ruudukko, jonka tämä materiaali kantaa: {n}",
-    "visionwizard.person.titel": "1 &middot; Mikä henkilö",
-    "visionwizard.person.satz":
-        "Tässä näkyvät vain henkilöt, joilla on opittu kehomalli, ja "
-        "luvut ovat kuvia, jotka läpäisevät kokosuodattimen (vähintään "
-        "350 pikseliä korkeita) &mdash; ei kaikkea, mitä on koskaan "
-        "kerätty.",
-    "visionwizard.groesse.zellen": "{n} solua",
-    "visionwizard.groesse.titel": "2 &middot; Kuinka monta kuvaa",
-    "visionwizard.zelle.leer":
-        "tälle riville ei ole enempää kuvia &mdash; eikä lainattavaakaan "
-        "ole jäljellä",
-    "visionwizard.zelle.geliehen": "riviltä {reihe}",
-    "visionwizard.zelle.knopf_weg": "ei sovi",
-    "visionwizard.reihe.geliehen":
-        "{n} täytetty toisesta näkymästä &mdash; siistejä kuvia näkymästä "
-        "{reihe} ei ollut tarpeeksi",
-    "visionwizard.reihe.luecken": "{n} solua ei voitu täyttää lainkaan",
-    "visionwizard.reihe.spreizung": "{tage} päivää, {kameras} kameraa",
-    "visionwizard.reihe.kopf": "näkymä {reihe}",
-    "visionwizard.reihe.eigene": "{eigene}/{gesamt} tästä näkymästä",
-    "visionwizard.vorschlag.abgelehnt":
-        "{n} aiemmin hylkäämääsi kuvaa pysyy muistissa eikä tule "
-        "takaisin.",
-    "visionwizard.vorschlag.titel": "3 &middot; Sopiiko tämä?",
-    "visionwizard.vorschlag.grenze":
-        "Rehellinen raja: nämä ovat mittauksia kuvasta, eivät hetkestä. "
-        "Kuva, jossa joku sitoo hiuksiaan tai kumartuu, näyttää jokaisen "
-        "mittauksen silmissä hyvältä &mdash; sitä varten sinulla on "
-        "silmät.",
-    "visionwizard.vorschlag.knopf": "Hyväksy tämä kirjasto",
-    "visionwizard.vorschlag.kopie_satz":
-        "Hyväksyminen kopioi nämä kuvat kirjaston kansioon. Siitä lähtien "
-        "kirjasto on kiinteä: myöhemmin poistettu alkuperäinen ei voi "
-        "repiä siihen reikiä &mdash; suslik vain pyytää sinua hyväksymään "
-        "sen uudelleen.",
-    "visionwizard.fertig.geliehen": " &middot; lainattu",
-    "visionwizard.fertig.titel": "Hyväksytty kirjasto",
-    "visionwizard.fertig.stand": "{zellen} solua, hyväksytty {zeit}.",
-    "visionwizard.fertig.satz":
-        "Nämä ovat kopioita kirjaston kansiossa, ja jokaisen kuvan "
-        "alkuperä (ajo, tiedosto, tarkistussumma) on kirjattu niiden "
-        "viereen. Ne siirtyvät varmuuskopiosi mukana.",
-    "visionwizard.fertig.knopf_neu":
-        "Rakenna uudelleen nykyisestä materiaalista",
-    "visionwizard.fertig.knopf_zurueck": "Takaisin Vision-tunnistukseen",
-    "visionwizard.neu.titel": "Uutta materiaalia saatavilla",
-    "visionwizard.neu.satz":
-        "Mikään ei muutu itsestään &mdash; hyväksymäsi kirjasto pysyy "
-        "juuri sellaisena, kunnes rakennat ja hyväksyt uuden.",
     "baustein.gt.fremd": "Tuntematon henkilö",
     "baustein.gt.kein_mensch": "Ei henkilö",
     "baustein.gt.add": "lisää henkilö…",
@@ -2912,9 +2461,6 @@ T = {
     "lernanker.js.alle_fertig":
         "Kaikki ryhmät käsitelty — nimetyt kuvat lasketaan nyt "
         "tunnistuksessa.",
-    "vision.modell.js_id_fehlt": "syötä ensin ID",
-    "vision.modell.js_prueft": "tarkistetaan …",
-    "vision.modell.js_fehler": "virhe",
     "antwort.person_entfernt":
         "{person} poistettu ({n} viitejoukkoa arkistoitu — mitään ei "
         "poistettu)",
@@ -2963,9 +2509,10 @@ T = {
     "antwort.sync_transfer": "siirto käynnissä ({n} valittu)",
     "antwort.bruecke_hinzu": "{n} kuvaa lisätty",
     "antwort.modell_laedt": "tunnistusmalli latautuu — pari sekuntia …",
-    "antwort.cache_aufgeraeumt":
-        "{n} leikettä poistettu, {mb} MB vapautui — välimuisti {cache} "
-        "GB, {frei} GB vapaana",
+    "antwort.aufraeumen_gestartet": "Siivous aloitettu, se käy taustalla.",
+    "antwort.aufraeumen_laeuft": "Siivous on jo käynnissä.",
+    "antwort.messen_gestartet": "Mittaus aloitettu, se käy taustalla.",
+    "antwort.messen_laeuft": "Mittaus on jo käynnissä.",
     "antwort.bruecke_nimmt": "tarkistus valitsee {n} kuvaa",
     "antwort.bruecke_grenz_zusatz":
         " · {n} rajatapausta näytetään ilman merkintää",
@@ -3042,9 +2589,6 @@ T = {
         "vahti käynnistyy heti, kun sen testi läpäisee",
     "antwort.live_an": "käynnistetty {ok}/{alle} vahtia",
     "antwort.live_aus": "pysäytetty {ok}/{alle} vahtia",
-    "antwort.vision_modell_ok":
-        "malli vastasi — lisätty listaan käsin tarkistettuna; valitse se "
-        "siellä ja tallenna",
     "antwort.restore_upload_fehlt": "lähetys puuttuu tai on liian suuri",
     "antwort.restore_upload_kaputt": "lähetys katkesi",
     "antwort.backend_unbekannt": "tuntematon backend '{backend}'",
@@ -3100,10 +2644,6 @@ T = {
         "Leike ei ole enää välimuistissa — säilytys {tage} päivää",
     "system.backup.hinweis":
         "sisältää API-avaimesi — käsittele tätä tiedostoa kuin salasanaa",
-    "visiongalerie.reihe.vorn": "edestä",
-    "visiongalerie.reihe.seitlich": "sivulta",
-    "visiongalerie.reihe.hinten": "takaa",
-    "visiongalerie.reihe.unklar": "epäselvä",
     "baustein.kat.erkannt": "Tunnistettu",
     "baustein.kat.fremd_verdacht": "Tuntematon henkilö?",
     "baustein.kat.unbekannt_schwach": "Tuntematon (heikko)",
@@ -3138,14 +2678,9 @@ T = {
     "hilfe.gesicht.satz6": "<p><b>Hallitse henkilöitä</b> näyttää kaikki, jotka järjestelmä tuntee, ja siellä voit\nmyös siivota. <b>Rekisteröi kasvot</b> käynnistää oppimisajon jollekulle uudelle.</p>",
     "hilfe.koerper.titel": "Kehontunnistus selitettynä",
     "hilfe.koerper.satz1": "<p>Joissakin käynneissä ei näy koskaan käyttökelpoisia kasvoja:\nhenkilö katsoo poispäin, hänellä on huppu tai hän on liian kaukana.\nNämä tapaukset kattaa kehontunnistus. Se tunnistaa talon\nasukkaat ruumiinrakenteesta ja asennosta, koko henkilön kuvista.</p>",
-    "hilfe.koerper.satz2": "<p>Se on rakennettu juuri tähän tapaukseen: ei käyttökelpoisia\nkasvoja, haluat silti tietää kuka se oli, eikä sitä\nvarten halua antaa kuvia tekoälyn Vision-mallille.</p>",
+    "hilfe.koerper.satz2": "<p>Se on rakennettu juuri tähän tapaukseen: ei käyttökelpoisia\nkasvoja, haluat silti tietää kuka se oli, eikä sitä\nvarten halua antaa kuvia ulkopuoliselle tekoälymallille.</p>",
     "hilfe.koerper.satz3": "<p>Se käyttää kehokuvia omista videoistasi. <b>Rekisteröi keho</b> avaa Kehokuvat-sivun. Siellä käynnistät henkilöiden oppimisajon: se leikkaa kehokuvia videoista, joissa näkyi tasan yksi henkilö ja hänen kasvonsa tunnistettiin varmasti. Oletuksena uudet kuvat lasketaan vasta, kun hyväksyt ne.</p>",
     "hilfe.koerper.satz4": "<p>Yllä olevalla kytkimellä valitset, ajetaanko se ja milloin. <b>Only if no face</b>\ntarkoittaa: se pysyy hiljaa, ellei kasvotarkistus jää tyhjäksi. <b>Always</b>\ntarkoittaa: se tarkistaa jokaisen käynnin. Pois tarkoittaa: sitä ei ajeta koskaan.</p>",
-    "hilfe.vision.titel": "Vision-tekoäly selitettynä",
-    "hilfe.vision.satz1": "<p>Vision-tekoäly on oma tunnistustiensä. Se näyttää käynnin kuvat kuvamallille\nja kysyy, ketä rekisteröityä henkilöä ne muistuttavat. Voit käyttää sitä\nvarmistuksena vaikeisiin tapauksiin tai antaa sen kantaa tunnistuksen\nyksin: asetuksella <b>Always</b> se arvioi jokaisen käynnin itse, vaikka kasvoja\nei olisi opetettu lainkaan. Se arvioi käynnin päätteeksi, ei livenä.</p>",
-    "hilfe.vision.satz2": "<p>Mitä se tarvitsee toimiakseen: rekisteröityjä henkilöitä, joilla on\nhyväksytyt kehokuvat (heidän kirjastonsa), ja yhdistetyn mallin. Malli voi\najaa paikallisesti omalla laitteistollasi tai pilvessä. Pilvimallin kohdalla\nmuista, että kuvat poistuvat talostasi: se mikä on paikallisen mallin\nkanssa kunnossa, ei ole automaattisesti sallittua pilvimallilla. Äläkä\nvalitse pienimpiä malleja; keskikokoinen malli hoitaa tehtävän hyvin.</p>",
-    "hilfe.vision.satz3": "<p>Mitä itse ajamme: Qwen 3.5 koossa 9B, ja se hoitaa tehtävän\nhyvin, niin paikallisesti kuin pilvessä. Testasimme myös Anthropicin\n(Claude), Googlen (Gemini) ja OpenAI:n (GPT) malleja. Ota tämä\ntestattuna, ei suosituksena; Vision-sivun malliluettelo merkitsee\nmittaamamme mallit juuri siihen, missä valinta tehdään.</p>",
-    "hilfe.vision.satz4": "<p>Eikä se jää yhteen vertailuun: sekaannusten poissulkemiseksi käynti\ntarkistetaan myös muiden henkilöiden kirjastoja vasten, molempiin suuntiin.\nJokainen verrattu pari kustantaa kaksi pyyntöä, joten yhdestä käynnistä\nvoi kertyä jo jotakin. <b>If needed</b> pitää tämän laskun pienenä:\nmallilta kysytään vain, kun kasvot jättävät epäilyksen. Ilman yhdistettyä\nmallia Vision jää yksinkertaisesti pelistä pois, ja kortti sanoo sen.</p>",
     "hilfe.faces_bekannt.titel":
         "Tunnetut henkilöt & rekisteröinti selitettynä",
     "hilfe.faces_bekannt.satz1": "<p>Tässä näet jokaisen henkilön, jonka järjestelmäsi tuntee &mdash;\nnapauta kasvoja, niin näet jokaisen niiden taakse tallennetun kuvan.</p>",
@@ -3178,122 +2713,6 @@ T = {
     "setupwiz.fertig.wieder_satz":
         "Voit ajaa tämän ohjatun asennuksen uudelleen milloin tahansa "
         "kohdasta <b>Järjestelmä → Aja ohjattu asennus uudelleen</b>.",
-    "vision.kopf.einleitung":
-        "Kolmas tunnistustie kasvojen ja kehon rinnalla: "
-        "Vision-kielimalli katsoo yhtä käynnin kuvaa ja sanoo, kuka "
-        "opetetuista henkilöistäsi siinä on &mdash; vertaamalla sitä "
-        "pieneen kyseisen henkilön kirjastoon. Se on <b>ylimääräinen "
-        "ääni</b>, ei koskaan ovimies: pakkovalinta vastaa &bdquo;A vai "
-        "B&ldquo;, joten se voi vahvistaa asukkaan, mutta se ei voi "
-        "torjua tuntematonta henkilöä. Se pysyy olemassa olevan "
-        "tunnistuksen tehtävänä.",
-    "vision.hinweis.modell_satz":
-        "Vision-malli, joka osaa katsoa useita kuvia yhtä aikaa. Voit "
-        "käyttää alla olevia verkkopalveluntarjoajia tai ajaa mallia itse "
-        "&mdash; tässä mitattu yhdistelmä on <b>llama.cpp</b> ja "
-        "<b>Qwen3.5</b>-Vision-malli (4B on tässä tehtävässä yhtä hyvä "
-        "kuin 9B ja tarvitsee noin puolet muistista). Sen <b>ei</b> "
-        "tarvitse ajaa tällä koneella.",
-    "vision.hinweis.host_satz":
-        "<b>Tämä palvelin on paikalliselle mallille yleensä liian "
-        "pieni.</b> 9B tarvitsee noin 12 GB työmuistia, 4B noin "
-        "6,6 GB, ja suslik "
-        "sekä analyysiworker asuvat täällä jo &mdash; worker on "
-        "ensimmäinen, jonka kernel ampuu alas, kun muisti loppuu. Toinen "
-        "kone tai verkkopalveluntarjoaja on järkevä kokoonpano.",
-    "vision.hinweis.mess_satz":
-        "Varoitus tämän muistin mittaamisesta: <code>docker stats</code> "
-        "näyttää mallin kontille noin 2,7 GiB, koska painot ovat "
-        "mapattuja, ei kopioituja. Todellinen työmuisti on ~11,6 GiB. Jos "
-        "mitoitat <code>--memory</code>-arvon sen mukaan, mitä "
-        "<code>docker stats</code> sanoo, malli lataa painojaan "
-        "lakkaamatta uudelleen ja kaikki matelee.",
-    "vision.hinweis.kosten_satz":
-        "Nopeus ja kustannus, mitattuina, ettei mikään yllätä myöhemmin: "
-        "koko käynti menee sisään <b>yhtenä ehdokasruudukkona</b>, ja "
-        "jokainen <b>verrattu kirjastopari on kaksi pyyntöä</b> (sama "
-        "kysymys kysytään uudelleen kahdella kirjastolla vaihdettuina, "
-        "jotta asemavinouma paljastuu). Yleensä yksi pari ratkaisee. "
-        "CPU-luokan koneella se on noin 7 minuuttia paria kohti; tässä "
-        "mitatuilla verkkopäätepisteillä sekunteja.",
-    "vision.verb.key_ort":
-        "<b>Syötä avain avainkenttään, ei URL:ään</b>: päätepiste, joka "
-        "kantaa tunnuksia osoitteessaan &mdash; palvelinnimen edessä "
-        "tai kyselyparametrina &mdash; sisältää saman salaisuuden, ja "
-        "se "
-        "päätyy paljon useampiin paikkoihin (tila, loki, varmuuskopio).",
-    "vision.modell.leer_key":
-        "Ei vielä mitään valittavaa. Syötä avaimesi ylle ja paina "
-        "<b>Check the key</b>: suslik ottaa yhteyden päätepisteeseen, "
-        "kysyy mitä siellä on, ja näyttää sinulle mitä se löysi. Siitä "
-        "listasta valitset.",
-    "vision.modell.leer_verbindung":
-        "Ei vielä mitään valittavaa. Täytä yllä olevat kentät ja paina "
-        "<b>Check the connection</b>: suslik ottaa yhteyden "
-        "päätepisteeseen, kysyy mitä siellä on, ja näyttää sinulle mitä "
-        "se löysi. Siitä listasta valitset.",
-    "vision.modell.antwort_satz":
-        "Tämän päätepiste vastasi, kun suslik kysyi siltä, {zeit} &mdash; "
-        "mikään tässä ei ole meidän ehdotus. Siellä missä olemme mallin "
-        "mitanneet, huomautus on kiinni siinä mallissa. Kaksi kykyä näkyy "
-        "erikseen, koska ne eroavat toisistaan: <b>asukkaat</b> "
-        "tarkoittaa oikean valitsemista kahdesta tunnetusta henkilöstä, "
-        "<b>tuntemattomat henkilöt</b> tarkoittaa vastausta &bdquo;ei "
-        "kumpikaan&ldquo; jollekulle, jota et ole koskaan opettanut. "
-        "Merkki tarkoittaa: jokainen tämänlaatuinen päätelmä "
-        "mittauksessamme oli oikein; vieressä oleva murtoluku kertoo koko "
-        "kuvan. Malleista ilman mittausta lukee <b>täällä testaamaton</b> "
-        "&mdash; se ei ole tuomio, vain rehellisyyttä (mittaukset "
-        "{stand}).",
-    "vision.prompt.eigen_satz":
-        "Tämä on oma sanamuotosi &mdash; sillä tehdyt päätelmät on "
-        "merkitty <b>muokattu sanamuoto</b>. Palauta se, jos haluat "
-        "takaisin mitatun oletuksen.",
-    "vision.cloud.sendet_satz":
-        'Tämä lähettää kuvia ihmisistä kameroistasi kohteeseen <b '
-        'class="vs-url">{ziel}</b>.',
-    "vision.test.stufen_satz":
-        "Kolme vaihetta, koska pelkkä tavoitettavuuden ping ei riitä: "
-        "yksi backend oli tavoitettavissa, siinä oli malli ja se vastasi "
-        "nopeasti &mdash; ja silti se vastasi 5 vertailukysymykseen "
-        "12:sta väärin, koska se pienensi kuvat ennen kuin katsoi "
-        "niitä.<br><b>1</b> tavoitettavuus, malli ja vasteaika, paikan "
-        "päällä luodulla testikuvalla.<br><b>2</b> pakkovalinta-ajo "
-        "luoduilla muotoruudukoilla, joissa oikea vastaus tunnetaan "
-        "&mdash; tämä tarkistaa vastausmuodon, jäsentimen ja "
-        "ajattelukytkimen.<br><b>3</b> tokenien laskenta mitattua "
-        "viitettä vasten; näin kuvien pienentäminen "
-        "paljastuu.<br><b>Yhtäkään ihmisen kuvaa ei käytetä tähän</b>, "
-        "eikä siihen ole vaihtoehtoa.",
-    "visiontest.kopf.wege_satz":
-        "Valitse yksi oikea käynti ja katso rinnakkain, mitä kaikki kolme "
-        "tunnistustietä siitä tekevät: <b>kasvot</b>, <b>henkilö</b> ja "
-        "<b>Vision</b>.",
-    "visiontest.vision.einrichten_satz":
-        'Aseta se kohdassa <a href="/vision">Vision-tunnistus</a>: malli, '
-        'vihreä yhteystesti ja vähintään kaksi hyväksyttyä kirjastoa. '
-        'Kaksi muuta saraketta toimivat ilmankin.',
-    "visionwizard.groesse.satz":
-        "Rehellisesti mitattuna: koko <b>ei</b> ollut vipu yhdessäkään "
-        "ajamassamme tapauksessa &mdash; isompi ruudukko ei tehnyt "
-        "vastauksista parempia, mutta ei myöskään huonompia. Ota isompi, "
-        "jos materiaalisi kantaa sen (tässä: {empfehlung}), pienempi jos "
-        "ei. Molemmat kustantavat saman verran, koska tokeneita kuluttaa "
-        "kangas, ei solujen määrä.",
-    "visionwizard.vorschlag.vergessen_satz":
-        '<a href="#" onclick="vwVergessen();return false">Unohda ne</a>, '
-        'jos haluat aloittaa alusta.',
-    "visionwizard.vorschlag.satz":
-        "Yksi rivi näkymää kohti: edestä, sivulta, takaa. Kuvat valitaan "
-        "koon ja terävyyden mukaan, sen mukaan kuinka selvästi silmät ja "
-        "nenä ovat näkyvissä, kuinka paljon valoa on palanut puhki, "
-        "kuinka paljon rajauksesta on todella henkilöä &mdash; ja "
-        "hajautettuna eri päiville, tapahtumille ja kameroille. Jokaisen "
-        "kuvan alla oleva rivi kertoo, mitä siitä mitattiin. Napsauta "
-        "kaikessa käyttökelvottomassa <b>ei sovi</b> &mdash; SAMAN "
-        "näkymän seuraavaksi paras kuva nousee tilalle. Tämä ei koske "
-        "oppimateriaaliasi; se sanoo vain &bdquo;ei kirjaston "
-        "soluksi&ldquo;.",
     "meldung.titel.kategorie": "suslik: {wort}",
     "meldung.alert.bestaetigt":
         "{name} vahvistettu ({wort}, nähty {n} ikkunassa)",
@@ -3314,14 +2733,6 @@ T = {
     "meldung.person.zahl": "[tulos {score}]",
     "meldung.koerper.satz": "{name} tunnistettu ({kamera}, {zeit}) – {zusatz}",
     "meldung.koerper.telegram": "{kamera}\n{name} klo {zeit}, {zusatz} (suslik)",
-    "meldung.vision.titel": "suslik Vision",
-    "meldung.vision.unbestaetigt":
-        "Vision ei voinut vahvistaa ketään tässä käynnissä",
-    "meldung.vision.koerper_zusatz": "— kehontunnistus nimesi {namen}",
-    "meldung.vision.bilder_zusatz": "({n} kuvaa ruudukossa)",
-    "meldung.vision.einig":
-        "Vision: {name} — yksimielinen, {voten}/{bilder} vertailua",
-    "meldung.vision.kein_urteil": "Vision: ei päätelmää — {grund}",
     "meldung.wache.titel_unbekannt": "Tuntematon henkilö kamerassa {kamera}",
     "meldung.wache.titel_stoerung": "{wache} {kamera}: häiriö",
     "meldung.wache.caption": "{wache} {kamera}: {text}",
@@ -3378,15 +2789,10 @@ T = {
     "heute.pass.ohne.viele": "{n} ilman vastaavuutta",
     "heute.pass.plus_ohne": "+{n} ilman vastaavuutta",
     "heute.pass.alle": "kaikki tunnistettu",
-    "heute.pass.via_koerper_vision": "henkilö + vision kautta, ei kasvoja",
     "heute.pass.via_koerper": "henkilöntunnistuksen kautta, ei kasvoja",
     "heute.pass.via_beides": "kasvojen + henkilön kautta",
     "heute.pass.via_gesicht": "kasvojen kautta",
     "heute.pass.hinweis_koerper": "henkilöntunnistuksen vihje (tukisäännön alapuolella)",
-    "heute.pass.vision": "vision: {person}",
-    "heute.pass.vision_kein": "vision: ei tuomiota — {grund}",
-    "heute.pass.vision_details": "tiedot",
-    "heute.pass.vision_title": "miten vision päätyi tulokseen: kierrokset, verratut galleriat, ajat",
     "heute.pass.kameras.eins": "{n} kamera",
     "heute.pass.kameras.viele": "{n} kameraa",
     "heute.pass.nur_bewegung": "vain liikettä, ei kasvoja",

@@ -11,7 +11,7 @@ Ketten-Config-Seite wird reine UI auf dieses Modul: sie liest DEFAULT_KETTE
 (welche Stufen, welcher Config-Schluessel, welche Bedingungs-Quelle, welcher
 Entscheid-Zeitpunkt), zeigt `lage(cfg)` als Ist-Zustand und schreibt ueber den
 bestehenden Config-Weg (CONFIG_WHITELIST, Enum KETTE_STUFEN) — ein Kern-Umbau
-ist dafuer nicht mehr noetig. "Nur Vision"/freie Reihenfolge waeren dann
+ist dafuer nicht mehr noetig. Eine freie Reihenfolge waere dann
 Ketten-DATEN; die Auslöse-Logik dazu ist bewusst NICHT Teil dieses Auszugs
 (Charakterisierungs-Garantie: byte-identisch vertraegt keine zweite Semantik).
 
@@ -21,11 +21,9 @@ EINHAENGE-PUNKTE im Dienst (verifyd.py), unveraendert in Lage und Reihenfolge:
       analysen/bauplan_koerperweg_neu.md gibt es kein --koerper im Analyse-Job mehr;
       die Abfrage startet nach der Analyse im eigenen Koerper-Prozess);
   (b) process() NACH der Analyse — entscheide() ueber das Person-Urteil
-      (Bedingungs-Quelle ist das PASS-Urteil, Mehr-Personen-Regel B);
-  (c1) _vision_anstossen — Quelle-Gate Vision: stufe()=="aus" verhindert den
-      Debounce-Timer (die Stumm-Dedup-Map je Durchgang bleibt Service-Zustand);
-  (c2) _vision_faellig — entscheide() am DURCHGANGS-Ende (erst dort steht das
-      Pass-Urteil fest, Szenario-Prinzip).
+      (Bedingungs-Quelle ist das PASS-Urteil, Mehr-Personen-Regel B).
+  Die Einhaenge (c1) und (c2) des dritten Erkennungswegs (KI-Bildmodell) sind mit
+  seinem Ausbau entfallen (Stufen VA3 und VA4, 09.12.2026).
 
 INJEKTION PUR (Muster core/selfcheck.py): dieses Modul importiert verifyd NIE.
 Config (dict), Log-Pfad, log/debug-Callables und die Store-/Mess-Funktionen des
@@ -62,9 +60,6 @@ DEFAULT_KETTE = (
     {"stufe": "person", "schalter": "person_pfad", "stufen": tuple(KETTE_STUFEN),
      "scharf_quelle": "koerper_schublade", "bedingung": "gesicht_pass_bestaetigt",
      "zeitpunkt": "event"},
-    {"stufe": "vision", "schalter": "vision_pfad", "stufen": tuple(KETTE_STUFEN),
-     "scharf_quelle": "vision_aktiv", "bedingung": "gesicht_pass_bestaetigt",
-     "zeitpunkt": "durchgangs_ende"},
 )
 
 _SCHALTER = {g["stufe"]: g["schalter"] for g in DEFAULT_KETTE if g["schalter"]}
@@ -72,7 +67,7 @@ _SCHALTER = {g["stufe"]: g["schalter"] for g in DEFAULT_KETTE if g["schalter"]}
 
 def stufe(cfg, weg):
     """Ketten-Schalter (Issue #21): die konfigurierte Stufe eines
-    Erkennungs-Wegs ("person" | "vision"). EINE Ausleseart fuer die
+    Erkennungs-Wegs ("person"). EINE Ausleseart fuer die
     Quell-Hooks UND /health (K1: die Anzeige speist sich aus derselben
     Quelle wie das Verhalten). Ein hand-editierter Store mit fremdem
     Wert faellt auf den Default "immer" zurueck — das ist das heutige
@@ -115,34 +110,27 @@ def lage(cfg):
     """K1-Auskunft fuer /health: je Erkennungs-Weg die konfigurierte
     Stufe UND die tatsaechliche Scharf-Lage. "wirksam" sagt, ob der Weg
     im Live-Betrieb ueberhaupt automatisch anlaufen kann — aus DENSELBEN
-    Praedikaten, die die Quell-Hooks benutzen (stufe, koerper_scharf,
-    vision.aktiv): keine zweite Wahrheit. Person (Stufe KW5 Punkt 5):
+    Praedikaten, die die Quell-Hooks benutzen (stufe, koerper_scharf):
+    keine zweite Wahrheit. Person (Stufe KW5 Punkt 5):
     `vorrat` = die Schublade traegt Erkennen; fehlt das Pose-Modell, ist
-    der Weg nicht wirksam und `grund` nennt es. Vision (Stufe KW6 Punkt 6): wirksam nur, wenn auch
-    core.vision.vision_verfuegbar() ja sagt (dasselbe Tor wie der Anstoss); geparkt nennt `grund` es.
-    -> {"person": {...}, "vision": {"stufe", "aktiv", "wirksam"[, "grund"]}}"""
-    from core import vision as _vis
-    p, v = stufe(cfg, "person"), stufe(cfg, "vision")
+    der Weg nicht wirksam und `grund` nennt es.
+    -> {"person": {"stufe", "vorrat", "wirksam"[, "grund"]}}"""
+    p = stufe(cfg, "person")
     vorrat = koerper_scharf(cfg["data_dir"])
     grund = _pose_grund()
     person = {"stufe": p, "vorrat": vorrat,
               "wirksam": vorrat and p != "aus" and grund is None}
     if grund:
         person["grund"] = grund
-    aktiv = bool((cfg.get("vision") or {}).get("aktiv"))
-    offen, v_grund = _vis.vision_verfuegbar()
-    vision = {"stufe": v, "aktiv": aktiv, "wirksam": aktiv and v != "aus" and offen}
-    if not offen:
-        vision["grund"] = v_grund
-    return {"person": person, "vision": vision}
+    return {"person": person}
 
 
 def entscheide(stufen_wert, pass_bestaetigt):
-    """Der Stufen-Entscheid der Default-Kette an den zwei Pass-Urteil-Punkten
-    (Einhaenge b und c2): "laufen" | "aus" | "gesicht_bestaetigt".
+    """Der Stufen-Entscheid der Default-Kette am Pass-Urteil-Punkt
+    (Einhaengepunkt b): "laufen" | "aus" | "gesicht_bestaetigt".
     `pass_bestaetigt` ist ein Callable und wird NUR fuer die Stufe
     "nur_wenn_gesicht_leer" ausgewertet (lazy — exakt die Auswertungs-
-    Reihenfolge der frueheren Inline-Bedingungen in process()/_vision_faellig;
+    Reihenfolge der frueheren Inline-Bedingungen in process();
     "immer" und "aus" ruehren das Pass-Urteil nie an). Konservative Richtung
     bleibt erhalten: ein Fehler im Pass-Urteil liefert False -> "laufen"."""
     if stufen_wert == "aus":
@@ -154,8 +142,11 @@ def entscheide(stufen_wert, pass_bestaetigt):
 
 def deckung_by_eid(log_path, entry=None):
     """deckung.jsonl als last-wins-Map je eid (dieselbe Leseart wie
-    /heute) — EINE Quelle fuer alle Pass-Fragen (Kontroll-Speicher,
-    Ketten-Schalter). `entry` ueberlagert die eigene, noch nicht
+    /heute), ganz gelesen — fuer die Leser aller Tage
+    (Service._deckung_korrektur und weitere). Das
+    Pass-Urteil am Ereignis liest seit Stufe PU1 des Bauplans
+    analysen/bauplan_pass_urteil.md nur die Zeilen seines Tages
+    (_tageszeilen). `entry` ueberlagert die eigene, noch nicht
     geschriebene Zeile des laufenden Events."""
     by_eid = {}
     try:
@@ -175,11 +166,28 @@ def deckung_by_eid(log_path, entry=None):
     return by_eid
 
 
-def gesicht_pass_bestaetigt(cfg, log_path, debug, eid=None, entry=None, pass_key=None):
+def _tageszeilen(log_path, t0, entry=None):
+    """Die Zeilen des Kalendertags (Ortszeit) von t0, last-wins je eid: die Kurzzeilen der Akten-Sicht, fuer einen
+    nicht gehaltenen Tag ihre ganzen Zeilen ueber heute(); darueber `entry` wie in deckung_by_eid (Bauplan
+    analysen/bauplan_pass_urteil.md, Stufe PU1 Punkt 5). -> (by_eid, heute0, tag_ende)"""
+    import datetime as _dt
+    from core import akte as _akte
+    tag = _dt.datetime.fromtimestamp(t0).replace(hour=0, minute=0, second=0, microsecond=0)
+    heute0, tag_ende = tag.timestamp(), (tag + _dt.timedelta(days=1)).timestamp()
+    sicht = _akte.sicht(log_path)
+    by_eid = sicht.kurz(heute0, tag_ende)
+    if by_eid is None:
+        by_eid = sicht.heute(heute0, tag_ende)[0]
+    if entry and entry.get("eid"):
+        by_eid[entry["eid"]] = entry          # unsere Zeile wird erst NACH uns geschrieben
+    return by_eid, heute0, tag_ende
+
+
+def gesicht_pass_bestaetigt(cfg, log_path, debug, eid=None, entry=None):
     """Ketten-Stufe "nur_wenn_gesicht_leer" (Issue #21): hat der
     GESICHTS-Weg diesen Durchgang restlos bestaetigt? Antwort aus dem
     Pass-Urteil der EINEN Szenario-Gruppierung (szenarien_des_tages,
-    dieselbe Quelle wie /heute und der Kontroll-Speicher — kein zweites
+    dieselbe Quelle wie /heute — kein zweites
     Streu-Urteil): bestaetigt heisst s["kat"] == "erkannt", also
     mindestens eine Person bestaetigt UND kein Event mit brauchbarem,
     aber unbestaetigtem Gesicht. Das IST Mehr-Personen-Regel B
@@ -195,28 +203,23 @@ def gesicht_pass_bestaetigt(cfg, log_path, debug, eid=None, entry=None, pass_key
     Lesefehler -> False, der Weg faehrt. Konservativ in GENAU diese
     Richtung: lieber einmal zu viel gerechnet als eine unerkannte
     Person verpasst.
-    Adressierbar per eid (Person-Weg, Event-Zeitpunkt) ODER pass_key
-    (Vision-Weg, Durchgangs-Ende)."""
+    Adressierbar per eid (Person-Weg, Event-Zeitpunkt).
+    Seit Stufe PU1 (analysen/bauplan_pass_urteil.md) kommen die Zeilen des
+    Tages aus _tageszeilen statt aus der ganzen Akte; traegt `entry` das
+    Ereignis nicht, kommt seine Zeile einzeln aus der Akten-Sicht."""
     try:
-        import datetime as _dt
         import szenarien as _sz
-        by_eid = deckung_by_eid(log_path, entry)
-        if pass_key is not None:
-            t0 = float(pass_key)
+        from core import akte as _akte
+        if entry and entry.get("eid") and entry.get("eid") == eid:
+            r = entry
         else:
-            r = by_eid.get(eid) or {}
-            t0 = r.get("start") or r.get("ts") or 0
+            r = _akte.sicht(log_path).zeile(eid) or {}
+        t0 = r.get("start") or r.get("ts") or 0
         if not t0:
             return False
-        tag = _dt.datetime.fromtimestamp(t0).replace(
-            hour=0, minute=0, second=0, microsecond=0)
-        for s in _sz.szenarien_des_tages(
-                by_eid, tag.timestamp(),
-                (tag + _dt.timedelta(days=1)).timestamp(), cfg, {}):
-            if (("%d" % round(s["start"])) == str(pass_key)
-                    if pass_key is not None
-                    else any(e.get("eid") == eid
-                             for e in s.get("evs") or [])):
+        by_eid, heute0, tag_ende = _tageszeilen(log_path, t0, entry)
+        for s in _sz.szenarien_des_tages(by_eid, heute0, tag_ende, cfg, {}):
+            if any(e.get("eid") == eid for e in s.get("evs") or []):
                 return s.get("kat") == "erkannt"
         return False
     except Exception as e:
@@ -224,58 +227,32 @@ def gesicht_pass_bestaetigt(cfg, log_path, debug, eid=None, entry=None, pass_key
         return False
 
 
-def kontroll_speicher(cfg, log_path, debug, eid, entry=None):
-    """Z8 (konzept_frames.md §7): der Auftrag an den Kontroll-Speicher fuer
-    DIESES Event — Betriebsmodus aus der Config (diagnostic_collection;
-    schlank ist der Produkt-Default) und der DURCHGANG, zu dem das Event
-    gehoert. Der pass_key kommt aus szenarien.pass_key, also aus derselben
-    Gruppierung wie /heute; die App leistet die Szenario-Bildung selbst,
-    damit niemand je Einzel-Event nachsehen muss (Szenario-Prinzip).
-    None = kein Durchgang bestimmbar -> lieber gar nichts ablegen als je
-    Einzel-Event, das waere genau der Fehler, den das Prinzip verbietet."""
-    try:
-        import szenarien as _sz
-        by_eid = deckung_by_eid(log_path, entry)      # EINE Leseart (s. dort)
-        pk = _sz.pass_key(by_eid, eid, cfg)
-        if not pk:
-            return None
-        return {"sammeln": bool(cfg.get("diagnostic_collection")),
-                "pass_key": pk,
-                "karenz_s": int(cfg.get("szenario_gap_min", 5)) * 60,
-                # .217 (V3): kein-Votum-Gitter im Schlank-Modus behalten —
-                # User-Schalter, Default aus (bewusster User-Entscheid).
-                "gitter_behalten": bool(cfg.get("vision_gitter_behalten"))}
-    except Exception as e:
-        debug(f"{eid}: control store not addressable ({e})")
-        return None
-
-
 KETTE_AUTO_MARKER = "kette_auto.json"          # klebriger Erst-Boot-Entscheid (Muster placement.json)
 # .541 (Produktentscheid des Inhabers 17.09.2026): EINE FRISCHINSTALLATION STARTET
-# MIT NUR AKTIVER GESICHTSERKENNUNG — beide Zusatzwege aus, UNABHAENGIG von der
-# Maschinenstaerke. Die fruehere Weiche (schwach -> nur_wenn_gesicht_leer/aus,
-# stark -> immer/immer) ist fuer diese zwei Schalter entfallen; `wanduhr_min_kerne`
+# MIT NUR AKTIVER GESICHTSERKENNUNG — der Zusatzweg Koerper aus, UNABHAENGIG von der
+# Maschinenstaerke. Die fruehere Weiche (schwach ->
+# nur_wenn_gesicht_leer, stark -> immer) ist fuer diesen Schalter entfallen; `wanduhr_min_kerne`
 # behaelt ihre uebrigen Aufgaben (Selbstmessungs-Gate) und entscheidet hier nur
 # noch ueber `cpu_threads`. Grund: was beim ersten Start laeuft, entscheidet, was
-# ein neuer Nutzer als „normal" erlebt — und die beiden Zusatzwege kosten Rechenzeit
-# und erzeugen Meldungen, bevor ueberhaupt ein Gesicht angelernt ist. Die UI bietet
-# beide unveraendert zum Einschalten an; es aendert sich allein der Startzustand.
-KETTE_AUTO_WERTE = {"person_pfad": "aus", "vision_pfad": "aus"}
-# Neutralwerte der drei Auto-Schalter — die user_gesetzt-Erkennung vergleicht den
+# ein neuer Nutzer als „normal" erlebt — und der Zusatzweg kostet Rechenzeit
+# und erzeugt Meldungen, bevor ueberhaupt ein Gesicht angelernt ist. Die UI bietet
+# ihn unveraendert zum Einschalten an; es aendert sich allein der Startzustand.
+KETTE_AUTO_WERTE = {"person_pfad": "aus"}
+# Neutralwerte der zwei Auto-Schalter — die user_gesetzt-Erkennung vergleicht den
 # WIRKSAMEN cfg-Wert (Store UND yaml) gegen genau diese Defaults. cpu_threads gehoert
 # seit dem Tokn59-Befund dazu (#21: der Deckel senkt ohne gesetzten Wert nichts,
 # weil die Affinitaets-Maske auf 2C/4T schon 4 meldet — erst der Wert 'physische
 # Kerne' drueckt die Pools wirklich); 0 heisst die erlaubte Kernzahl (Stufe TR1).
-KETTE_AUTO_DEFAULTS = {"person_pfad": "immer", "vision_pfad": "immer", "cpu_threads": 0}
+KETTE_AUTO_DEFAULTS = {"person_pfad": "immer", "cpu_threads": 0}
 
 
 def auto_default(cfg, log_path, log, *, store_pfad, store_laden, store_schreiben,
                  phys_kerne, min_kerne_default):
     """Auto-Default der Ketten-Schalter aus der MESSUNG statt aus der Image-Variante
     (.173, User-Go 10.08./11.08.): eine Maschine, die schwach misst, bekommt beim
-    ERSTEN Start dieser Version person_pfad='nur_wenn_gesicht_leer',
-    vision_pfad='aus' und cpu_threads=<gemessene physische Kerne> vorbelegt — der
-    teuerste lokale Posten ist der Person-Weg, Vision laeuft ueberwiegend extern,
+    ERSTEN Start dieser Version person_pfad='nur_wenn_gesicht_leer'
+    und cpu_threads=<gemessene physische Kerne> vorbelegt — der
+    teuerste lokale Posten ist der Person-Weg,
     und die Image-Variante sagt ueber die Leistung nichts (cpu-Image kann auf
     12 Kernen laufen). cpu_threads dazu (#21-Befund): der 0-Default kappt nur auf
     die Affinitaets-Maske und senkt auf SMT-Kisten nichts. Schwach =
@@ -284,7 +261,7 @@ def auto_default(cfg, log_path, log, *, store_pfad, store_laden, store_schreiben
     Betriebsmesswert existiert beim allerersten Boot noch nicht, und gerade
     unter dieser Grenze wird die Wanduhr nie messen. Der Entscheid faellt GENAU
     EINMAL (Marker state/kette_auto.json haelt ihn fest, auch den Nicht-Eingriff)
-    und NUR wenn der User keinen der drei Schalter je gesetzt hat (Store oder
+    und NUR wenn der User keinen der zwei Schalter je gesetzt hat (Store oder
     yaml). REVISION User 11.08.: das fruehere Bestandskriterium
     (deckung.jsonl/setup_done) ist BEWUSST raus — die Zielgruppe sind gerade die
     BESTANDS-Tester (Tokn59-Klasse, 2C/4T laeuft seit Wochen), das Feature kommt
@@ -343,7 +320,7 @@ def auto_default(cfg, log_path, log, *, store_pfad, store_laden, store_schreiben
                 "min_kerne": min_kerne, "schwach": schwach,
                 "bestand": bestand, "user_gesetzt": user_gesetzt, "gesetzt": {}}
         if not user_gesetzt:
-            # .541: DIE ZWEI KETTEN-SCHALTER IMMER, `cpu_threads` NUR AUF DER
+            # .541: DER KETTEN-SCHALTER person_pfad IMMER, `cpu_threads` NUR AUF DER
             # SCHWACHEN MASCHINE. Bis .540 hing beides an derselben Schwelle; das
             # war fuer die Threadzahl richtig (sie ist eine Leistungsfrage) und fuer
             # den Startzustand der Kette falsch (er ist eine Produktfrage).
@@ -379,8 +356,8 @@ def auto_default(cfg, log_path, log, *, store_pfad, store_laden, store_schreiben
             _gesetzt_text = ", ".join(f"{k}={v}" for k, v in
                                       sorted(info["gesetzt"].items()))
             log.info(f"chain defaults set at first start -> {_gesetzt_text}. A fresh "
-                f"installation runs face recognition only; the body and vision "
-                f"paths are yours to switch on in Settings whenever you want them"
+                f"installation runs face recognition only; the body "
+                f"path is yours to switch on in Settings whenever you want it"
                 + (f". cpu_threads={kerne} on top, because this machine measured "
                    f"{kerne} usable physical core(s), below the floor of "
                    f"{min_kerne} (wanduhr_min_kerne)" if schwach else "")
@@ -482,8 +459,8 @@ def auto_hinweise(cfg):
                 out[k] = (f"auto-defaulted at first start because this machine "
                           f"measured weak{zahlen} — change it here anytime")
             else:
-                # .541: die zwei Ketten-Schalter sind eine PRODUKT-Entscheidung und
-                # haben mit der Maschinenstaerke nichts zu tun. Der alte Text hat
+                # .541: der Ketten-Schalter person_pfad ist eine PRODUKT-Entscheidung und
+                # hat mit der Maschinenstaerke nichts zu tun. Der alte Text hat
                 # das behauptet; auf einer starken Maschine waere er schlicht
                 # falsch gewesen (K1 — die Anzeige darf dem Verhalten nicht
                 # widersprechen).

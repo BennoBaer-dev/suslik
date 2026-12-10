@@ -16,7 +16,24 @@ seiner ersten Fundstelle im Text als Verweis auf den Pfad, wie `readme` den Knop
 # prueft STAND == VERSION). NICHT jede Version bekommt einen Eintrag (User 02.08.:
 # .104/.105 nur ins CHANGELOG) — ein Release ohne Box-Aenderung zieht NUR STAND hoch,
 # die Box erscheint dann nicht neu. Eintraege bleiben Key-Features-only.
-STAND = "0.1.1.120"   # 0.1.1.120: die beiden Box-Eintraege von 0.1.1.119 (nie veroeffentlicht) stehen unveraendert unter
+STAND = "0.1.1.123"   # 0.1.1.123: Box-Eintraege, Kapitel und CHANGELOG-Abschnitt von 0.1.1.122 (nie
+                      # veroeffentlicht) stehen unveraendert unter 0.1.1.123 (Bauplan analysen/release3_modell.md,
+                      # Stufe 6, Entscheid E5). Neu im Lauf sind die Stufen MN1 und HL1 des Bauplans
+                      # analysen/bauplan_hinweis_messen.md (Knopf Measure now, gruener Knopf Clean up now,
+                      # Hinweisleiste), Befunde des Eigentuemers vor Stufe 7 des Laufs 0.1.1.122 (befehle/2026-12-10.md).
+                      # Davor 0.1.1.122: Box-Eintraege, Kapitel und CHANGELOG-Abschnitt von 0.1.1.121 (nie
+                      # veroeffentlicht) stehen unveraendert unter 0.1.1.122 (Bauplan analysen/release3_modell.md,
+                      # Stufe 6, Entscheid E5). Neu im Lauf ist nur die Stufe K12 des Sammelplans (Probe e3_158),
+                      # Eigentuemer 10.12.2026 07:24:59 "Probe anpassen" (befehle/2026-12-10.md) nach dem Rot der
+                      # Stufe 5 des Laufs 0.1.1.121.
+                      # Davor 0.1.1.121: acht neue Box-Eintraege und ein neuer Text des Kapitels "Neu in dieser Version"
+                      # (readme.neu.text in core/texte/*.py); der erste Eintrag verweist mit der Marke readme auf
+                      # dieses Kapitel. Format vom Eigentuemer 09.12.2026 14:25:43, bestaetigt 14:45:13 "Ja, genau so";
+                      # deutscher Wortlaut abgenommen 16:54:55 "Texte abnehmen" (befehle/2026-12-09.md, Texte in
+                      # .suslik_tmp/release_0.1.1.121/text_entwurf.md). Neu im Lauf: Stufen PZ1 und PZ2, K10, PU1 bis
+                      # PU3, MS1 und MS2, PB1 bis PB3, VA1 und VA3 bis VA5, K11.
+                      # Davor 0.1.1.120: die beiden Box-Eintraege von 0.1.1.119 (nie veroeffentlicht) stehen
+                      # unveraendert unter
                       # 0.1.1.120, der CHANGELOG-Abschnitt 0.1.1.119 wird ebenso unveraendert 0.1.1.120. Eigentuemer
                       # 06.12.2026 10:19:00 "für die box die 120 bekommt den text von der 119" und 10:19:17 "die 119
                       # taucht nicht auf" (befehle/2026-12-06.md). Neu im Lauf: Stufen K9 und RZ1 (Kachel Backlog).
@@ -1002,6 +1019,65 @@ BETONT = "!! "
 
 # Neueste zuerst: (version, (eintraege ...)).
 HIGHLIGHTS = (
+    # 0.1.1.123 — die ACHT Eintraege von 0.1.1.122 (nie veroeffentlicht) unveraendert (Entscheid E5, siehe STAND).
+    # Davor 0.1.1.122 — die ACHT Eintraege von 0.1.1.121 (nie veroeffentlicht) unveraendert (Entscheid E5).
+    # Stand bei 0.1.1.121: ACHT Eintraege, MIT DEM EIGENTUEMER ABGESTIMMT 09.12.2026: sein Format 14:25:43 (ein Eintrag mit
+    # dem Hinweis, dass unter Hilfe & Doku alles ausfuehrlich steht, mit Verweis dorthin, dann je Aenderung ein kurzer
+    # Satz, der in eine Zeile passt), bestaetigt 14:45:13 "Ja, genau so"; Wortlaut DE abgenommen 16:54:55
+    # "Texte abnehmen" (.suslik_tmp/release_0.1.1.121/text_entwurf.md). EN von der Hauptsession, ES, IT, FR und FI
+    # nach EN. Der erste traegt den Kopf "Testversion —" (rot) und die Marke readme: der Knopfname readme.knopf der
+    # Sprache steht woertlich im Text und wird Verweis auf das Kapitel "Neu in dieser Version" (Muster 0.1.1.021).
+    ("0.1.1.123", (
+        {"de": "Testversion — Alles Neue steht ausführlich unter Hilfe & Doku.",
+         "en": "Test release — Everything new is described in detail under Help & docs.",
+         "es": "Versión de prueba — Todas las novedades se describen en detalle en Ayuda y documentación.",
+         "it": "Versione di prova — Tutte le novità sono descritte in dettaglio in Aiuto & documentazione.",
+         "fr": "Version de test — Toutes les nouveautés sont décrites en détail dans Aide et documentation.",
+         "fi": "Testiversio — Kaikki uudet asiat on kuvattu tarkemmin kohdassa Ohjeet ja dokumentaatio.",
+         "betont": True, "readme": True},
+        {"de": "Vision ist ausgebaut, der Weg über ein KI-Bildmodell ist entfernt.",
+         "en": "Vision is removed; the path through an AI image model is gone.",
+         "es": "Vision se ha eliminado; ya no existe la vía a través de un modelo de imagen de IA.",
+         "it": "Vision è stato rimosso; la via tramite un modello di immagini IA non c'è più.",
+         "fr": "Vision est supprimé ; la voie passant par un modèle d'image IA a disparu.",
+         "fi": "Vision on poistettu; tunnistus tekoälykuvamallin kautta on poissa."},
+        {"de": "Das Menü hat jetzt sechs statt zehn Hauptpunkte.",
+         "en": "The menu now has six main items instead of ten.",
+         "es": "El menú tiene ahora seis puntos principales en lugar de diez.",
+         "it": "Il menu ha ora sei voci principali invece di dieci.",
+         "fr": "Le menu compte désormais six entrées principales au lieu de dix.",
+         "fi": "Valikossa on nyt kuusi pääkohtaa kymmenen sijaan."},
+        {"de": "„Jetzt aufräumen“ unter System schafft mit einem Klick Platz.",
+         "en": "\"Clean up now\" on System frees up space with one click.",
+         "es": "«Limpiar ahora» en Sistema libera espacio con un clic.",
+         "it": "«Pulisci ora» in Sistema libera spazio con un clic.",
+         "fr": "« Nettoyer maintenant » dans Système libère de l'espace en un clic.",
+         "fi": "”Siivoa nyt” Järjestelmä-sivulla vapauttaa tilaa yhdellä napsautuksella."},
+        {"de": "Eine Tabelle unter System zeigt, was wie viel Platz belegt.",
+         "en": "A table on System shows what uses how much space.",
+         "es": "Una tabla en Sistema muestra qué ocupa cuánto espacio.",
+         "it": "Una tabella in Sistema mostra cosa occupa quanto spazio.",
+         "fr": "Un tableau dans Système montre ce qui occupe combien d'espace.",
+         "fi": "Taulukko Järjestelmä-sivulla näyttää, mikä vie kuinka paljon tilaa."},
+        {"de": "Bei vielen Ereignissen arbeitet die Erkennung mit weniger Last.",
+         "en": "Recognition now works with less load when many events arrive.",
+         "es": "El reconocimiento trabaja con menos carga cuando llegan muchos eventos.",
+         "it": "Il riconoscimento lavora con meno carico quando arrivano molti eventi.",
+         "fr": "La reconnaissance travaille avec moins de charge quand beaucoup d'événements arrivent.",
+         "fi": "Tunnistus kuormittaa vähemmän, kun tapahtumia tulee paljon."},
+        {"de": "Die Personenzahl eines Ereignisses kommt schon beim Abruf.",
+         "en": "The person count of an event now comes with the fetch.",
+         "es": "El número de personas de un evento llega ya con la descarga.",
+         "it": "Il numero di persone di un evento arriva già con il download.",
+         "fr": "Le nombre de personnes d'un événement arrive dès la récupération.",
+         "fi": "Tapahtuman henkilömäärä tulee nyt jo haun yhteydessä."},
+        {"de": "Ereignisse ohne Clip starten die Analyse nicht mehr unnötig neu.",
+         "en": "Events without a clip no longer restart the analysis needlessly.",
+         "es": "Los eventos sin clip ya no reinician el análisis sin necesidad.",
+         "it": "Gli eventi senza clip non riavviano più l'analisi senza motivo.",
+         "fr": "Les événements sans clip ne relancent plus l'analyse inutilement.",
+         "fi": "Tapahtumat ilman leikettä eivät enää käynnistä analyysia turhaan uudelleen."},
+    )),
     # 0.1.1.120 — dieselben ZWEI Eintraege wie unter 0.1.1.119, das nicht veroeffentlicht wurde (Eigentuemer 06.12.2026
     # 10:19:00 und 10:19:17, siehe STAND). Stand bei 0.1.1.119:
     # ZWEI Eintraege. Der erste stand unter 0.1.1.118 und steht jetzt unter der Nummer des Laufs, weil
@@ -1076,19 +1152,22 @@ HIGHLIGHTS = (
     # „Testversion“ bleibt, dahinter ein Satz zur neuen Seite, der Seitenname als Verweis; Wortlaut DE abgenommen
     # 14:43:58, text_zur_abnahme.md der Ablage analysen/pruefungen/2026-11-23_1422_changelog_0111_entwurf/). EN von der
     # Hauptsession, ES, IT, FR und FI nach EN.
+    # Am 07.12.2026 (Bauplan analysen/bauplan_menue_sechs.md, Stufe MS1 Punkt 5, Entscheide M6 und M7) wechselt in
+    # jeder Sprache nur der Name der Seite auf den neuen Namen des Reiters (nav.koerpernamen), weil er der Verweis der
+    # Marke `seite` ist; sonst ist der Satz unveraendert. Der Eigentuemer nimmt ihn vor der Veroeffentlichung ab.
     ("0.1.1.111", (
-        {"de": "Testversion — Unter „Benannte Personen“ kannst du dir jetzt die Bilder ansehen, denen die "
+        {"de": "Testversion — Unter „Am Körper erkannt“ kannst du dir jetzt die Bilder ansehen, denen die "
                "Personenerkennung einen Namen gegeben hat.",
-         "en": "Test release — Under “Named persons” you can now look at the images that person recognition gave a "
-               "name to.",
-         "es": "Versión de prueba — En «Personas nombradas» ahora puedes ver las imágenes a las que el "
+         "en": "Test release — Under “Recognized by body” you can now look at the images that person recognition gave "
+               "a name to.",
+         "es": "Versión de prueba — En «Reconocidos por el cuerpo» ahora puedes ver las imágenes a las que el "
                "reconocimiento de personas ha dado un nombre.",
-         "it": "Versione di prova — In «Persone con nome» ora puoi vedere le immagini a cui il riconoscimento della "
-               "persona ha dato un nome.",
-         "fr": "Version de test — Sous « Personnes nommées », vous pouvez maintenant voir les images auxquelles la "
+         "it": "Versione di prova — In «Riconosciuti dal corpo» ora puoi vedere le immagini a cui il riconoscimento "
+               "della persona ha dato un nome.",
+         "fr": "Version de test — Sous « Reconnus par le corps », vous pouvez maintenant voir les images auxquelles la "
                "reconnaissance de personne a donné un nom.",
-         "fi": "Testiversio — Kohdassa ”Nimetyt henkilöt” voit nyt katsoa kuvia, joille henkilöntunnistus on antanut "
-               "nimen.",
+         "fi": "Testiversio — Kohdassa ”Kehosta tunnistetut” voit nyt katsoa kuvia, joille henkilöntunnistus on "
+               "antanut nimen.",
          "betont": True,
          "seite": "/koerpernamen"},
     )),

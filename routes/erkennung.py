@@ -37,9 +37,8 @@ ECHTE Schalter, nichts Vorgetaeuschtes:
              hervorgehoben (input und change in <main>, die Kipps und
              Unterwahlen ueber leisteMarkieren); der Klick speichert ueber
              konfigSpeichern (webui/app.js).
-  Vision  -> vision_pfad  (dito).
-  Gesicht -> hat heute KEINEN Aus-Schalter (Rueckgrat der Kette, person/vision
-             haengen an seinem Pass-Urteil) — der Kipp ist sichtbar VERRIEGELT
+  Gesicht -> hat heute KEINEN Aus-Schalter (Rueckgrat der Kette, der Koerperweg
+             haengt an seinem Pass-Urteil) — der Kipp ist sichtbar VERRIEGELT
              und sagt das ehrlich, statt einen toten Schalter zu spielen.
 
 Injektion pur (Muster routes/konfiguration.py): alles kommt als Parameter,
@@ -64,8 +63,8 @@ from webui.bausteine import speicherleiste
 
 def _kipp(an, verriegelt=False, onclick="", titel=None, label=None):
     # Bauplan analysen/bauplan_koerperweg_neu.md, Stufe KW9 Punkt 2: titel ersetzt den Text der gesperrten Karte
-    # Gesicht (geparktes Vision traegt den Parksatz); maskiert ins Attribut. Stufe KW12: label ersetzt
-    # erkennung.kipp.label (Zellen der Melde-Schalter).
+    # Gesicht (heute reicht ihn kein Aufrufer herein); maskiert ins Attribut.
+    # Stufe KW12: label ersetzt erkennung.kipp.label (Zellen der Melde-Schalter).
     k = ('<span class="ek-kipp%s%s" role="switch" aria-checked="%s"%s%s></span>'
          % (" an" if an else "", " fest" if verriegelt else "",
             "true" if an else "false",
@@ -130,11 +129,7 @@ def render(cfg, whitelist, lage, waechter, gesicht, n_areas=None):
     (Der Parameter modell — Status des alten Personenmodells — ist mit Stufe KW6 des Bauplans
     analysen/bauplan_koerperweg_neu.md entfallen; die Karte Koerper liest ihren Stand aus lage.)"""
     lg_p = (lage or {}).get("person") or {}
-    lg_v = (lage or {}).get("vision") or {}
     p_stufe = cfg.get("person_pfad") or "immer"
-    v_stufe = cfg.get("vision_pfad") or "immer"
-    v_aktiv = bool((cfg.get("vision") or {}).get("aktiv"))
-    v_erkl = (whitelist.get("vision_pfad") or (0, 0, 0, ""))[3]
 
     # --- Live
     live_an = waechter["an"] > 0
@@ -219,7 +214,7 @@ def render(cfg, whitelist, lage, waechter, gesicht, n_areas=None):
     # Bauplan analysen/bauplan_leiste_schwelle_bilder.md, Stufe SL2: die Schwelle koerper_schwelle als Zahlenfeld unter dem
     # Kipp, in Easy und Expert (Entscheid E1), ohne Werkswert (E2), Grenzen aus der Whitelist und sichtbar wie auf
     # Erweitert; gespeichert ueber die Leiste. Ohne Whitelist-Eintrag kein Feld, sonst lehnte config_schreiben jedes
-    # Speichern der Seite ab (wie vision_pfad, KW9 Punkt 2).
+    # Speichern der Seite ab (KW9 Punkt 2).
     schwelle = ""
     if "koerper_schwelle" in whitelist:
         _typ, lo, hi, _erkl = whitelist["koerper_schwelle"]
@@ -247,56 +242,6 @@ def render(cfg, whitelist, lage, waechter, gesicht, n_areas=None):
         # KW6: der Knopf fuehrt auf die Seite der Koerperbilder (die alten Seiten /personlauf sind ausgebaut)
         + '<div class="ek-fuss"><a class="ek-knopf" href="/koerperbilder">'
         + t("erkennung.koerper.knopf_register") + '</a></div></div>')
-
-    # --- Vision
-    vis_beweis = (t("erkennung.vision.beweis_an") if v_aktiv
-                  else t("erkennung.vision.beweis_aus"))
-    # Bauplan analysen/bauplan_koerperweg_neu.md, Stufe KW9 Punkte 1 und 2: geparkt (lage traegt den Grund) ist die
-    # Karte aus, der Kipp fest mit dem Parksatz; ohne Unterwahl, Anleitung, Statuszeile, Knoepfe und ohne cfg-Feld.
-    v_geparkt = bool(lg_v.get("grund"))
-    park = t("vision.geparkt_satz")
-    if v_geparkt:
-        vision = (
-            '<div class="ek-card aus" id="ek-vision">'
-            f'<h3>&#128302; {t("erkennung.vision.titel")} '
-            f'<span class="ek-beta">{t("erkennung.vision.beta")}</span></h3>'
-            + _kipp(False, verriegelt=True, titel=park, label=t("erkennung.vision.status_paused"))
-            + f'<p class="ek-satz">{t("erkennung.vision.satz")}</p>'
-            + f'<div class="ek-beweis">{html.escape(park)}</div></div>')
-    else:
-        vision = (
-            '<div class="ek-card' + ("" if v_stufe != "aus" and v_aktiv
-                                     else " aus") + '" id="ek-vision">'
-            # .219 (User 16.08.): der Vision-Bereich traegt sichtbar "Beta" — der
-            # Nutzer soll wissen, dass dieser Weg noch reift (Misch-Gitter-Frage,
-            # Kalibrier-Test offen), bevor er sich auf ihn verlaesst.
-            f'<h3>&#128302; {t("erkennung.vision.titel")} '
-            f'<span class="ek-beta">{t("erkennung.vision.beta")}</span></h3>'
-            + _kipp(v_stufe != "aus", onclick="ekKipp(this,'vision_pfad')")
-            # Stufe KW12: Labels aus erkennung.unter.* (s. Koerper).
-            + _unter("cfg-vision_pfad", v_stufe,
-                     [("immer", t("erkennung.unter.immer")),
-                      ("nur_wenn_gesicht_leer", t("erkennung.unter.wenn_noetig"))], "ekUnter")
-            + f'<p class="ek-satz">{t("erkennung.vision.satz")}</p>'
-            + '<div class="ek-hilfe"><a href="/hilfe/vision">'
-            + t("erkennung.link_how") + '</a></div>'
-            + f'<div class="ek-beweis">{vis_beweis}</div>'
-            # Stufe-0-Grenze: '<b>armed</b>'-Zweig bleibt literal (s. Koerper).
-            + '<div class="ek-beweis nur-expert">status: '
-            + ("<b>armed</b> — runs by itself" if lg_v.get("wirksam") else
-               html.escape(t("erkennung.status.vision_aus")
-                           if not v_aktiv else t("erkennung.status.hier_aus")))
-            # §8.14 Slice-vor-Format: v_erkl ist Whitelist-DATEN mit [:180].
-            + f'<br>{html.escape(v_erkl[:180])}&#8230;</div>'
-            + '<div class="ek-fuss">'
-              '<a class="ek-knopf" href="/vision">'
-            + t("erkennung.vision.knopf_connect") + '</a>'
-              # Register vision (User-Entscheid 16.08.) fuehrt zum Galerien-
-              # Bereich der Vision-Seite: dort wohnt "Build a gallery", und die
-              # Karten erklaeren ehrlich die Vorbedingung (abgenommenes
-              # Koerper-Material aus dem Person-learn-Weg).
-              '<a class="ek-knopf" style="margin-top:6px" href="/vision#galerien">'
-            + t("erkennung.vision.knopf_register") + '</a></div></div>')
 
     # Versteckte cfg-Felder: konfigSpeichern() sammelt [id^=cfg-] der Seite ein
     # — exakt der /kette-Save-Weg (auditiert, sauberer Neustart).
@@ -378,7 +323,7 @@ function ekLive(k){
     return (
         f'<h2>{t("erkennung.titel")}</h2>'
         f'<p class="sub">{t("erkennung.kopf.satz")}</p>'
-        '<div class="ek-grid">' + live + ges + koerper + vision + "</div>"
+        '<div class="ek-grid">' + live + ges + koerper + "</div>"
         # .222 (User 16.08.: Areas gehoert zu Configuration, nicht in die
         # Hauptnavigation): zweite, kleinere Kachel-Reihe "Property set-up"
         # unter den vier Erkennungswegen — natuerlicher Platz fuer weitere
@@ -394,8 +339,7 @@ function ekLive(k){
            + '</div><div class="ek-fuss"><a class="ek-knopf" href="/areas">'
            + t("erkennung.areas.knopf") + '</a></div></div></div>'
            if n_areas is not None else "")
-        # KW9 Punkt 2: geparkt kein Feld vision_pfad, sonst lehnte config_schreiben jedes Speichern der Seite ab
-        + _sel("person_pfad", p_stufe) + ("" if v_geparkt else _sel("vision_pfad", v_stufe)) + melden_felder
+        + _sel("person_pfad", p_stufe) + melden_felder
         # Stufe-0-Grenze: zwei <a>-Links mitten im Satz — bleibt literal.
         + '<p class="sub nur-expert">Every switch here writes the same '
           'audited settings as <a href="/kette">Recognition chain</a> and '

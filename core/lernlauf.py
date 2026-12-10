@@ -19,6 +19,7 @@ Schwellen/Benchmarks kommen vom Aufrufer aus Config/Messung.
 """
 import errno
 import json
+import re
 import time
 import os
 import shutil
@@ -103,6 +104,7 @@ ANKER_STATUS = ("unbenannt", "benannt", "uebernommen", "verworfen")
 # Tester genau eine von 31 Personen, naemlich die mit dem Apostroph.
 # Jetzt EINE Quelle. Der Alias bleibt, damit bestehende Aufrufer nichts merken.
 from core.registry import PERSON_RE as _REGISTRY_PERSON_RE
+from core.registry import LAUF_ID_RE as _REGISTRY_LAUF_ID_RE      # is_face_run_id (Bauplan plattenbelegung PB1)
 from core import logbuch as _logbuch
 _log = _logbuch.logger(__name__)
 PERSON_RE = rf"^{_REGISTRY_PERSON_RE}$"
@@ -929,6 +931,26 @@ def anker_lesen(data_dir):
                 except Exception:
                     kaputt += 1
     return saetze, kaputt
+
+
+def is_face_run_id(name):
+    """Ist der Name die Lauf-ID eines Gesichts-Lernlaufs (Muster core.registry.LAUF_ID_RE, kein Pass-Check)?
+    -> bool"""
+    n = str(name or "")
+    # LAUF_ID_RE deckt L (Gesichts-Lernlauf) und B (Pass-Check, Ordnername "B" + Pruefsumme, verifyd.py
+    # _bruecke_*); die Pass-Checks fasst der Knopf „Clean up now" nicht an.
+    return bool(re.fullmatch(_REGISTRY_LAUF_ID_RE, n)) and not n.startswith("B")
+
+
+def face_run_ids(data_dir):
+    """Die Lauf-IDs der Gesichts-Lernlaeufe aus den Ankerzeilen und den Ordnern unter state/lernlauf, je nur, was
+    is_face_run_id annimmt (Bauplan analysen/bauplan_plattenbelegung.md PB1 Punkt 4(c)). -> Menge der Lauf-IDs"""
+    saetze, _kaputt = anker_lesen(data_dir)
+    names = {str((s.get("lauf") or {}).get("lauf_id") or "") for s in saetze}
+    root = _pfad(data_dir, "lernlauf")
+    if os.path.isdir(root):
+        names |= {n for n in os.listdir(root) if os.path.isdir(os.path.join(root, n))}
+    return {n for n in names if is_face_run_id(n)}
 
 
 # ------------------------------------------------------------------ Saetze der Laeufe (E3a-1c)

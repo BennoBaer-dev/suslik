@@ -58,25 +58,29 @@ T = {
         "readme.inhalt": 'Contents',
     "readme.neu.titel": "New in this version",
     "readme.neu.text":
-        "This version brings a lot of changes. The main ones:\n\n"
-        "Learned faces are stored in a new way. Each face is now its own set with "
-        "image, measurements and origin. This prepares better pre-selection and "
-        "recommendations on which pictures make good references. At the first "
-        "start the version moves your faces over once. Nothing is deleted, the "
-        "old files stay where they are.\n\n"
-        "Unknown faces are recognized and assigned better. The faces of an event "
-        "are grouped by similarity and compared with the unknowns you already "
-        "have. If a group matches one of them, it is added there, otherwise a new "
-        "unknown is created.\n\n"
-        "Unknowns that look like a known person are now grouped under \"Probably "
-        "recognized\". There you can assign them to that person or say that it is "
-        "not them.\n\n"
-        "If this version gives you trouble, you can go back to 0.1.1.010. Set the "
-        "image back to 0.1.1.010 and restart, there is nothing to do in the data "
-        "folder. The faces this version learned since the update are then "
-        "missing. And what 0.1.1.010 learns afterwards is not taken over by a "
-        "later update.\n\n"
-        "I'm glad about any feedback, especially when something is off.",
+        "Notes on this test release. Person recognition stays a preview.\n\n"
+        "• Vision is removed\n\n"
+        "The recognition path through an AI image model is gone completely; it was already switched off. Its pages, "
+        "settings and notifications no longer exist; stored values stay unused.\n\n"
+        "• Menu with six main items\n\n"
+        "The main bar now shows Activity, People, Live, Frigate, Configuration and System. Faces, Face learning run "
+        "and the body pages are tabs under People; Unknown is under Activity.\n\n"
+        "• Free up space with \"Clean up now\"\n\n"
+        "The button on the Disk space card of the System page empties the trash and deletes all face learning runs "
+        "with the faces you did not adopt, plus cached clips that nothing needs right now. Your references stay; "
+        "videos of past events can no longer be played in suslik afterwards.\n\n"
+        "• What uses the space\n\n"
+        "Below the button, a table shows how much space clips, reference data, the trash and learning runs take up. It "
+        "is measured at every start, every day at 06:00 and after each clean-up.\n\n"
+        "• Less load with many events\n\n"
+        "suslik now checks whether a pass is already confirmed by a face using the most recently added lines of the "
+        "event record instead of the whole record. The result is the same; the work is much smaller.\n\n"
+        "• Person count at fetch time\n\n"
+        "suslik now asks Frigate how many people are in a live event right when it fetches the clip. The analysis no "
+        "longer has to ask on its own.\n\n"
+        "• Events without a clip\n\n"
+        "If Frigate delivers no clip for an event, for example after an outage, this no longer counts as a failed "
+        "analysis. suslik therefore no longer restarts its analysis needlessly.",
     "readme.person.titel": "Person recognition",
     "readme.person.text":
         "Person recognition gives a person a name when their face was not recognized or no face was visible. It's "
@@ -93,7 +97,7 @@ T = {
         "run; the learned faces stay. If you used the old learning run, person recognition has to learn again. "
         "Thanks for your understanding.",
         "readme.generell.titel": 'General',
-    "readme.generell.text": "My scenario detection hangs on Frigate's person detection. As soon as Frigate reports a person, I fetch the whole person event. Such an event is sometimes a few seconds long, sometimes several minutes. I go through all of it to find every person in it.\n\nWhether Frigate's own face recognition is switched on makes no difference. It is only needed if you want faces synced with Frigate.\n\nThe check never runs on the detect stream. It runs on the recording, that is the best stream the camera hands to Frigate.\n\nA check starts in one of two ways. Either from a person event in Frigate, which is the scenario path. Or from the live watcher: it pulls the running stream, straight from the camera or through Frigate's proxy, looks for faces and starts from there.\n\nA person is recognised in three ways. By the face. By the person as a whole, from the picture alone, without a face. By a vision model, and that one is still beta.\n\nI run 4K cameras here, with the frame rate as high as it goes, at least 15 frames per second. Same for the bitrate. A low bitrate leaves moving faces blurred.",
+    "readme.generell.text": "My scenario detection hangs on Frigate's person detection. As soon as Frigate reports a person, I fetch the whole person event. Such an event is sometimes a few seconds long, sometimes several minutes. I go through all of it to find every person in it.\n\nWhether Frigate's own face recognition is switched on makes no difference. It is only needed if you want faces synced with Frigate.\n\nThe check never runs on the detect stream. It runs on the recording, that is the best stream the camera hands to Frigate.\n\nA check starts in one of two ways. Either from a person event in Frigate, which is the scenario path. Or from the live watcher: it pulls the running stream, straight from the camera or through Frigate's proxy, looks for faces and starts from there.\n\nA person is recognised in two ways. By the face. By the person as a whole, from the picture alone, without a face.\n\nI run 4K cameras here, with the frame rate as high as it goes, at least 15 frames per second. Same for the bitrate. A low bitrate leaves moving faces blurred.",
     "readme.aktuell.titel": 'What I am working on',
     "readme.aktuell.text": 'Recognition when several people are in one event. The system should work out where each person is in the picture and run face recognition separately for each person’s area — so two people close together no longer blur into a single verdict.',
     "readme.lernen.titel": 'How do I teach it new faces?',
@@ -429,20 +433,15 @@ T = {
         "the most expensive local step (body embedding on your hardware)",
     "konfiguration.kette.person_zeitpunkt":
         "per event, decided on the walk-through verdict",
-    "konfiguration.kette.vision_titel": "Vision",
-    "konfiguration.kette.vision_kosten":
-        "one request per walk-through to your configured vision endpoint",
-    "konfiguration.kette.vision_zeitpunkt": "at the end of the walk-through",
     "konfiguration.kette.immer_an": "always",
     "konfiguration.kette.immer_hinweis": "(not switchable today)",
     "konfiguration.kette.gesicht_erkl":
-        "the face path is the backbone of every analysis — person and "
-        "vision hang off its walk-through verdict",
+        "the face path is the backbone of every analysis — person "
+        "hangs off its walk-through verdict",
     "konfiguration.kette.grund_person_vorrat":
         "no valid body image on the Body images page yet",
     "konfiguration.kette.grund_person_pose":
         "the pose model is missing, so no body picture can be cut",
-    "konfiguration.kette.grund_vision": "vision detect is switched off",
     "konfiguration.kette.grund_aus": "switched off here",
     "konfiguration.kette.status_aus": "status: not running ({grund})",
     "konfiguration.kette.zeile_kosten": "cost: {kosten}",
@@ -1159,9 +1158,9 @@ T = {
     # Slice-vor-Format-Stelle (§8.14), nur markiert.
     "erkennung.titel": "Recognition",
     "erkennung.kopf.satz":
-        "The four ways your system can recognize someone — each one is "
+        "The three ways your system can recognize someone — each one is "
         "its own card: switch it, see that it works, set it up. The Live "
-        "switch acts immediately; body and vision changes apply with "
+        "switch acts immediately; body changes apply with "
         "Save + restart.",
     "erkennung.kipp.label": "Enabled",
     "erkennung.kipp.attr_verriegelt":
@@ -1184,7 +1183,7 @@ T = {
     "erkennung.gesicht.titel": "Face recognition",
     "erkennung.gesicht.satz":
         "The most precise way: every pass is checked against the faces of the people you taught the system. It is the "
-        "backbone — body and vision hang off its walk-through verdict, so it cannot be disabled in this version.",
+        "backbone — body recognition hangs off its walk-through verdict, so it cannot be disabled in this version.",
     "erkennung.gesicht.beweis_personen": "{n} people",
     "erkennung.gesicht.beweis_bilder": "{n} reference images",
     "erkennung.gesicht.knopf_verwalten": "Manage people …",
@@ -1195,8 +1194,6 @@ T = {
     "erkennung.status.pose_fehlt":
         "not running (the pose model is missing, so no body picture can be cut)",
     "erkennung.status.hier_aus": "not running (switched off here)",
-    "erkennung.status.vision_aus":
-        "not running (vision detect is switched off)",
     "erkennung.koerper.knopf_register": "Register body …",
     # Stufe KW12 (Bauplan analysen/bauplan_koerperweg_neu.md, Abschnitt Oberflaeche): die Melde-Zeile der Karte
     # Koerper und die Labels der Unteroptionen; Kanalnamen sind Eigennamen.
@@ -1211,17 +1208,6 @@ T = {
     "erkennung.koerper.schwelle_satz": "Higher is stricter. People who look too much alike stay switched off until the threshold is higher (Body images page).",
     "erkennung.unter.immer": "Always",
     "erkennung.unter.nur_ohne_gesicht": "Only if no face",
-    "erkennung.unter.wenn_noetig": "If needed",
-    "erkennung.vision.titel": "AI vision",
-    "erkennung.vision.status_paused": "Parked",
-    "erkennung.vision.beta": "Beta",
-    "erkennung.vision.satz":
-        "A picture-AI as referee for the hard cases. Needs a model "
-        "endpoint (local or paid) — every check costs requests.",
-    "erkennung.vision.beweis_an": "endpoint connected",
-    "erkennung.vision.beweis_aus": "no endpoint connected",
-    "erkennung.vision.knopf_connect": "Connect a model …",
-    "erkennung.vision.knopf_register": "Register vision …",
     "erkennung.abschnitt_property": "Property set-up",
     "erkennung.areas.titel": "Areas",
     "erkennung.areas.satz":
@@ -1679,14 +1665,10 @@ T = {
         "this run stays — its anchors remain available",
     # --------------------------------- Stufe 1: Einhang/Skelett (webui) ---
     "nav.bereich.activity": "Activity",
-    "nav.bereich.faces": "Faces",
-    "nav.bereich.learn": "Learn",
-    "nav.bereich.person": "Body recognition",
-    "nav.bereich.vision": "Vision",
+    "nav.bereich.people": "People",
     "nav.bereich.live": "Live",
     "nav.bereich.frigate": "Frigate",
     "nav.bereich.configuration": "Configuration",
-    "nav.bereich.erkennungstest": "Recognition test",
     "nav.bereich.system": "System",
     "nav.heute": "Today",
     "nav.durchgaenge": "Passes",
@@ -1699,8 +1681,7 @@ T = {
     "nav.anker": "Anchors",
     "nav.lernen": "Suggestions",
     "nav.person": "Body images",
-    "nav.koerpernamen": "Named persons",
-    "nav.vision": "Vision detect",
+    "nav.koerpernamen": "Recognized by body",
     "nav.live": "Live watchers",
     "nav.live_alerts": "Live alerts",
     "nav.erkennung": "Recognition",
@@ -1709,7 +1690,6 @@ T = {
     "nav.areas": "Areas",
     "nav.kette": "Recognition chain",
     "nav.konfiguration": "Advanced",
-    "nav.erkennungstest": "Recognition test",
     "nav.system": "System",
     "nav.systemstat": "System stats",
     "nav.sync_auswahl": "Frigate sync",
@@ -1745,7 +1725,6 @@ T = {
     "titel.live_kamera": "Live — {kamera}",
     "titel.video": "Video",
     "titel.event": "Event",
-    "titel.vision_galerie": "Build a gallery",
     "titel.hilfe": "How it works",
     # --------------------------------- Stufe 1: Setup-Wizard Schritt 0 ---
     "setup.sprache.titel": "Language",
@@ -1890,44 +1869,6 @@ T = {
     # js.areas.entfernen_frage: "Default" ist zugleich Kennung der
     # Standard-Area (Anzeige==Kennung §8.2) — bleibt in jeder Sprache.
     "js.areas.entfernen_frage": "Remove area \"{name}\"? Its cameras return to Default — nothing else changes.",
-    "js.vision.nicht_erreichbar": "could not reach the service — nothing was saved",
-    "js.vision.gespeichert": "saved — recognition uses this connection from now on",
-    "js.vision.gespeichert_neustart": "saved — the service restarts in a moment",
-    "js.vision.gespeichert_reload": "saved — the service is restarting, this page reloads in a moment",
-    "js.vision.treffer": "{n}/2 right",
-    "js.vision.tokens": "{ist} tokens vs {soll}",
-    "js.vision.dirty_titel": "You have not saved this connection",
-    # js.vision.dirty_text: zitiert den Vision-Knopf vision.save.knopf
-    # ("Save connection") woertlich — Zitat-Kopplung, bei Knopf-Aenderung
-    # nachziehen (gleiche Kopplung in js.vision.prompt_zurueck).
-    "js.vision.dirty_text": "The test would use the values you just typed. Recognition keeps using the SAVED connection until you press \"Save connection\" — a green test alone changes nothing about the verdicts.",
-    "js.vision.dirty_save": "Save first, then test",
-    "js.vision.dirty_test": "Test without saving",
-    "js.vision.stufe1": "reachability and model",
-    "js.vision.stufe2": "forced-choice shape grids",
-    "js.vision.stufe3": "token count",
-    "js.vision.stufe_laeuft": "step {nr}/3 — {name} … (a local model on CPU can take minutes)",
-    "js.vision.test_fehl": "the test could not be run",
-    "js.vision.stufe_stop": "stopped at step {nr} — see the log below",
-    "js.vision.fertig": "done — {ampel}",
-    "js.vision.stufe_fehl": "step {nr} could not be run",
-    "js.vision.neustart_warte": "the service is not answering right now — this page reloads in a moment",
-    "js.vision.prompt_frage": "Reset the question to the default wording?",
-    "js.vision.prompt_zurueck": "default wording restored — press \"Save connection\" to store it",
-    "js.vision.kachel_frage": "You have unsaved changes. Switching provider discards them. Continue?",
-    "js.vision.pick": "— pick one —",
-    "js.vision.untested": "untested here",
-    "js.vision.neu_pruefen": "the connection changed — check it again to see which models it has",
-    "js.vision.key_laeuft": "asking the provider which models you can use …",
-    "js.vision.key_fehl": "the check failed",
-    "js.vision.key_fehl2": "the check could not be run",
-    "js.rt.start": "starting the vision run …",
-    "js.rt.fehl": "the run could not be started",
-    "js.rt.nach_fehl": "it could not be started",
-    "js.vw.geliehen": "from the {reihe} row",
-    "js.vw.vergessen_frage": "Forget the images you rejected for this gallery? They can be proposed again.",
-    "js.vw.leer_frage": "{n} cell(s) could not be filled. Approve the gallery anyway?",
-    "js.vw.kopiert": "copying the pictures into the gallery …",
     # js.live.phase_*: Anzeige-Woerter zu den Status-KENNUNGEN des
     # Live-Polls (Status-replace-Mapping, §8-Nachtrag).
     "js.live.phase_verbinden": "Connecting",
@@ -2066,6 +2007,7 @@ T = {
     "hinweis.frigate_fr_an": "Frigate\u2019s own face recognition is switched on. suslik does not need it \u2014 it recognises faces itself and works either way. You can turn it off in Frigate if you do not use it otherwise.",
     "ui.hinweis.x_tooltip": "Do not show this notice again",
     "ui.hinweis.x_aria": "Dismiss this notice for good",
+    "ui.leiste.ha_app": "I'm planning suslik as a Home Assistant add-on; only Intel graphics and CPU will work there, unfortunately. If you'd like to help, write to me: {kontakt}",
     "setupwiz.frigate.status_ok": "✓ Connected — {n} camera(s) found",
     "setupwiz.frigate.status_fehl": "✗ Could not reach Frigate: {fehler}",
     "setupwiz.frigate.status_fehl_keine": "no cameras",
@@ -2285,8 +2227,8 @@ T = {
     "event.label_wer": "Who was it?",
     "event.h_bilder": "Images",
     # ---- Routen-Seiten (Stufe 2, Tranche C) ----
-    # routes/system.py, routes/vision.py, routes/visiontest.py,
-    # routes/visionwizard.py, routes/personwizard.py, webui/bausteine.py.
+    # routes/system.py, routes/personwizard.py, webui/bausteine.py (dazu
+    # damals die drei Routen-Module des inzwischen ausgebauten KI-Bildmodells).
     # Grenzen dieser Tranche stehen als Kommentar an den Fundstellen:
     # §8.1 (Inline-<a>/<b>/<code> mitten in Prosa, t_html-Stufe), §8.4
     # (Inline-JS + JSON-msg, Tranche D), B19 (Datumsformate), §8.6
@@ -2298,9 +2240,7 @@ T = {
     # ZITAT-FOLGE (Uebersetzungsrunde): system.titel + system.backup.titel
     # ("System"/"Configuration backup") werden von setupwiz.restore.satz
     # woertlich zitiert, konfiguration.knopf_setup vom Wizard-Fertig-Block
-    # (verifyd.py — seit Stufe 3 der Schluessel setupwiz.fertig.wieder_satz),
-    # vision.save.knopf ("Save connection")
-    # sinngemaess von js.vision.dirty_text ("press Save").
+    # (verifyd.py — seit Stufe 3 der Schluessel setupwiz.fertig.wieder_satz).
     # --- routes/system.py ---
     "system.ampel.service": "Service",
     "system.ampel.service_info": "processed (total): {n}",
@@ -2343,7 +2283,20 @@ T = {
     "system.disk.titel": "Disk space",
     "system.disk.satz": "Clips are a cache: kept {tage} days, capped at {max} GB, and trimmed whenever less than {min} GB is free (checked after every event and by a daily disk watch that tightens to every 10 minutes while space is low).",
     "system.disk.knopf": "Clean up now",
+    "system.disk.knopf_messen": "Measure now",
     "system.disk.warnung": "Only {gb} GB free and the clip cache is already empty — free space on the data volume; otherwise new events cannot be saved.",
+    "js.disk.frage": "Free up space now? This deletes for good: every cached clip that is not in use (including clips fed in from your own video files), all face learning runs with everything you have not adopted, and the trash. Videos of past events can no longer be opened here afterwards.",
+    "system.disk.laeuft": "Cleanup running since {zeit}. Reload the page to see the result.",
+    "system.disk.letzter": "Last cleanup {zeit}: free space went from {vor} GB to {nach} GB.",
+    "system.disk.letzter_lernlauf": "A learning run or pass check was open, so the learning runs were not cleaned up completely.",
+    "system.disk.letzter_fehler": "{n} error(s), see the log.",
+    "system.disk.belegung": "What uses the space",
+    "system.disk.gemessen": "measured {zeit}",
+    "system.disk.zeile.clips": "Clip cache",
+    "system.disk.zeile.referenzen": "Reference data incl. archives",
+    "system.disk.zeile.papierkorb": "Trash",
+    "system.disk.zeile.lernlaeufe": "Learning runs",
+    "system.disk.ungemessen": "not measured",
     "system.ampel.ok": "OK",
     "system.ampel.check": "CHECK",
     "system.drift.banner":
@@ -2372,7 +2325,7 @@ T = {
     "system.backup.careful": "Careful:",
     # {hinweis} = core.registry.VISION_EXPORT_HINWEIS (zentrale Quelle).
     "system.backup.careful_config":
-        "this file {hinweis} (notification channels and vision detect), so "
+        "this file {hinweis} (notification channels), so "
         "that a restore on another machine really works.",
     "system.backup.restore_satz":
         "Restore overwrites the current settings (the previous ones are "
@@ -2420,396 +2373,6 @@ T = {
     "system.tools.titel": "Tools",
     "system.docs.titel": "Docs",
     "system.docs.link": "Documentation on GitHub",
-    # --- routes/vision.py ---
-    "vision.zeit.nie": "never",
-    "vision.titel": "Vision detect",
-    "vision.kopf.dirty": "not saved",
-    "vision.hinweis.titel": "What you need for this",
-    "vision.schalter.knopf_aus": "Turn off",
-    "vision.schalter.knopf_an": "Turn on",
-    "vision.schalter.fehlt": "Still missing:",
-    # Bauplan analysen/bauplan_koerperweg_neu.md, Stufe KW6 Punkt 4: Vision geparkt (Seiten und Schalter).
-    "vision.geparkt_satz":
-        "AI vision is parked in this version and cannot be turned on. It returns once rebuilt on the new body images.",
-    "vision.schalter.fehlt_galerien": "{n} of {soll} approved galleries — build one under 'Build a gallery'",
-    "vision.schalter.fehlt_test": "a green connection test",
-    "vision.schalter.fehlt_kandidaten":
-        "judged images to pick a candidate from — they appear while a pass is running; turn on 'diagnostic "
-        "collection' under Body recognition if you want them to stay",
-    "vision.schalter.titel_an": "Vision detect is on",
-    "vision.schalter.titel_aus": "Vision detect is off",
-    "vision.schalter.aus_satz":
-        "While it is off nothing is sent anywhere and no image leaves this "
-        "machine.",
-    "vision.frage.titel": "How a comparison is asked",
-    "vision.frage.doppel_titel":
-        "Ask each pair twice, with the galleries swapped",
-    "vision.frage.doppel_satz":
-        "This is the position check. A in the first run and B in the "
-        "swapped run mean the SAME gallery, so a contradiction exposes a "
-        "model that simply prefers whatever comes first. Measured here: "
-        "every wrong answer across all our test series was an "
-        "&bdquo;A&ldquo;, never a &bdquo;B&ldquo;. Turning it off halves "
-        "the requests &mdash; and a comparison then rests on a single "
-        "answer, with nothing to check it against.",
-    "vision.meld.titel": "Extra messages",
-    "vision.meld.satz":
-        "Both are off unless you turn them on, and neither changes the "
-        "existing alarms: vision cannot raise one, cancel one, or overrule "
-        "the face and body paths.",
-    "vision.meld.judged_titel":
-        "Tell me when a walk-through has been judged",
-    "vision.meld.judged_satz":
-        "A short note through your usual channels once the verdict is in "
-        "&mdash; with the real vote count. It arrives after the pass is "
-        "over, on a local model that can be minutes later. Information, "
-        "not an alarm.",
-    "vision.meld.alarm_titel":
-        "Alert me when vision contradicts the body recognition",
-    "vision.meld.alarm_satz":
-        "Fires only when a run really happened, the model answered, and it "
-        "still confirmed nobody. It stays quiet when there was simply not "
-        "enough material &mdash; that would be noise. Recognising people "
-        "you taught it is the strong side of this path, so a "
-        "non-confirmation means something; turning strangers away is the "
-        "weak side, so vision never votes in that direction.",
-    "vision.kachel.was_key": "you enter an API key",
-    "vision.kachel.was_host": "you enter host and port",
-    "vision.kachel.was_url": "you enter a URL and an optional key",
-    "vision.kachel.titel": "Where the model runs",
-    "vision.kachel.satz":
-        "Pick a provider. For the three named ones the official API "
-        "address is already built in &mdash; you only enter your key. "
-        "Nothing is sent anywhere until you press a button yourself.",
-    "vision.verb.key_gespeichert":
-        "&bull;&bull;&bull;&bull; stored &mdash; leave blank to keep it",
-    "vision.verb.key_pflicht_ph": "paste your key here",
-    "vision.verb.key_frei_ph": "only if your server asks for one",
-    "vision.verb.host": "Host",
-    "vision.verb.host_ph": "the name or address of that machine",
-    "vision.verb.port": "Port",
-    "vision.verb.host_satz":
-        "Just the machine &mdash; suslik adds the rest of the address "
-        "itself. The example port is the one llama.cpp uses by default; "
-        "use whatever yours listens on.",
-    "vision.verb.endpunkt": "Endpoint URL",
-    "vision.verb.endpunkt_satz":
-        "That is an example of an OpenAI-compatible endpoint &mdash; "
-        "replace it with yours if you use another provider.",
-    "vision.verb.betriebsart": "This endpoint is",
-    "vision.verb.betriebsart_extern": "on the internet",
-    "vision.verb.betriebsart_lokal": "in my own network",
-    "vision.verb.adresse": "API address",
-    "vision.verb.adresse_satz":
-        "Built in &mdash; there is nothing to type wrong here.",
-    "vision.verb.key": "API key",
-    "vision.verb.key_frei_satz":
-        "Optional here &mdash; most local servers do not ask for one. "
-        "Press the button anyway: it also fetches the list of models your "
-        "server has.",
-    "vision.verb.titel": "Connection",
-    "vision.modell.titel": "Model",
-    "vision.modell.verweigert": "the endpoint refused the connection",
-    # {zeit} vorformatiert aus _zeit() — das Format bleibt in der Route (B19).
-    "vision.modell.geprueft": "Checked {zeit} against",
-    "vision.modell.opt_wahl": "&mdash; pick one &mdash;",
-    "vision.modell.ungetestet": "untested here",
-    "vision.modell.opt_verschollen":
-        " — saved earlier, the endpoint does not list it now",
-    "vision.modell.wahl_satz":
-        "Pick one from the list &mdash; the note next to each name is "
-        "ours, the names are the endpoint&rsquo;s.",
-    "vision.modell.verschollen_satz":
-        "This model is saved and still in use, but the endpoint did not "
-        "list it this time. Check the name, or pick one from the list.",
-    "vision.modell.fremde_plattform": "measured on another platform",
-    "vision.modell.kein_rohergebnis": "no raw result archived for this one",
-    "vision.modell.gemessen": "measured {datum} &middot; {quelle}",
-    "vision.modell.ungemessen_satz":
-        "Not measured here &mdash; that is not a verdict, just honesty. "
-        "Run the connection test below before you rely on it.",
-    "vision.modell.manuell": "Model id by hand",
-    "vision.modell.manuell_ph": "exact model id",
-    "vision.modell.manuell_knopf": "Check this id",
-    "vision.modell.manuell_satz":
-        "For endpoints that do not list everything: the id is checked with "
-        "a tiny text request first; nothing unchecked can be saved.",
-    "vision.prompt.standard_satz":
-        "This is the measured default wording. As long as you leave it "
-        "exactly like this, verdicts are not marked as custom.",
-    "vision.prompt.titel": "The question suslik asks",
-    "vision.prompt.satz":
-        "You can change the wording. The last paragraph is fixed: it is "
-        "the one-word instruction the answer parser depends on, and it is "
-        "what was measured.",
-    "vision.prompt.knopf_zurueck": "Reset to default",
-    "vision.zahlen.think": "Turn the model&rsquo;s thinking off",
-    "vision.zahlen.think_satz":
-        "On since 0.1.0.211 by default: on hard comparison grids a "
-        "thinking model can talk itself past the token budget and the run "
-        "ends without a verdict. Strict endpoints reject the switch; "
-        "suslik then repeats the request once without it and says so.",
-    "vision.zahlen.titel": "Limits",
-    "vision.zahlen.max_tokens": "Max tokens per answer",
-    "vision.zahlen.timeout": "Timeout per request (s)",
-    "vision.zahlen.satz":
-        "3000 tokens was measured to be not enough on one run &mdash; the "
-        "answer was cut off and counted as no verdict, and the same "
-        "question was right with 12000. A local model on a CPU machine "
-        "needs minutes per request, an online one seconds.",
-    "vision.cloud.ziel_fallback": "the endpoint you configure above",
-    "vision.cloud.titel": "Sending pictures to an outside service",
-    "vision.cloud.satz":
-        "Those pictures are not only of the people who live here: the "
-        "uncertain cases are mostly strangers &mdash; visitors, delivery "
-        "drivers, neighbours, passers-by. You are the one responsible for "
-        "that, not the operator of the service. Your confirmation is "
-        "written to the audit log with a timestamp; switching back to a "
-        "local model withdraws it.",
-    "vision.cloud.bestaetigung": "I understand and confirm this",
-    "vision.cloud.bestaetigt": "(confirmed {zeit})",
-    "vision.test.treffer": "{n}/2 right",
-    "vision.test.tokens": "{ist} tokens vs {soll}",
-    "vision.test.falsch": " (wrong)",
-    # ZITAT-FOLGE: js.vision.dirty_text UND js.vision.prompt_zurueck
-    # zitieren diesen Knopf woertlich ("Save connection") — beim
-    # Uebersetzen/Aendern beide nachziehen.
-    "vision.save.knopf": "Save connection",
-    "vision.save.dirty":
-        "unsaved changes &mdash; recognition still uses the saved "
-        "connection",
-    "vision.test.titel": "Test this connection",
-    "vision.test.knopf": "Run the test",
-    "vision.test.nicht_gelaufen": "not run",
-    "vision.test.stufe1": "reachability",
-    "vision.test.stufe2": "forced choice",
-    "vision.test.stufe3": "token audit",
-    "vision.test.ungetestet": "Not tested yet.",
-    "vision.test.letzter": "Last run {zeit} against",
-    "vision.galerien.stand_gut": "approved {zeit} &middot; {zellen} cells",
-    "vision.galerien.pruefen": "needs a look",
-    "vision.galerien.keine": "no gallery yet",
-    "vision.galerien.zu_wenig":
-        "not enough approved body images yet ({n} usable)",
-    "vision.galerien.knopf_auffrischen": "Refresh it",
-    "vision.galerien.knopf_bauen": "Build a gallery",
-    "vision.galerien.zahl": "{n} usable images &middot; {reihen}",
-    "vision.galerien.titel": "Galleries",
-    "vision.galerien.stand":
-        "{n} galleries ready ({min} required) &mdash; vision needs at "
-        "least two, because it always compares one person against another.",
-    "vision.galerien.satz":
-        "Only people with a learned body model can get a gallery; the "
-        "images come from the body material you already approved. Vision "
-        "only ever judges people who have one, and it says so on the "
-        "verdict.",
-    # --- routes/visiontest.py ---
-    "visiontest.titel": "Recognition test",
-    "visiontest.kopf.satz":
-        "Face and person are read from what was recorded at the time "
-        "&mdash; nothing is recomputed. Vision runs now, through exactly "
-        "the same path it uses in normal operation.",
-    # Frueher Modulkonstante KOSTEN — §8.12: t() nie auf Modulebene.
-    "visiontest.kosten":
-        "A test run costs real requests, exactly like normal operation: "
-        "the whole walk-through goes in as one candidate grid, and each "
-        "compared pair of galleries costs two requests, because every "
-        "question is asked again with the galleries swapped. It counts as "
-        "a manual click, so it does not eat your daily limit &mdash; but "
-        "on a paid endpoint it is money, and on a local CPU model it "
-        "takes minutes.",
-    "visiontest.wer.niemand": "nobody recognized",
-    # EN-Klammerformen ("camera(s)", "pass(es)") bleiben EINE Form je
-    # Schluessel (§8.18) — echter Plural waere eine bewusste Textaenderung.
-    "visiontest.wahl.kachel_zahlen":
-        "{events} events &middot; {kameras} camera(s)",
-    "visiontest.wahl.vision_fertig": " &middot; vision done",
-    "visiontest.wahl.titel": "1 &middot; Which walk-through",
-    "visiontest.wahl.leer":
-        "No passes recorded yet. As soon as somebody walks across the "
-        "property, they appear here.",
-    "visiontest.wahl.kopf_zahlen":
-        "{events} event(s) &middot; {kameras} camera(s)",
-    "visiontest.wahl.anderer": "choose another walk-through",
-    "visiontest.wahl.titel_offen": "1 &middot; Choose a walk-through",
-    "visiontest.wahl.anzahl": "{n} recent pass(es)",
-    "visiontest.wahl.satz":
-        "The most recent passes, grouped exactly like on the Today page.",
-    "visiontest.gesicht.kein_match": "not matched",
-    "visiontest.gesicht.gezeigt": "showing {gezeigt} of {gesamt} picture(s)",
-    "visiontest.gesicht.ohne_bild":
-        "{fehlt} of the {unbek} unmatched event(s) kept no picture",
-    "visiontest.gesicht.kein_bild":
-        "no face picture was kept for this pass",
-    "visiontest.gesicht.keines": "no known face",
-    "visiontest.gesicht.zeile": "{person} &middot; {events} event(s)",
-    # {best} vorformatiert (:.2f) aus der Route (§8.8).
-    "visiontest.gesicht.best": " &middot; best {best}",
-    "visiontest.gesicht.unbekannt":
-        "{n} event(s) with a face that was not matched",
-    "visiontest.gesicht.titel": "Face",
-    "visiontest.gesicht.quelle":
-        "embedding comparison against your reference faces &mdash; from "
-        "the record of this pass",
-    "visiontest.koerper.kandidaten":
-        "candidates, none above the rule: {liste}",
-    "visiontest.koerper.nichts": "nothing judged",
-    "visiontest.koerper.zeile":
-        "{klasse} &middot; score {score} of {schwelle} &middot; {quelle}",
-    "visiontest.koerper.bild_weg": "image expired",
-    "visiontest.koerper.titel": "Person",
-    "visiontest.koerper.quelle":
-        "DINOv2 embedding + classifier on the judged images of this pass",
-    "visiontest.log.warte":
-        "waiting for the model &mdash; this page refreshes itself",
-    "visiontest.log.titel": "What happened",
-    "visiontest.gitter.alt": "the candidate grid of this run",
-    "visiontest.gitter.bildunterschrift":
-        "the picture the model was actually shown",
-    "visiontest.gitter.zeile":
-        "candidate grid: {n} cell(s) from this walk-through, asked as ONE "
-        "picture",
-    "visiontest.gitter.luecken": " ({n} cell(s) left empty)",
-    "visiontest.runden.kein_votum": "no vote &mdash; {grund}",
-    "visiontest.runden.paar": "{a} vs {b}",
-    "visiontest.nach.laeuft": "Re-analysing this walk-through",
-    "visiontest.nach.stand":
-        "{fertig} of {gesamt} events done &mdash; the judged images are "
-        "collected along the way, this takes a few minutes. It is quiet: "
-        "no alerts, no notifications. This page refreshes itself.",
-    "visiontest.nach.titel": "Nothing was kept for this walk-through",
-    "visiontest.nach.satz":
-        "Analysing it again brings the judged images back &mdash; and that "
-        "fills all three paths, not just vision. It runs the ordinary "
-        "analysis over the events of this pass once more: quiet, without "
-        "alerts, and it waits for live recognition instead of pushing it "
-        "aside.",
-    "visiontest.nach.knopf": "Analyse this walk-through again",
-    "visiontest.felder.zellen": "grid cells for this run",
-    "visiontest.felder.voten": "confirmations needed for this run",
-    "visiontest.felder.doppel": "ask each pair twice (swap check)",
-    "visiontest.felder.satz":
-        "All three apply to THIS run only &mdash; nothing is saved and "
-        "normal operation keeps its own settings. This walk-through has "
-        "{material} usable picture(s) &mdash; asking for more cells than "
-        "that is fine, the grid just gets smaller. {galerien} approved "
-        "galleries allow at most {voten_max} comparison(s). With the swap "
-        "check on, a comparison costs two requests; without it, one "
-        "&mdash; and it then rests on a single answer.",
-    "visiontest.laeufe.abgebrochen": "aborted (service restarted)",
-    "visiontest.laeufe.kein_urteil": "no verdict",
-    "visiontest.laeufe.von": "of {n}",
-    "visiontest.laeufe.ohne_tausch": "no swap",
-    "visiontest.laeufe.auto": "auto",
-    "visiontest.laeufe.offen": "+{n} open",
-    "visiontest.laeufe.titel": "Runs on this walk-through",
-    "visiontest.laeufe.kopf_wann": "when",
-    "visiontest.laeufe.kopf_zellen": "cells",
-    "visiontest.laeufe.kopf_noetig": "needed",
-    "visiontest.laeufe.kopf_backend": "backend",
-    "visiontest.laeufe.kopf_urteil": "verdict",
-    "visiontest.laeufe.kopf_voten": "votes",
-    "visiontest.laeufe.kopf_anfragen": "req",
-    "visiontest.laeufe.kopf_zeit": "time",
-    "visiontest.laeufe.satz":
-        "Newest first. Only what was really run &mdash; the list comes "
-        "from this walk-through's own log and disappears with it.",
-    "visiontest.vision.titel": "Vision",
-    "visiontest.vision.quelle_kurz":
-        "a vision model comparing this pass against your galleries",
-    "visiontest.vision.unkonfiguriert": "not configured",
-    "visiontest.vision.attr_nichts": "there is nothing to compare yet",
-    "visiontest.vision.knopf": "Run vision on this pass",
-    "visiontest.vision.nichts_satz":
-        "nothing to compare yet &mdash; analyse this walk-through again "
-        "first (button above)",
-    "visiontest.vision.laeuft_satz":
-        "a run is going right now &mdash; the log below grows as it works",
-    "visiontest.vision.startet": "starting &mdash; nothing reported yet",
-    "visiontest.vision.quelle":
-        "forced choice against your galleries: the whole walk-through "
-        "goes in as ONE candidate grid, and every pair is asked twice "
-        "with the galleries swapped",
-    "visiontest.vision.nicht_gelaufen": "not run for this pass",
-    "visiontest.vision.verglichen":
-        "compared {a} against {b} &mdash; it says nothing about anyone "
-        "else",
-    "visiontest.vision.abgebrochen":
-        "run aborted &mdash; the service restarted",
-    "visiontest.vision.kein_urteil": "no verdict &mdash; {grund}",
-    "visiontest.vision.bilanz":
-        "{voten} of {bilder} comparison(s) gave an answer &middot; "
-        "{anfragen} requests &middot; {dauer} s &middot; run {zeit}",
-    "visiontest.vision.reihenfolge": " &middot; order: {quelle}",
-    "visiontest.vision.custom_prompt": " &middot; custom prompt",
-    "visiontest.drei.titel": "2 &middot; What the three paths say",
-    "visiontest.drei.satz":
-        "Same pass, three independent judgements. They are allowed to "
-        "disagree &mdash; that is the point of looking at them together.",
-    # --- routes/visionwizard.py ---
-    "visionwizard.schritt.person": "pick a person",
-    "visionwizard.schritt.groesse": "pick a size",
-    "visionwizard.schritt.vorschlag": "check the proposal",
-    "visionwizard.schritt.abnahme": "approve",
-    "visionwizard.titel": "Build a gallery",
-    "visionwizard.kopf.satz":
-        "A gallery is a small grid of pictures of one person &mdash; that "
-        "is what the vision model compares a new picture against. It is "
-        "built from body images you already approved; nothing new is "
-        "recorded and no video is opened.",
-    "visionwizard.person.stand_gut": "gallery approved {zeit}",
-    "visionwizard.person.zu_wenig":
-        "{n} usable images &mdash; not enough for a gallery yet. Run "
-        "Person learn on more walk-throughs.",
-    "visionwizard.person.max_gitter":
-        "largest grid this material supports: {n}",
-    "visionwizard.person.titel": "1 &middot; Which person",
-    "visionwizard.person.satz":
-        "Only people with a learned body model appear here, and the counts "
-        "are the images that pass the size filter (at least 350 pixels "
-        "tall) &mdash; not everything that was ever harvested.",
-    "visionwizard.groesse.zellen": "{n} cells",
-    "visionwizard.groesse.titel": "2 &middot; How many pictures",
-    "visionwizard.zelle.leer":
-        "no more images for this row &mdash; and nothing left to borrow "
-        "either",
-    "visionwizard.zelle.geliehen": "from the {reihe} row",
-    "visionwizard.zelle.knopf_weg": "does not fit",
-    "visionwizard.reihe.geliehen":
-        "{n} filled from another view &mdash; there were not enough clean "
-        "{reihe} images",
-    "visionwizard.reihe.luecken": "{n} cell(s) could not be filled at all",
-    "visionwizard.reihe.spreizung": "{tage} day(s), {kameras} camera(s)",
-    "visionwizard.reihe.kopf": "{reihe} view",
-    "visionwizard.reihe.eigene": "{eigene} of {gesamt} from this view",
-    "visionwizard.vorschlag.abgelehnt":
-        "{n} image(s) you rejected earlier are remembered and will not "
-        "come back.",
-    "visionwizard.vorschlag.titel": "3 &middot; Does this fit?",
-    "visionwizard.vorschlag.grenze":
-        "Honest limit: those are measurements of the picture, not of the "
-        "moment. A picture where someone is tying their hair or bending "
-        "down looks fine to every one of them &mdash; that is what your "
-        "eyes are for.",
-    "visionwizard.vorschlag.knopf": "Approve this gallery",
-    "visionwizard.vorschlag.kopie_satz":
-        "Approving copies these pictures into the gallery folder. From "
-        "then on the gallery is fixed: deleting an original later cannot "
-        "punch holes into it &mdash; suslik only asks you to approve it "
-        "again.",
-    "visionwizard.fertig.geliehen": " &middot; borrowed",
-    "visionwizard.fertig.titel": "Approved gallery",
-    "visionwizard.fertig.stand": "{zellen} cells, approved {zeit}.",
-    "visionwizard.fertig.satz":
-        "These are copies inside the gallery folder, with the origin of "
-        "every picture (run, file, checksum) written next to them. They "
-        "travel with your backup.",
-    "visionwizard.fertig.knopf_neu": "Build it again from current material",
-    "visionwizard.fertig.knopf_zurueck": "Back to Vision detect",
-    "visionwizard.neu.titel": "New material available",
-    "visionwizard.neu.satz":
-        "Nothing changes on its own &mdash; the gallery you approved "
-        "stays exactly as it is until you build and approve a new one.",
     # --- webui/bausteine.py ---
     # Nur die gt_leiste-ANZEIGE-Texte; die Speicherwerte (GT_OFFEN_LABELS,
     # GT_KEIN_MENSCH) und KAT_LABELS/KAT_FARBE bleiben literal (Kommentar
@@ -2831,7 +2394,7 @@ T = {
     # (Praefix antwort.*, server-seitiges t() — die Sprache ist je Request
     # als contextvar aktiv) inkl. der beiden text/plain-Clip-Antworten.
     # (3) Konstante->Schluessel-Umzuege (Kennung/Anzeige-Trennung):
-    # registry.VISION_EXPORT_HINWEIS, visiongalerie.REIHEN_ANZEIGE,
+    # registry.VISION_EXPORT_HINWEIS, REIHEN_ANZEIGE der Galerie (ausgebaut),
     # bausteine.KAT_LABELS, vertrauen.LABELS — NUR die UI-Anzeige wird
     # sprachfaehig, Speicher-/Log-/Meldewerte bleiben englische Kennungen.
     # Grenzen dieser Tranche stehen als Stufe-2-Grenze-Marker im Code:
@@ -2865,10 +2428,6 @@ T = {
     # --- routes/lernanker.py (nur dort) ---
     "lernanker.js.alle_fertig":
         "All groups done — the named pictures now count for recognition.",
-    # --- routes/vision.py (Hand-ID-Script) ---
-    "vision.modell.js_id_fehlt": "enter an id first",
-    "vision.modell.js_prueft": "checking …",
-    "vision.modell.js_fehler": "error",
     # --- verifyd.py POST-Antworten (antwort.*, Nutzungs-Reihenfolge) ---
     "antwort.person_entfernt":
         "{person} removed ({n} reference set(s) archived — nothing deleted)",
@@ -2911,7 +2470,10 @@ T = {
     "antwort.bruecke_hinzu": "{n} picture(s) added",
     "antwort.modell_laedt":
         "loading the recognition model — a few seconds …",
-    "antwort.cache_aufgeraeumt": "{n} clip(s) removed, {mb} MB freed — cache {cache} GB, {frei} GB free",
+    "antwort.aufraeumen_gestartet": "Cleanup started, it runs in the background.",
+    "antwort.aufraeumen_laeuft": "A cleanup is already running.",
+    "antwort.messen_gestartet": "Measurement started, it runs in the background.",
+    "antwort.messen_laeuft": "A measurement is already running.",
     "antwort.bruecke_nimmt": "the check picks {n} picture(s)",
     "antwort.bruecke_grenz_zusatz": " · {n} borderline shown unticked",
     "antwort.bruecke_nur_grenz":
@@ -2999,9 +2561,6 @@ T = {
     "antwort.live_nachtests": "{n} source check(s) run one after another automatically; each watcher starts once its check passes",
     "antwort.live_an": "started {ok}/{alle} watcher(s)",
     "antwort.live_aus": "stopped {ok}/{alle} watcher(s)",
-    "antwort.vision_modell_ok":
-        "model answered — added to the list as manually checked; pick it "
-        "there and save",
     "antwort.restore_upload_fehlt": "missing or oversized upload",
     "antwort.restore_upload_kaputt": "upload truncated",
     "antwort.backend_unbekannt": "unknown backend '{backend}'",
@@ -3053,12 +2612,6 @@ T = {
     # prueft Wortgleichheit en.T == Konstante; Anzeige laeuft ueber t()).
     "system.backup.hinweis":
         "contains your API keys — treat this file like a password",
-    # 3b: Anzeige-Woerter der Galerie-Reihen; Kennungen (vorn/seitlich/
-    # hinten/unklar) bleiben Store-/JSON-Werte. EN == REIHEN_ANZEIGE.
-    "visiongalerie.reihe.vorn": "front",
-    "visiongalerie.reihe.seitlich": "side",
-    "visiongalerie.reihe.hinten": "back",
-    "visiongalerie.reihe.unklar": "unclear",
     # 3c: Kategorie-ANZEIGE (bausteine.kat_wort). EN == KAT_LABELS; seit
     # Stufe 4 liest auch der Push-Titel hier (meldung.titel.kategorie).
     "baustein.kat.erkannt": "Recognized",
@@ -3101,14 +2654,10 @@ T = {
     #    erkennung.knopf_register_face (bzw. faces.bekannt.*, wortgleich).
     #  - hilfe.koerper.satz3 zitiert <b>Register body</b>
     #    == erkennung.koerper.knopf_register.
-    #  - hilfe.koerper.satz4 + hilfe.vision.satz1/satz4 zitieren die
+    #  - hilfe.koerper.satz4 zitiert die
     #    Unteroptions-Labels <b>Only if no face</b>/<b>Always</b>/<b>If
     #    needed</b> == erkennung.unter.* (seit Stufe KW12 entkoppelt,
     #    wortgleich je Sprache).
-    #  - hilfe.vision.satz3 nennt die "Vision page" == nav.vision
-    #    ("Vision detect"); "Register vision" auf der Vision-Kachel
-    #    == erkennung.vision.knopf_register (hilfe.vision "mehr"-Block,
-    #    erst mit Easy plus relevant).
     "hilfe.live.titel": "Live watch, explained",
     "hilfe.live.satz1": """<p>Live watch looks at your cameras the moment something moves. When a person
 steps onto the property and the system already knows the face, you get an alert
@@ -3155,35 +2704,12 @@ or is too far off. Body recognition covers these cases. It recognizes
 household members by build and posture, using pictures of the whole
 person.</p>""",
     "hilfe.koerper.satz2": """<p>It is built for exactly this case: no usable face, you still want to know
-who it was, and you do not want to hand the pictures to an AI vision model
+who it was, and you do not want to hand the pictures to an outside AI model
 for it.</p>""",
     "hilfe.koerper.satz3": "<p>It works with body images from your own videos. <b>Register body</b> opens the Body images page. There you start the person learning run: it cuts body images from videos in which exactly one person was in view and their face was recognized with certainty. By default, new images count only after you accept them.</p>",
     "hilfe.koerper.satz4": """<p>With the switch above you choose whether and when it runs. <b>Only if no
 face</b> means it stays quiet unless the face check came up empty.
 <b>Always</b> means it checks every pass. Off means it never runs.</p>""",
-    "hilfe.vision.titel": "AI vision, explained",
-    "hilfe.vision.satz1": """<p>AI vision is a recognition way of its own. It shows the pictures of a
-pass to an image model and asks which registered person they resemble. You
-can use it as a backup for the hard cases, or let it carry recognition
-alone: set to <b>Always</b>, it judges every pass by itself, even if no
-faces are taught at all. It judges at the end of a pass, not live.</p>""",
-    "hilfe.vision.satz2": """<p>What it needs to work: registered people with approved body pictures
-(their galleries), and a connected model. The model can run locally on your
-own hardware or in the cloud. With a cloud model, remember that the
-pictures leave your house: what is fine with a local model is not
-automatically allowed with a cloud one. And do not pick the smallest
-models; a mid-sized model does the job fine.</p>""",
-    "hilfe.vision.satz3": """<p>What we run ourselves: Qwen 3.5 in the 9B size, and it does the job well,
-locally as well as in the cloud. We also tested models from Anthropic
-(Claude), Google (Gemini) and OpenAI (GPT). Take this as tested, not as a
-recommendation; the model list on the Vision page marks the ones we
-measured, right where you choose.</p>""",
-    "hilfe.vision.satz4": """<p>And it does not stop at one comparison: to rule out mix-ups, the pass is
-checked against the galleries of the other people too, both ways round.
-Each compared pair costs two requests, so a single pass can add up. <b>If
-needed</b> keeps that bill small: the model only gets asked when faces
-leave doubt. Without a connected model, vision simply stays out of the
-game, and the card says so.</p>""",
     "hilfe.faces_bekannt.titel": "Known people & registering, explained",
     "hilfe.faces_bekannt.satz1": """<p>Here you see every person your system knows &mdash; tap a face and you see
 every picture stored behind it.</p>""",
@@ -3253,139 +2779,12 @@ between.</p>""",
     "setupwiz.fertig.wieder_satz":
         "You can re-run this wizard any time from <b>System → Re-run "
         "setup wizard</b>.",
-    # routes/vision.py Einleitungs-Absatz.
-    "vision.kopf.einleitung":
-        "A third recognition path next to face and body: a vision language "
-        "model looks at one picture from a walk-through and says which of "
-        "your learned people it shows &mdash; by comparing it against a "
-        "small gallery of that person. It is an <b>extra voice</b>, never "
-        "the doorkeeper: the forced choice answers &bdquo;A or B&ldquo;, so "
-        "it can confirm a resident but it cannot turn a stranger away. That "
-        "stays the job of the existing recognition.",
-    # Produktnamen (llama.cpp, Qwen3.5, docker stats) bleiben in jeder
-    # Sprache wortgleich (§8.7).
-    "vision.hinweis.modell_satz":
-        "A vision model that can look at several pictures at once. You can "
-        "use one of the online providers below, or run one yourself &mdash; "
-        "the combination measured here is <b>llama.cpp</b> with a "
-        "<b>Qwen3.5</b> vision model (the 4B is as good as the 9B on this "
-        "task and needs about half the memory). It does <b>not</b> have to "
-        "run on this machine.",
-    "vision.hinweis.host_satz":
-        "<b>This host is usually too small for a local model.</b> The 9B "
-        "needs roughly 12 GB of working set, the 4B about 6.6 GB, and "
-        "suslik plus the analysis worker already live here &mdash; the "
-        "worker is the first thing the kernel kills when memory runs out. "
-        "A second machine, or an online provider, is the sane setup.",
-    "vision.hinweis.mess_satz":
-        "A warning about measuring that memory: <code>docker stats</code> "
-        "shows about 2.7 GiB for the model container because the weights "
-        "are mapped, not copied. The real working set is ~11.6 GiB. If you "
-        "size <code>--memory</code> by what <code>docker stats</code> says, "
-        "the model reloads its weights continuously and everything crawls.",
-    "vision.hinweis.kosten_satz":
-        "Speed and cost, measured, so nothing surprises you later: the "
-        "whole walk-through goes in as <b>one candidate grid</b>, and each "
-        "<b>compared pair of galleries is two requests</b> (the same "
-        "question is asked again with the two galleries swapped, to catch "
-        "a position bias). Usually one pair settles it. On a CPU-class "
-        "machine that is about 7 minutes per pair; on the online endpoints "
-        "measured here, seconds.",
-    # Schluessel-Ort-Warnung der Verbindungskarte.
-    "vision.verb.key_ort":
-        "<b>Put the key in the key field, not in the URL</b>: an endpoint "
-        "that carries credentials in its address &mdash; in front of the "
-        "host name, or as a query parameter &mdash; holds the same secret, "
-        "and it shows up in far more places (status, log, backup).",
-    # Leerzustand der Modellkarte: B9-konform JE pruef_wort ein GANZER
-    # Block (Woerter aus core/vision.pruef_wort: "key"/"connection" —
-    # Deckungs-Vertrag mit dieser Zwei-Wert-Funktion). ZITAT: <b>Check the
-    # key/connection</b> zitiert den Pruef-Knopf, der selbst noch ein
-    # B9-Literal in routes/vision.py:_verbindung ist — sein Schluessel-
-    # Umbau muss VOR/mit der Uebersetzungsrunde landen, sonst laufen
-    # Zitat und Knopf auseinander.
-    "vision.modell.leer_key":
-        "Nothing to choose yet. Enter your key above and press <b>Check "
-        "the key</b>: suslik connects to the endpoint, asks what is there, "
-        "and shows you what it found. You pick from that list.",
-    "vision.modell.leer_verbindung":
-        "Nothing to choose yet. Fill in the fields above and press "
-        "<b>Check the connection</b>: suslik connects to the endpoint, "
-        "asks what is there, and shows you what it found. You pick from "
-        "that list.",
-    # {zeit} = vorformatierte Zeit (_zeit, B19 bleibt Route), {stand} =
-    # Messwerte-Stand — beide escapt t_html selbst.
-    "vision.modell.antwort_satz":
-        "This is what the endpoint answered when suslik asked it, {zeit} "
-        "&mdash; nothing here is a suggestion from us. Where we have "
-        "measured a model, the note sits on that model. Two abilities are "
-        "shown separately, because they fall apart: <b>residents</b> is "
-        "picking the right one of two known people, <b>strangers</b> is "
-        "answering &bdquo;neither&ldquo; for somebody you never taught it. "
-        "A tick means every judgement of that kind in our measurement was "
-        "right; the fraction next to it is the whole story. Models without "
-        "a measurement here say <b>untested here</b> &mdash; that is not a "
-        "verdict, just honesty (measurements from {stand}).",
-    # ZITAT: <b>custom prompt</b> == die Urteils-Marke
-    # visiontest.vision.custom_prompt (" &middot; custom prompt").
-    "vision.prompt.eigen_satz":
-        "This is your own wording &mdash; verdicts made with it are marked "
-        "<b>custom prompt</b>. Reset it to go back to the measured default.",
-    # {ziel} = Endpunkt-Anzeige (escapt t_html); das class-Attribut ist
-    # Teil der gepinnten Tag-Folge.
-    "vision.cloud.sendet_satz":
-        "This sends pictures of people from your cameras to "
-        '<b class="vs-url">{ziel}</b>.',
-    "vision.test.stufen_satz":
-        "Three steps, because a plain reachability ping is not enough: one "
-        "backend was reachable, had the model and answered quickly &mdash; "
-        "and still got 5 of 12 comparison questions wrong, because it "
-        "shrank the pictures before looking at them.<br><b>1</b> "
-        "reachability, model and response time, using a test image "
-        "generated on the spot.<br><b>2</b> a forced-choice run on "
-        "generated shape grids where the right answer is known &mdash; "
-        "this checks the answer format, the parser and the thinking "
-        "switch.<br><b>3</b> a token count against a measured reference, "
-        "which is how image shrinking shows up.<br><b>No picture of a "
-        "person is used for this</b>, and there is no option to do so.",
-    # routes/visiontest.py.
-    "visiontest.kopf.wege_satz":
-        "Pick one real walk-through and see what all three recognition "
-        "paths make of it, side by side: <b>face</b>, <b>person</b> and "
-        "<b>vision</b>.",
-    # ZITAT: "Vision detect" == nav.vision.
-    "visiontest.vision.einrichten_satz":
-        'Set it up under <a href="/vision">Vision detect</a>: a model, a '
-        "green connection test and at least two approved galleries. The "
-        "other two columns work without it.",
-    # routes/visionwizard.py. {empfehlung} escapt t_html selbst.
-    "visionwizard.groesse.satz":
-        "Measured, honestly: the size was <b>not</b> the lever in any of "
-        "the cases we ran &mdash; a bigger grid did not make the answers "
-        "better, and it did not make them worse either. Take the larger "
-        "one if your material carries it (here: {empfehlung}), the smaller "
-        "one if it does not. Both cost about the same, because the canvas "
-        "is what costs tokens, not the number of cells.",
-    "visionwizard.vorschlag.vergessen_satz":
-        '<a href="#" onclick="vwVergessen();return false">Forget them</a> '
-        "if you want to start over.",
-    # ZITAT: <b>does not fit</b> == visionwizard.zelle.knopf_weg.
-    "visionwizard.vorschlag.satz":
-        "One row per view: front, side, back. Pictures are picked by size "
-        "and sharpness, how clearly the eyes and nose are there, how much "
-        "light is blown out, how much of the crop is actually the person "
-        "&mdash; and spread over different days, events and cameras. The "
-        "line under each picture says what was measured on it. Click "
-        "<b>does not fit</b> on anything unusable &mdash; the next best "
-        "picture of the SAME view moves up. This does not touch your "
-        "learning material; it only says &bdquo;not as a gallery "
-        "cell&ldquo;.",
     # ---- Meldetexte (Stufe 4) --------------------------------------------
     # Pushover-/Telegram-TEXTE (konzept_sprache.md §4.4 + §6.4). Sie
     # entstehen OHNE Request: die Sprache kommt am Meldeweg aus dem
     # Config-Store (core/melden.sprache_aktivieren, Eintrittspunkte b/c).
     # NUTZUNGS-REIHENFOLGE unten = Reihenfolge im Meldefluss:
-    # Titel -> Event-Alert -> Personen-Erkennung -> Vision -> Live-Waechter
+    # Titel -> Event-Alert -> Personen-Erkennung -> Live-Waechter
     # -> geteilte Bausteine (Video-Rueckfall, Kanal-Test).
     #
     # NICHT eingezogen (bewusst, Stufe-4-Grenzen — Sammelmarker in
@@ -3437,17 +2836,6 @@ between.</p>""",
     # Stufe KW12 Punkt 8: Meldungen der Personenerkennung (Pushover, Telegram); {zusatz} == heute.pass.via_koerper.
     "meldung.koerper.satz": "{name} recognised ({kamera}, {zeit}) – {zusatz}",
     "meldung.koerper.telegram": "{kamera}\n{name} at {zeit}, {zusatz} (suslik)",
-    # Vision-Meldungen (verifyd._vision_melden). "picture(s)"/
-    # "comparison(s)" bleiben EINE Form (§8.18), der Gedankenstrich-Zusatz
-    # ist ein eigener Schluessel (§8.11).
-    "meldung.vision.titel": "suslik vision",
-    "meldung.vision.unbestaetigt":
-        "vision could not confirm anyone on this pass",
-    "meldung.vision.koerper_zusatz": "— the body ranking said {namen}",
-    "meldung.vision.bilder_zusatz": "({n} picture(s) in the grid)",
-    "meldung.vision.einig":
-        "vision: {name} — unanimous, {voten} of {bilder} comparison(s)",
-    "meldung.vision.kein_urteil": "vision: no verdict — {grund}",
     # Live-Waechter (core/livewache). {wache} ist die KENNUNG des Waechters
     # (core.livewache.WATCHER_TITEL, EIN Literal, Invariante §6) — sie
     # bleibt in jeder Sprache wortgleich, uebersetzt wird der Rest.
@@ -3510,15 +2898,10 @@ between.</p>""",
     "heute.pass.ohne.viele": "{n} unmatched",
     "heute.pass.plus_ohne": "+{n} not matched",
     "heute.pass.alle": "all recognized",
-    "heute.pass.via_koerper_vision": "via person + vision, no face",
     "heute.pass.via_koerper": "via person recognition, no face",
     "heute.pass.via_beides": "via face + person",
     "heute.pass.via_gesicht": "via face",
     "heute.pass.hinweis_koerper": "person recognition hint (below support rule)",
-    "heute.pass.vision": "vision: {person}",
-    "heute.pass.vision_kein": "vision: no verdict — {grund}",
-    "heute.pass.vision_details": "details",
-    "heute.pass.vision_title": "how vision got there: rounds, galleries compared, timings",
     "heute.pass.kameras.eins": "{n} camera",
     "heute.pass.kameras.viele": "{n} cameras",
     "heute.pass.nur_bewegung": "motion only, no face",

@@ -383,7 +383,7 @@ def event_durchgang(data_dir, alt, neu, log=None, puls=None, nur_ab_mtime=None):
 
     Die Crop-Dateinamen sind der teuerste MUSS des ganzen Zugs: fuenf Leser
     matchen den Namen als SUBSTRING des Dateinamens (Auftritte-Seite,
-    Ereignisliste, Event-Seite, Bestands-Suche, Vision-Kandidatenbau) — es gibt
+    Ereignisliste, Event-Seite, Bestands-Suche) — es gibt
     keinen Index daneben. Ohne Migration verschwindet die ganze Bildspur der
     Person, und die Bestands-Suche zaehlt jedes Event als "kein_crop" und
     liefert null Vorschlaege, obwohl das Material daliegt.

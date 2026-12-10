@@ -71,42 +71,6 @@ def _pass_schluessel(start, kette=None):
     return f"{basis}-{k[:1]}{hashlib.sha1(k.encode('utf-8')).hexdigest()[:8]}"
 
 
-def vision_stimme_gilt(zeile):
-    """Qualitaets-Sieb der Vision-STIMME (Fix vision-stimme-2): liefert den
-    Personennamen, wenn das JUENGSTE Vision-Urteil eines Durchgangs als
-    stimmberechtigte Stuetze taugt — sonst None. Alle Bedingungen kommen aus
-    der Urteilszeile SELBST (nichts hardgecodet, ein alter Lauf wird an den
-    Regeln gemessen, die er protokolliert hat):
-
-      * Lauf sauber beendet (`abgebrochen` nicht gesetzt) und mit Person;
-      * `sammlung` vorhanden und konsistent (sammlung.person == person) —
-        Alt-Zeilen ohne sammlung stimmen NICHT;
-      * EINDEUTIGER Sieger: strikt mehr Voten als jeder andere Name in
-        `verteilung`. core.visionurteil.sammeln kuert bei Gleichstand den
-        alphabetisch ersten Namen; mit vision_quote an der Whitelist-
-        Untergrenze 0.5 kaeme ein 1:1-Patt als "Urteil" durch — genau das
-        faengt diese Pruefung (Befund der .171-Zweitkontrolle);
-      * die im Lauf festgehaltenen Regeln halten nach: voten >=
-        min_voten_wirksam und anteil >= quote (Werte aus der Zeile)."""
-    if not isinstance(zeile, dict) or zeile.get("abgebrochen"):
-        return None
-    p = zeile.get("person")
-    s = zeile.get("sammlung")
-    if not p or not isinstance(s, dict) or s.get("person") != p:
-        return None
-    vert = s.get("verteilung") or {}
-    if any(n >= vert.get(p, 0) for q, n in vert.items() if q != p):
-        return None
-    try:
-        if (s.get("anteil") is None
-                or int(s.get("voten") or 0) < int(s.get("min_voten_wirksam"))
-                or float(s.get("anteil")) + 1e-9 < float(s.get("quote"))):
-            return None
-    except (TypeError, ValueError):
-        return None
-    return p
-
-
 def gt_label_aus_personen(personen):
     """EINE Ableitung des Altfeldes 'label' aus der Menge: [] -> 'unklar' (kein Urteil =
     offen, wie '?'), ein Wert -> der Wert, mehrere -> '+'-verkettet und sortiert (so ist
@@ -221,6 +185,16 @@ def mit_gesicht(r):
     -> bool. Leser: szenarien_des_tages und die Randspalte der Seite Today (Bauplan analysen/bauplan_today_statistik.md,
     Stufe TS1); die Systemstatistik in verifyd behaelt ihren eigenen Ausdruck (Bauplan, Abschnitt „Nicht Teil“)."""
     return r.get("faces_geprueft", r.get("faces", 0)) > 0
+
+
+# Die Felder einer KURZZEILE (Bauplan analysen/bauplan_pass_urteil.md, Stufe PU1): die Akten-Sicht core/akte.py haelt
+# je Ereignis der zwei juengsten Tage nur diese Felder seiner letzten Zeile, und die Durchgangs-Fragen der Kette
+# (gesicht_pass_bestaetigt) rechnen darauf mit szenarien_des_tages ohne Koerper-Karte und mit leerer Label-Karte.
+# Kurzzeilen gelten nur fuer das, was dieser Aufruf liest: Zeitfilter, Ketten-Schluessel, `evs`, `kat`, `start` und
+# `ende` eines Durchgangs (mit_gesicht, durchgang_anhaengen); Anzeige-Werte wie `pers[..]["best"]`, `kams` oder
+# `unbek_stark` sind auf Kurzzeilen nicht richtig. Liest einer dieser Wege ein neues Feld, gehoert es in diese Liste.
+# Die Sicht liest die Liste beim Aufnehmen jeder Zeile ueber das Modul, nicht als beim Import kopierten Namen.
+KURZ_FELDER = ("eid", "start", "ts", "ende_ts", "dauer_s", "camera", "bestaetigt", "faces_geprueft", "faces")
 
 
 def pass_key(by_h, eid, cfg, gtmap=None, now=None):
@@ -407,7 +381,7 @@ def durchgang_anhaengen(offen, kette, e, gap, tag0):
 
 
 def szenarien_des_tages(by_h, heute0, tag_ende, cfg, gtmap, now=None, nur_kameras=None,
-                        koerper_map=None, koerper_ab=2, vision_map=None):
+                        koerper_map=None, koerper_ab=2):
     """rows-Sicht eines Tages -> Szenarien-Liste (CHRONOLOGISCH, aelteste zuerst
     — seit .507 B3b die eine Reihenfolge, Begruendung am sort-Aufruf unten;
     Anzeige-Seiten mit "neueste oben" sortieren an ihrer Ausgabestelle).
@@ -423,36 +397,15 @@ def szenarien_des_tages(by_h, heute0, tag_ende, cfg, gtmap, now=None, nur_kamera
     einen erkannten Durchgang als 'Unbekannten' rendert — genau der dokumentierte Fehler, aus einem
     Teil eines Durchgangs auf die ganze Person zu schliessen).
     None = Identitaet (All-Sicht).
-    vision_map (Fix vision-stimme-2): pass_key -> juengstes Vision-Urteil
-    (visionurteil.protokoll_karte). None = bei Bedarf selbst laden, s.u.
     koerper_ab (seit Stufe KW12 des Bauplans analysen/bauplan_koerperweg_neu.md, R2): die Zahl der STIMMEN, die
     eine Person ohne Gesichts-Namen im Durchgang fuer einen Koerper-Namen braucht (core.koerperweg.stimmen_zaehlen
     ueber ihre Treffer-Ereignisse); die Aufrufer reichen koerper_stimmen aus der Config herein.
     Stufe KS2 des Bauplans analysen/bauplan_koerper_spur.md: mit koerper_map traegt jede Zeile von evs zusaetzlich
     `spur_ohne_namen` (core.koerperweg.spur_ohne_namen der Akte-Zeile); es zaehlen nur Treffer auf solchen Ereignissen,
-    gleich ob der Durchgang Gesichts-Namen hat. Mit Gesichts-Namen entfallen Vision-Stimme, Fremd-Urteil und das Leeren
-    des Unbekannt-Topfs."""
+    gleich ob der Durchgang Gesichts-Namen hat. Mit Gesichts-Namen entfallen Fremd-Urteil und das Leeren des
+    Unbekannt-Topfs. Koerper-Namen kommen nur aus Gesicht und Koerper; die Vision-Stimme ist seit Stufe VA1 des Bauplans
+    analysen/bauplan_vision_ausbau.md ausgebaut."""
     now = now if now is not None else time.time()
-    # Vision-STIMME (Fix vision-stimme-2, Rueckweg-Fall 10.08.): das
-    # Vision-Urteil eines Durchgangs zaehlt als EINE zusaetzliche Stimme
-    # Richtung koerper_ab, wenn es DIESELBE Person nennt wie der Koerper-Weg
-    # (Regeln am Einsatzort unten). vision_map=None laedt die Urteils-Karte
-    # selbst — so erben /auftritte und /pass die Stimme ohne eigenen Code
-    # (K3-Klasse aus qs_ebenen.md); Aufrufer ohne koerper_map (pass_key,
-    # Ketten-Gate _gesicht_pass_bestaetigt, Event-Navigation, qs-Harnische)
-    # laden nie und bleiben unberuehrt. Schalter: `vision_stimme` (Default
-    # an, load_config-Paar). Ketten-Schalter `vision_pfad=aus` stoppt
-    # Vision-LAEUFE an der Quelle — fuer neue Passe entsteht dann keine
-    # Urteilszeile und damit keine Stimme; vorhandene bzw. von Hand
-    # gestartete Urteile (die der Schalter ausdruecklich weiter erlaubt)
-    # behalten ihre Stimme.
-    if (vision_map is None and koerper_map
-            and cfg.get("vision_stimme", True) and cfg.get("data_dir")):
-        try:
-            from core import visionurteil as _vu
-            vision_map = _vu.protokoll_karte(cfg["data_dir"])
-        except Exception:
-            vision_map = None
     # --- Szenarien bilden: zeitlich benachbarte Events = EIN Durchgang (User 20.07.) ---
     import collections as _coll
     gap = int(cfg.get("szenario_gap_min", 5)) * 60
@@ -467,7 +420,7 @@ def szenarien_des_tages(by_h, heute0, tag_ende, cfg, gtmap, now=None, nur_kamera
     # gilt je KETTE, nicht mehr zwangslaeufig grundstuecksweit. Der Schluessel
     # kommt aus core.areas.ketten_schluessel (die EINE Stelle, Modi-Aufzaehlung
     # dort); die Einstellung reist in DERSELBEN cfg mit, in der auch
-    # szenario_gap_min und vision_stimme stehen — kein Aufrufer muss etwas
+    # szenario_gap_min steht — kein Aufrufer muss etwas
     # zusaetzlich hereinreichen. Das ist Absicht: saehe eine Seite die Modi und
     # eine andere nicht, waeren die Durchgaenge auf zwei Seiten verschieden
     # geschnitten — genau der Szenario-Fehler, den CLAUDE.md als wiederkehrend
@@ -581,7 +534,7 @@ def szenarien_des_tages(by_h, heute0, tag_ende, cfg, gtmap, now=None, nur_kamera
             # Gesichts-Urteile je Event bleiben unangetastet. KS2 (Entscheid E1):
             # es zaehlen nur Treffer auf Ereignissen mit spur_ohne_namen, gleich
             # wie viele Personen das Video zeigt; mit Gesichts-Namen im Durchgang
-            # entfallen Vision-Stimme, Fremd-Urteil und das Leeren des Unbekannt-Topfs.
+            # entfallen Fremd-Urteil und das Leeren des Unbekannt-Topfs.
             gesicht_namen = bool(pers)
             khits = {}
             for x, ev in zip(evs_g, ev_liste):
@@ -589,41 +542,6 @@ def szenarien_des_tages(by_h, heute0, tag_ende, cfg, gtmap, now=None, nur_kamera
                 if t3 and t3.get("person") and ev["spur_ohne_namen"] and t3["person"] not in pers:
                     khits.setdefault(t3["person"], []).append((x, t3))
             _st = {p: _kw.stimmen_zaehlen(t for _x, t in h) for p, h in khits.items()}
-            # Vision-STIMME: EIN Urteil je Durchgang = hoechstens EINE
-            # Stuetze. Sie zaehlt nur, wenn (a) das Qualitaets-Sieb
-            # (vision_stimme_gilt) haelt, (b) die genannte Person EIGENE
-            # Koerper-Treffer hat (Vision allein schreibt NIE einen Pass
-            # zu), (c) sie der EINDEUTIGE Koerper-Favorit ist — strikt mehr
-            # Treffer als jede andere Person. Das ist Widerspruchs-Wache
-            # und Patt-Riegel in einem: nennt Vision jemand anderen als den
-            # Favoriten, traegt sie nicht (kein Veto, der Favorit behaelt
-            # seine eigenen Stuetzen); beim Gleichstand zweier Kandidaten
-            # traegt sie ebenfalls nicht (Befund D der .171-Zweitkontrolle:
-            # sonst kippte ein Patt unterhalb der Schwelle per Vision zur
-            # Falsch-Zuschreibung, wo vorher NIEMAND zugeschrieben wurde).
-            # (d) Materialtrennung: das Kandidaten-Gitter des Urteils muss
-            # mindestens ein Event DIESES Passes enthalten, das nicht schon
-            # als Koerper-Treffer der Person zaehlt — die zusaetzliche Stimme
-            # ruht auf eigenem Material, nicht auf denselben Pixeln
-            # (koerper_ab Stimmen sollen genau Doppelzaehlung verhindern). Der
-            # Schluessel ist der exakte RENDER-Schluessel — dieselbe
-            # Leseart wie die Vision-Fussnote der Karte, BEWUSST ohne
-            # tolerante Suche (Befund B/C der .171-Zweitkontrolle: eine
-            # nur hier tolerante Suche erzeugte Anzeige-Widersprueche und
-            # aenderte an 74 Echt-Passen ueber 4 Tage exakt nichts).
-            stimme = None
-            if khits and vision_map and cfg.get("vision_stimme", True) and not gesicht_namen:
-                vz = vision_map.get(_pass_schluessel(g["start"], g.get("kette"))) or {}
-                vp = vision_stimme_gilt(vz)
-                if vp and vp in khits and all(
-                        _st[vp] > _st[q]
-                        for q in khits if q != vp):
-                    gitter = {b.get("eid") for b in (vz.get("bilder") or [])
-                              if b.get("eid")}
-                    pass_eids = {x.get("eid") for x in evs_g}
-                    eigene = {x.get("eid") for x, _ in khits[vp]}
-                    if (gitter & pass_eids) - eigene:
-                        stimme = vp
             # .356 Vorrang des Gesichts: EIN Urteil je Durchgang, vor der
             # Namensschleife. Hat der Gesichtsweg viel urteilstaugliches
             # Material gesehen und trotzdem niemanden bestaetigt, ist der
@@ -637,12 +555,12 @@ def szenarien_des_tages(by_h, heute0, tag_ende, cfg, gtmap, now=None, nur_kamera
                 evs_g, int(_ab) if _ab is not None else FREMD_AB_GESICHTER)
             if _fremd:
                 for p, hits in khits.items():
-                    if _st[p] + (1 if p == stimme else 0) >= koerper_ab:
+                    if _st[p] >= koerper_ab:
                         verworfen.append({"name": p, "grund": _grund,
                                           "stuetzen": len(hits)})
                 khits = {}
             for p, hits in khits.items():
-                if _st[p] + (1 if p == stimme else 0) < koerper_ab:
+                if _st[p] < koerper_ab:
                     continue
                 _xt = lambda x: x.get("start") or x.get("ts") or 0
                 beste_x, beste_t = max(hits, key=lambda ht: ht[1].get("score") or 0)
@@ -654,19 +572,6 @@ def szenarien_des_tages(by_h, heute0, tag_ende, cfg, gtmap, now=None, nur_kamera
                            "letzt_cam": str(max(hits, key=lambda ht: _xt(ht[0]))[0]
                                             .get("camera", "?")),
                            "quelle": "koerper"}
-                if p == stimme and _st[p] < koerper_ab:
-                    # Ausweis fuer Anzeige/Nachvollzug: die Vision-Stimme hat
-                    # diese Zuschreibung GETRAGEN. Nur wenn die Koerper-
-                    # Stimmen allein NICHT reichten (_st[p] < koerper_ab)
-                    # — dann ist der Ausweis per Konstruktion wahr. Reichte
-                    # der Koerper-Weg schon allein, bleibt die Karte bei
-                    # "via person recognition" (Befund 1 der Drittkontrolle:
-                    # der bedingungslose Ausweis erzaehlte fuer einen fertig
-                    # zugeschriebenen Alt-Pass rueckwirkend einen anderen
-                    # Zustandekommens-Weg — Klasse "falsche Darstellung").
-                    # Quelle bleibt koerper; count bleibt die Zahl der
-                    # Koerper-Treffer-Events.
-                    pers[p]["vision_stimme"] = True
             if pers and not gesicht_namen:
                 # Zugeschriebene Passe verlassen den Unbekannt-Topf der SEITE
                 # (der persistente Pool/Reconcile bleibt Gesichts-Sache).

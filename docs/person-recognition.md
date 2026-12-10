@@ -37,7 +37,7 @@ path already recognized the person.
 2. **The person learning run starts.** The choice **Start learning run**
    on the body card of the **Recognition** page (setting `koerper_lauf`)
    has three positions:
-   - **by hand** (the default): open **Body recognition → Body images**, set how
+   - **by hand** (the default): open **People → Body images**, set how
      many videos per person, optionally choose single people, and press
      **Start learning run**. The run takes the newest suitable videos of
      the last `koerper_max_tage` days that it has not handled yet. It picks
@@ -81,8 +81,8 @@ is missing, the start button is disabled and the page says why.
 
 ## The Body images page
 
-**Body recognition → Body images** (`/koerperbilder`) is the first page of the
-Body recognition menu, next to **Named persons** (below). It is one short page and
+**People → Body images** (`/koerperbilder`) sits in the People menu next to
+**Recognized by body** (below). It is one short page and
 shows only what has data, from top to bottom:
 
 - **Person learning run**: the button **Start learning run (N videos
@@ -204,7 +204,7 @@ walk-through add up.
   no matter how many people the video shows.
 - On a walk-through without a face name it is shown on the **Passes** tab
   of Activity, marked *via person recognition, no face*, and on the
-  appearances page and the recognition test. It does not count there when
+  appearances page. It does not count there when
   the face path saw many good faces of the walk-through and none of them
   came close to anyone you know (then it was most likely a stranger).
 - Next to a face that names someone else it counts too: the walk-through
@@ -220,9 +220,9 @@ The defaults are cautious. In a test with 232 events, the path gave 5
 body names, all of them right and none wrong. If the floor is too high for
 your system, you get no name rather than a wrong one.
 
-## The Named persons page
+## The Recognized by body page
 
-**Body recognition → Named persons** (`/koerpernamen`) shows only the people who
+**People → Recognized by body** (`/koerpernamen`) shows only the people who
 got a body name in the last three days, by the same rule as above, plus
 names suslik wrote to Frigate. Each person gets one row of the newest
 pictures, at most twelve, newest on the left; the row scrolls sideways.
@@ -284,9 +284,9 @@ recognition": `person_pfad`, the nine `koerper_*` settings, the five
 - The result of the last person learning run is gone after a restart; the images
   and the record of handled videos stay.
 
-## Vision detect is parked
+## Vision detect has been removed
 
-The third path, vision detect, is switched off in this version. Its
-galleries and candidate pictures came from the old person-learn run,
-which has been removed. The Vision pages say so, and it cannot be switched
-on until it is rebuilt on the new body images.
+The third path, vision detect, is gone in this version: no page, no setting
+and no message. On a system that used it, its stored settings stay in the
+configuration and nothing reads them; the maintenance step "data cleanup"
+moves its three old files out of `state/` into the trash.

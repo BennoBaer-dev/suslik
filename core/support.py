@@ -49,8 +49,7 @@ jeder Zeichenketten-Blattwert verliert seinen userinfo-Teil und seine
 geheimen Query-Parameter, Host und Pfad bleiben lesbar. Kein Feldnamen-
 Verzeichnis (K3: eine frei benannte Kamera stuende nie darin), und keine
 zweite Maskier-Regex — die EINE Funktion ist core.registry.endpunkt_anzeige,
-dieselbe, die der Live-Waechter fuer seine Logzeilen und der Vision-Block
-fuer Anzeige/Status nimmt.
+dieselbe, die der Live-Waechter fuer seine Logzeilen nimmt.
 """
 import hashlib
 import hmac

@@ -2222,86 +2222,16 @@ def load_config(path):
                          ("wanduhr_min_kerne", WANDUHR_MIN_KERNE),
                          # W2: persistenter Analyse-Worker (worker.py) — Modelle EINMAL laden
                          ("worker", True),                   # aus = alter Subprozess-je-Event-Weg
-                         # Z8 (konzept_frames.md §7): Kontroll-Speicher der beurteilten
-                         # Bilder. False = SCHLANK und damit der Produkt-Default fuer fremde
-                         # Installationen (Bilder nur fuer die Laufzeit des Durchgangs,
-                         # danach bleiben Siegerbild + Urteils-Protokoll). True = SAMMEL:
-                         # alle beurteilten Crops bleiben rollierend liegen. Seit Stufe KW6
-                         # des Bauplans analysen/bauplan_koerperweg_neu.md liest ihn nur noch
-                         # das geparkte Vision. Nie im Code entschieden, immer hier.
-                         ("diagnostic_collection", False),
-                         # .217 (V3): kein-Votum-Gitter des Vision-Laufs auch
-                         # im Schlank-Modus behalten (30-Tage-Verfall bleibt).
-                         ("vision_gitter_behalten", False),
-                         # Vision-Detect V1 (konzept_vision.md v2 §5). DREI Paare:
-                         # die beiden Zahlen stehen zusaetzlich in CONFIG_WHITELIST
-                         # (Default HIER + Eintrag DORT — sonst lehnt config_schreiben
-                         # jede UI-Aenderung mit 400 ab, Vorbild diagnostic_collection).
-                         # Der Block `vision` traegt Endpunkt/Key/Prompt und ist bewusst
-                         # NICHT in der Whitelist: dieselbe Bauart wie telegram/pushover/
-                         # mqtt (Strings + Secret + verschachtelt, eigener Schreibweg
-                         # vision_speichern) — und der Key darf nie ueber das generische
-                         # Config-Blatt gerendert werden, das jeden Whitelist-Wert
-                         # ausschreibt. Der Scharf-Schalter liegt IM Block, nicht in der
-                         # Whitelist, damit er nur durch das E4-Gate gehen kann.
-                         ("vision", {}),
-                         # 12000 statt 3000 (.164): die eigene Whitelist-Hilfe sagt seit
-                         # .157 woertlich, dass 3000 GEMESSEN zu klein war (die Antwort wurde
-                         # abgeschnitten und zaehlte als kein Votum) — der Default folgte dem
-                         # nicht. Real wieder passiert am 09.08. 09:23. Ein Default, der der
-                         # eigenen Messung widerspricht, ist ein Fehler, keine Vorsicht.
-                         ("vision_max_tokens", 12000),
-                         ("vision_timeout_s", 900),
-                         # V4 (§7): die Regeln des Urteilspfads. Jede als PAAR
-                         # (hier Default, dort Whitelist mit Erklaertext).
-                         # 12 statt 3 (User-Entscheid 09.08.: "immer 12 gegen max
-                         # 12") — die Referenzgalerien sind 12er, das Kandidaten-
-                         # Gitter darf genauso breit sein. OBERGRENZE, keine
-                         # Forderung: weniger brauchbare Bilder = kleineres Gitter
-                         # (`bilder_wirksam` <= `gewuenscht`), erfunden wird nichts.
-                         # Kostet nichts extra, ein Galerien-Paar bleibt ZWEI
-                         # Anfragen, egal wie viele Zellen. Prods Store traegt noch
-                         # 10 (alte Grenze) und wird nach dem Deploy auf 12 gestellt.
-                         ("vision_bilder_je_pass", 12),  # Zellen im Kandidaten-Gitter
-                         ("vision_deadline_s", 1200),    # Gesamt-Deadline je Anfrage
-                         ("vision_anfragen_h", 60),      # Mengendeckel je Stunde
-                         ("vision_anfragen_tag", 300),   # und je Tag (= der E1-Tagesdeckel)
-                         ("vision_quote", 1.0),          # Sammel-Regel: Anteil der Voten
-                         # 1 statt 2 (.164, User-Entscheid 09.08.: "die erste, die passt;
-                         # maximal vielleicht zwei"): EIN tausch-konsistentes Paar-Urteil
-                         # traegt das Urteil. Wer mehr Bestaetigungen will, stellt sie ein —
-                         # verlangen muss der Default sie nicht.
-                         ("vision_min_voten", 1),        # ... und Mindestzahl abgegebener Voten
-                         # Zwei OPTIONALE Meldungen (User-Entscheide 08.08.), beide
-                         # Produkt-Default AUS. E6 bleibt unberuehrt: Vision hat kein
-                         # Stimmrecht ueber die bestehenden Alarme, kein Veto, kein
-                         # Entwarnen — das hier sind zusaetzliche Meldungen, keine.
-                         # .165: der Tausch-Doppellauf ist abschaltbar. Default AN —
-                         # die Positions-Schlagseite ist gemessen (§2.5) und der Tausch
-                         # ist das Einzige, was sie sichtbar macht. Wer ein Modell hat,
-                         # dem er nichts mehr nachweist, halbiert damit die Anfragen.
-                         ("vision_doppellauf", True),
-                         ("vision_meldung", False),      # Nachzuegler-Info nach dem Urteil
-                         ("vision_alarm_unbestaetigt", False),
-                         # Vision-STIMME (Fix vision-stimme-2): Urteil = EINE
-                         # zusaetzliche Stimme Richtung koerper_stimmen bei
-                         # Namensgleichheit (szenarien.py). Default-Paar ist
-                         # PFLICHT: ein Whitelist-Bool ohne Paar hier ist die
-                         # stille Store-Falle der .171-Erstkontrolle (Seite
-                         # zeigt off, Code faehrt on; der erste Save einer
-                         # BELIEBIGEN Einstellung schriebe false).
-                         ("vision_stimme", True),
                          # Ketten-Schalter (Issue #21, Entscheid 10.08.): jeder teure
                          # Erkennungs-Weg je Stufe schaltbar — "immer" (heutiges
                          # Verhalten), "nur_wenn_gesicht_leer" (erst wenn der Gesichts-
                          # Weg den Durchgang NICHT restlos bestaetigt hat, Mehr-
                          # Personen-Regel B) oder "aus" (der Weg startet an der QUELLE
-                         # nicht: keine Koerper-Crops/kein Embedding bzw. kein Vision-
-                         # Anstoss — auf 2C/4T-Maschinen die wirksamste Entlastung).
-                         # PAAR-Bauart wie die vision_*-Zahlen: Default hier,
+                         # nicht: keine Koerper-Crops/kein Embedding
+                         # — auf 2C/4T-Maschinen die wirksamste Entlastung).
+                         # PAAR-Bauart: Default hier,
                          # Whitelist-Eintrag dort. Stufen-Quelle: KETTE_STUFEN.
                          ("person_pfad", "immer"),
-                         ("vision_pfad", "immer"),
                          # P1 (.202): RSS-Schwelle des personwork-Prozesses (seit Stufe
                          # KW3/KW6 des Bauplans analysen/bauplan_koerperweg_neu.md der eigene
                          # Koerper-Prozess: Cutter und Abfragebild). 3072 = traegt das Median-Event (M3: 266
@@ -5975,7 +5905,7 @@ def verdict_v2(cfg, ours, max_bw, confirmed=None, det_t=None):
 # Kategorie-ANZEIGE-Tabellen: KAT_LABELS/KAT_FARBE wohnen seit Modulumbau R1 in
 # webui/bausteine.py (Helfer-Heimat). Re-Import wie gt_leiste unten (Kompatibilitaet
 # fuer Service-Meldetexte und verbleibende Seiten; Abbau erst mit M-Schlussetappe).
-# Tranche D (Kennung/Anzeige-Trennung): kat_wort/kat_map/stufe_wort/reihen_wort
+# Tranche D (Kennung/Anzeige-Trennung): kat_wort/kat_map/stufe_wort
 # sind die UEBERSETZTEN Anzeige-Fassungen. Sprach-Stufe 4 hat die MELDETEXTE
 # nachgezogen — Push-Titel und Alert-Saetze lesen jetzt ebenfalls
 # _kat_wort()/vertrauen.wort_sprachig(). KAT_LABELS/vertrauen.LABELS bleiben
@@ -5984,7 +5914,7 @@ def verdict_v2(cfg, ours, max_bw, confirmed=None, det_t=None):
 #
 # SPRACH-STUFE 4 — SAMMEL-GRENZMARKER der Meldetexte in verifyd.py (Muster
 # des do_POST-Kopfes). Sprachfaehig sind: Push-Titel (Kategorie), Event-Alert,
-# Anwesenheits-TITEL, Personen-Erkennung (Koerper), Vision-Meldungen und der
+# Anwesenheits-TITEL, Personen-Erkennung (Koerper) und der
 # Video-Rueckfall-Zusatz. BEWUSST literal bleiben:
 # (a) DEUTSCHE Alt-Meldetexte — Anwesenheits-Satz ("… erkannt (…)") und alle
 #     Stoerungs-Pushes der Wartungsjobs ("suslik-Stoerung", "Master-Backup
@@ -6000,7 +5930,7 @@ def verdict_v2(cfg, ours, max_bw, confirmed=None, det_t=None):
 #     nie als Anzeigewort.
 from webui.bausteine import KAT_LABELS, KAT_FARBE   # noqa: F401 (Re-Export)
 from webui.bausteine import kat_map as _kat_map, kat_wort as _kat_wort
-from webui.bausteine import reihen_wort as _reihen_wort, stufe_wort as _stufe_wort
+from webui.bausteine import stufe_wort as _stufe_wort
 from webui.bausteine import bruecke_grund as _bruecke_grund   # D1: Diagnose-Kennung -> Satz
 
 
@@ -7582,7 +7512,10 @@ class Vorlauf:
     Ziel `vorlauf_max` mit Pause bis unter `vorlauf_min` (NZ1); bei Vorrat aus oder Cache an der
     Grenze ist das Ziel die Zahl der Analyseplaetze. Hoechstens `vorlauf_parallel` Abrufe, alle Torplaetze, je Abruf
     die Frist der heutigen Job-Frist (`job_deadline`), drei Versuche. Jeder bereite Clip haelt einen benannten Pin;
-    faellt sein Ereignis aus dem Ziel, wird er geloest und das Ereignis ist wieder holen.
+    faellt sein Ereignis aus dem Ziel, wird er geloest und das Ereignis ist wieder holen. Nach einem gelungenen Abruf
+    fragt derselbe Faden vor „bereit" die Personenzahl bei Frigate und legt sie mit ihrer Basis (Kamera, Anfang, Ende)
+    am Datensatz ab; `process` uebernimmt sie, wenn die Basis passt (Bauplan analysen/bauplan_personenzahl_vorlauf.md,
+    Stufe PZ1). Ein vorgefundener Clip wird ohne diese Zaehlung bereit (Entscheid E4 b).
 
     ZUTEILEN tut der Abholer (`Service._dispatch_pick`) mit derselben Runde ueber die zuteilbaren Ereignisse."""
 
@@ -7629,6 +7562,12 @@ class Vorlauf:
         self.aufnahme_fehler = 0
         self.aufnahme_letzter_fehler = None
         self._aufnahme_gemeldet = set()
+        # Bauplan Personenzahl im Vorlauf PZ1 Punkt 2 und 5: Vorab-Zaehlungen seit Start, ihre Zeit in Summe, die
+        # gescheiterten (query_failed) und die Fehlerarten, die schon eine WARNING hatten (Muster `_fehler_gemeldet`).
+        self.pz_vorab = 0
+        self.pz_vorab_s = 0.0
+        self.pz_vorab_fehler = 0
+        self._pz_gemeldet = set()
 
     # ----------------------------------------------------------- Einstellungen
     def _z(self, name, werk, klein, gross):
@@ -7697,6 +7636,9 @@ class Vorlauf:
             aufnahme = {"abfragen": self.aufnahme_abfragen, "deckel": self.aufnahme_deckel,
                         "rueckfall": bool(self.aufnahme_rueckfall), "fehler": self.aufnahme_fehler,
                         "letzter_fehler": self.aufnahme_letzter_fehler}
+            # Bauplan Personenzahl im Vorlauf PZ1 Punkt 5: Vorab-Zaehlungen seit Start, ihre Zeit, die gescheiterten
+            pz = {"personenzahl_vorab": self.pz_vorab, "personenzahl_vorab_s": round(self.pz_vorab_s, 1),
+                  "personenzahl_vorab_fehler": self.pz_vorab_fehler}
         # `an` ist immer wahr: der Disponent laeuft auch bei Vorrat aus (dann holt er fuer die Analyseplaetze).
         return {"abruf": abruf, "an": True, "ziel": self.ziel, "bereit": self.bereit, "min": tief,
                 "max": hoch, "laedt": laedt, "parallel": par,
@@ -7710,7 +7652,7 @@ class Vorlauf:
                 # Punkt 9: Zustandszahlen je Stufe (neu = wartet auf Metadaten), Versuche, Metadatenfehler, Faden.
                 "stufen": stufen, "versuche": self.versuche, "metadaten_fehler": self.meta_fehler,
                 "faden_lebt": self._t.is_alive() if self._t is not None else None,
-                "faden_grund": self.faden_grund, "aufnahme": aufnahme, **selbst}
+                "faden_grund": self.faden_grund, "aufnahme": aufnahme, **selbst, **pz}
 
     # ----------------------------------------------------------- Lebenszyklus
     def start(self):
@@ -7763,6 +7705,49 @@ class Vorlauf:
         _frames.pin_named(eid, DISPATCHER_PIN, dd)
         if not self._setzen(eid, anlegen, state=DISPATCH_READY, pinned=True, pin_at=time.time(), **felder):
             _frames.free_named(eid, DISPATCHER_PIN, dd)
+
+    def _count_needed(self, eid, info):
+        """Soll der Disponent fuer eid die Personenzahl vorab fragen (Bauplan Personenzahl im Vorlauf PZ1 Punkt 1)?
+        -> True mit Worker-Objekt, nicht eingespielt, Kamera, Anfang und Ende im Datensatz und noch ohne Zahl"""
+        # Das Worker-Objekt ohne Nebenwirkung lesen (Muster `job_quelle_melden`): `worker_dienst()` legte es an
+        return (getattr(self.svc, "_dienst_obj", None) is not None and not _einspiel.ist_einspiel(eid)
+                and bool(info.get("kamera")) and info.get("start_time") is not None
+                and info.get("end_time") is not None and info.get("person_count") is None)
+
+    def _person_count_ahead(self, eid, info):
+        """Die Personenzahl von eid nach dem gelungenen Abruf bei Frigate fragen (Bauplan Personenzahl im Vorlauf PZ1
+        Punkt 2), dieselbe Rechnung wie in `process`; wirft nie. -> (Felder `person_count` und
+        `person_count_basis` fuer den Datensatz oder {}, Zusatz der DEBUG-Zeile des Abrufs)"""
+        try:
+            if not self._count_needed(eid, info):
+                return {}, "person count not asked"
+            cfg = self.svc.cfg
+            basis = (info["kamera"], info["start_time"], info["end_time"])
+            ev = {"id": eid, "camera": basis[0], "start_time": basis[1], "end_time": basis[2]}
+            t0 = time.monotonic()
+            zahl = _personenzahl.aus_frigate(lambda p: api(cfg, p), ev, float(cfg["lookback_h"]) * 3600)
+            dauer = time.monotonic() - t0
+            gescheitert = zahl[1] == _personenzahl.ABFRAGE_FEHLER
+            text = str((zahl[2] or {}).get("fehler") or "")
+            art = text.split(":", 1)[0]
+            with self._mutex:
+                self.pz_vorab += 1
+                self.pz_vorab_s += dauer
+                erste = gescheitert and art not in self._pz_gemeldet
+                if gescheitert:
+                    self.pz_vorab_fehler += 1
+                    self._pz_gemeldet.add(art)
+            zusatz = f"person count {zahl[0] if zahl[0] is not None else zahl[1]} in {dauer:.1f}s"
+            if not gescheitert:
+                return {"person_count": zahl, "person_count_basis": basis}, zusatz
+            # Entscheid E3 (a): eine gescheiterte Abfrage sagt nichts ueber das Ereignis, der Platz fragt selbst
+            if erste:
+                self.svc.log.warning(f"vorlauf: the person count could not be asked ahead ({text}) — the analysis "
+                                     f"slot asks itself; further failures are counted")
+            return {}, zusatz
+        except Exception:                                 # noqa: BLE001
+            _logbuch.swallowed(_log, _logbuch.WARNING, "person count left to the analysis slot")
+            return {}, "person count failed"
 
     # ------------------------------------------------------------------ Reihenfolge
     def _frigate_halt(self):
@@ -8060,10 +8045,14 @@ class Vorlauf:
             groesse = self._lokal_bytes(eid)
             if groesse <= 0:
                 raise RuntimeError(f"empty clip in the cache for {eid} (0 bytes)")
+            # Bauplan Personenzahl im Vorlauf PZ1 Punkt 3: nach dem gelungenen Abruf und vor „bereit" die Personenzahl;
+            # `_person_count_ahead` wirft nie, ein gelungener Abruf bleibt so nie als gescheitert gebucht.
+            abruf_s = time.monotonic() - t0
+            felder, zusatz = self._person_count_ahead(eid, info)
             self.geholt += 1
-            self._bereit_pinnen(eid)
-            self.svc.log.debug(f"vorlauf: {eid} fetched in {time.monotonic() - t0:.1f}s "
-                               f"({groesse / 1048576.0:.1f} MB)")
+            self._bereit_pinnen(eid, **felder)
+            self.svc.log.debug(f"vorlauf: {eid} fetched in {abruf_s:.1f}s "
+                               f"({groesse / 1048576.0:.1f} MB), {zusatz}")
         except Exception as e:                            # noqa: BLE001
             self._versuch_gescheitert(eid, e)
         finally:
@@ -8785,12 +8774,6 @@ class Service:
         # LOCK-ORDNUNG unveraendert: _gpu_bg_lock -> Platz -> Job-Lock des
         # Platz-Workers. Kein Platz-Halter fordert dieses Lock an.
         self._gpu_bg_lock = threading.Lock()
-        self._vision_lock = threading.Lock()      # V4: schuetzt Single-Flight + Debounce-Timer des Vision-Urteils
-        self._vision_flug = None                  # core.visionurteil.Einfachlauf (lazy): 1 laufend + 1 wartend, Rest verworfen+gezaehlt
-        self._vision_timer = {}                   # pass_key -> Debounce-Timer (Timer-Token-Muster, s. _vision_anstossen): Urteil erst nach Durchgangs-Ende
-        self._kette_stumm = {}                    # Ketten-Schalter: pass_key -> ts der EINEN "vision_pfad=aus"-Zeile (eine je Durchgang, nicht je Event)
-        self._nachanalyse = {"laeuft": False, "pass_key": "", "gesamt": 0, "fertig": 0}  # .161: erneute Analyse EINES Durchgangs (Sammel-Modus an, Material fehlt)
-        self._vision_lebt = set()                 # .164: pass_keys mit WIRKLICH laufendem Vision-Thread (Waisen-Zweitsicherung)
         self.last_seen = self._load_last_seen()   # Person -> ts letzte Bestaetigung; aus dem Log
                                                   # rekonstruiert, sonst Push-Salve nach Neustart
         self.own_writes = self._load_own_writes() # eids mit VON UNS gesetztem sub_label (Echo-Freiheit)
@@ -9089,8 +9072,10 @@ class Service:
         Bauplan analysen/bauplan_namenszuordnung.md, Stufe NZ3 Punkte 2 und 3: process legt bei einer
         Frigate-Personenzahl ab zwei unter der Sperre seiner Kamera in `_nz_lauf` einen Eintrag je Kennung an
         (Bauplan analysen/bauplan_frigate_schreiber.md, Stufe FS2 Punkt 3; `zuordnung` = Ergebnis von
-        core.namenszuordnung.zuordnen fuer die Frigate-Ereignisse dieser Kamera, `nachbarn` = Akte-Zeilen des
-        Durchgangs je Kennung fuer den Wert einer Berichtigung); gelesen wird der Eintrag der eigenen Kennung, nur mit
+        core.namenszuordnung.zuordnen fuer die Frigate-Ereignisse dieser Kamera, `nachbarn` = Zeilen des Tages je
+        Kennung, seit Stufe PU2 des Bauplans analysen/bauplan_pass_urteil.md Kurzzeilen der Akten-Sicht ohne `ours`;
+        fuer den Wert einer Berichtigung liest der Lauf die ganze Zeile des Ziels einzeln); gelesen wird der Eintrag
+        der eigenen Kennung, nur mit
         dem Akte-Feld `namenszuordnung`, sonst bleibt alles wie bisher. Die Parameter bleiben `entry` und `nachhol`, weil
         Proben die Funktion durch eine mit genau diesen ersetzen. Traegt die Zuordnung fuer dieses Ereignis einen
         Namen, wird er geschrieben, sonst der
@@ -9129,6 +9114,7 @@ class Service:
 
         berichtigt = None
         if zuordnung is not None and not nachhol:
+            from core import akte as _akte
             letzte = {}                           # Kennung -> letzte Zeile des eigenen Schreibprotokolls
             eigene = {}                           # Kennung -> alle Namen ihrer Zeilen ohne readonly (FS1 Punkt 1b)
             p = self._writes_pfad()
@@ -9151,7 +9137,16 @@ class Service:
                         or bool(letzte[ziel].get("readonly")) != nur_lesen
                         or (ziel == eid if nur_lesen else ziel not in self.own_writes)):
                     continue
-                cos = ((((nachbarn or {}).get(ziel) or {}).get("ours") or {}).get(r["name"]) or {}).get("max") or 0
+                # Stufe PU2 Punkt 2: eine Kurzzeile traegt kein `ours`, dann die ganze Zeile des Ziels einzeln
+                nb = (nachbarn or {}).get(ziel)
+                if nb is not None and "ours" not in nb:
+                    try:
+                        nb = _akte.sicht(self.log_path).zeile(ziel)
+                    except Exception:                       # noqa: BLE001  der Wert faellt auf 0, der Lauf geht weiter
+                        _logbuch.swallowed(_log, _logbuch.WARNING,
+                                           "value of a name correction is 0, the line of its target was not read")
+                        nb = None
+                cos = (((nb or {}).get("ours") or {}).get(r["name"]) or {}).get("max") or 0
                 if nur_lesen:
                     self._writes_append(eid=ziel, label=r["name"], score=_score(cos), cos=cos, readonly=True,
                                         berichtigt=alt, grund=r["grund"])
@@ -9493,7 +9488,7 @@ class Service:
         #   faces/       die gelernten Gesichter (bis zum Umzug E4 der Altbestand, danach
         #                der abgeleitete Personenordner)
         #   personlern/  der alte Bestand des ausgebauten Koerper-Lernlaufs (Modell,
-        #                Lernbilder, Laeufe, Vision-Galerien); er geht nur ueber den
+        #                Lernbilder, Laeufe, Galerien); er geht nur ueber den
         #                Papierkorb (daten_aufraeumen, Bauplan analysen/bauplan_koerperweg_neu.md
         #                Stufe KW6 Punkt 3, Entscheid N), nie direkt aus diesem Job
         #   backups/     alte Master-Sicherungen aus Versionen vor dem Schnitt E3d (das
@@ -9759,7 +9754,7 @@ class Service:
         selbst. Der Nachlauf _qs_nochmal bleibt in seiner Funktion erhalten
         (er wird nur ebenfalls entprellt)."""
         if not sofort and QS_FENSTER_S > 0:
-            # Timer-Token-Muster wie _vision_anstossen: jeder neue Ausloeser
+            # Timer-Token-Muster: jeder neue Ausloeser
             # verschiebt die Faelligkeit nach hinten, gedeckelt auf
             # erster Ausloeser + QS_DECKEL_S; nur DER Timer feuert, der zuletzt
             # gesetzt wurde.
@@ -9876,8 +9871,8 @@ class Service:
 
     def _qs_faellig(self, mein_timer):
         """Das Sammelfenster ist abgelaufen (Stufe A, .511) — jetzt EIN Lauf fuer
-        alles, was sich seither angesammelt hat. Token-Pruefung wie
-        _vision_faellig: ein neuerer Timer hat Vorrang, dieser hier schweigt dann.
+        alles, was sich seither angesammelt hat. Token-Pruefung: ein neuerer
+        Timer hat Vorrang, dieser hier schweigt dann.
         EHRLICHE GRENZE: der Timer ist ein daemon-Thread. Endet der Dienst
         innerhalb des Fensters (Neustart nach Config-Aenderung, Container-Stop),
         faellt der angesammelte Lauf aus; der Bericht ist dann bis zum naechsten
@@ -10449,7 +10444,9 @@ class Service:
                         # .341 (User 25.08.): Lernlaeufe, Waisen-Pins, Kompilat-Caches —
                         # die drei Stellen, die bisher unbegrenzt wuchsen.
                         ("stale data cleanup", self.alt_aufraeumen),
-                        ("update check", self.update_check)]
+                        ("update check", self.update_check),
+                        # Bauplan analysen/bauplan_plattenbelegung.md, Stufe PB2 Punkt 3: der letzte feste Schritt.
+                        ("disk usage", self.disk_usage_measure)]
                 jobs += [("body recognition catch-up", self._koerper_nachzug)] * any(self.cfg.get(k) for k in __import__("core.koerperweg", fromlist=["MELDE_SCHALTER"]).MELDE_SCHALTER)   # Stufe KW12 Punkt 3c
                 if datetime.datetime.now().day == 1:
                     jobs.append(("deckung rotation", self.deckung_rotieren))
@@ -11143,6 +11140,23 @@ class Service:
         with self._ev_wecker:
             wert = (self._ev_daten().get(eid) or {}).get("aufnahme")
         return wert if wert in (AUFNAHME_DECKEL, AUFNAHME_ABFRAGE_FEHLER) else None
+
+    def _dispatch_person_count(self, eid, ev):
+        """Die Personenzahl, die der Disponent fuer eid vorab gefragt hat (Bauplan Personenzahl im Vorlauf PZ1 Punkt 6,
+        Weg wie `_dispatch_aufnahme`). -> das Ergebnis von core.personenzahl.aus_frigate, wenn Kamera, Anfang und Ende
+        der Zaehlung zu `ev` passen, sonst None (bei abweichender Basis mit einer INFO)"""
+        if not hasattr(self, "_ev_wecker"):
+            return None
+        with self._ev_wecker:
+            info = self._ev_daten().get(eid) or {}
+            zahl, basis = info.get("person_count"), info.get("person_count_basis")
+        if zahl is None:
+            return None
+        if tuple(basis or ()) != (ev.get("camera"), ev.get("start_time"), ev.get("end_time")):
+            self.log.info(f"{eid} ({ev.get('camera')}): the dispatcher counted persons for other event times — "
+                          f"asked again")
+            return None
+        return zahl
 
     def _ev_eigen(self, eid, kennung):
         """Ist `kennung` noch die Besitzkennung im Datensatz von eid (D1 Punkt 4)? Nur unter `_ev_wecker`.
@@ -12997,7 +13011,7 @@ class Service:
         "worker_rss_max_mb": (int, 0, 16384, "memory budget of ONE analysis worker in MB. The persistent worker is restarted cleanly once it exceeds this, and on machines where the thread formula cannot measure system memory itself (Nvidia, CPU, ROCm) this is also the worker's share of the process guard's limit: there the service ADDS what it has measured for its neighbours in the same container (itself, the live-watcher engine, one decoder per watcher) instead of assuming them inside this number. The factory value 4096 catches a runaway worker without firing in normal work (a warm worker really holds about 1.9 GB). 0 turns the policy rule OFF - then only the container's own memory rule guards the process, which aborts open jobs when the container is about to run out. Do not set a small non-zero value: anything near or below what a worker really needs restarts it during normal work, and every restart costs the jobs that were open"),
         "personwork_rss_max_mb": (int, 512, 16384, "memory threshold (MB) of the body-recognition process — large events degrade sampling instead of exhausting memory"),
         "person_backend": (list, ["cpu", "openvino:GPU", "openvino:NPU", "cuda", "migraphx"], None, "compute placement of the body-recognition embedding model — cpu is the measured default (the path is dominated by video decode, not by this model; measured 18.8 ms/image on CPU vs 3.2 ms on an Intel iGPU). The accelerator values need the matching image variant (openvino in gpu/gpu-legacy, cuda in cuda, migraphx in rocm) and an extra GPU context can starve the live watchers — move it only after measuring on your box; on failure the model falls back to CPU loudly"),
-        "wanduhr_min_kerne": (int, 1, 64, "self-measurement gate: minimum PHYSICAL cores (capped by a cgroup CPU quota if one is set) required to run the boot-time timing self-measurement, which is a second full analysis process next to the live one. The default 4 is a structural floor (2 processes x 2 concurrent parts each: video decode + inference), not a measured value. On a machine below the floor the measurement is skipped loudly and run-duration forecasts keep the labeled fallback values. Lower this deliberately if you accept minutes of full load on a small machine in exchange for measured forecasts. Also used as the weak-machine floor for one first-boot default: on a fresh install below it, cpu_threads is preset to the measured physical core count — raising it widens that group too. It no longer decides the starting state of the recognition chain: since 0.1.0.541 EVERY fresh install starts with face recognition only (body and vision paths off), whatever the machine measures, and you switch them on when you want them"),
+        "wanduhr_min_kerne": (int, 1, 64, "self-measurement gate: minimum PHYSICAL cores (capped by a cgroup CPU quota if one is set) required to run the boot-time timing self-measurement, which is a second full analysis process next to the live one. The default 4 is a structural floor (2 processes x 2 concurrent parts each: video decode + inference), not a measured value. On a machine below the floor the measurement is skipped loudly and run-duration forecasts keep the labeled fallback values. Lower this deliberately if you accept minutes of full load on a small machine in exchange for measured forecasts. Also used as the weak-machine floor for one first-boot default: on a fresh install below it, cpu_threads is preset to the measured physical core count — raising it widens that group too. It no longer decides the starting state of the recognition chain: since 0.1.0.541 EVERY fresh install starts with face recognition only (body path off), whatever the machine measures, and you switch them on when you want them"),
         "analyse_timeout_s": (int, 60, 3600, "watchdog for one live analysis (seconds): if the analysis has not answered by then it is presumed hung, killed, and the event is retried once immediately with a doubled deadline (in worker mode on a fresh worker, otherwise in a fresh process). The default 600 is measured, not guessed: across 1394 live analyses on the reference machine the slowest successful run took 258 s, so 600 leaves over twice that, and the doubled retry additionally carries machines up to roughly 4-5x slower before an event is handed to the silent catch-up. Raise this if you keep seeing 'analyze watchdog' lines for runs that would have finished"),
         # Bauplan analysen/bauplan_fix_0113.md Stufe F1 Punkt 2: Frist des Migrationsskripts, Spanne wie
         # analyse_timeout_s; Werkswert und Herkunft in load_config.
@@ -13025,36 +13039,10 @@ class Service:
         # Bauplan GPU-Wartefrist, Stufe 1 (F1, Eigentuemer 28.09.2026 16:16:13): Werkswert 10,
         # Spanne 2-120; die Herleitung steht am Werkswert in load_config.
         "inferenz_frist_s": (int, 2, 120, "deadline for ONE computation the analysis worker hands to the Intel GPU, in seconds. If the GPU does not return it in time, the worker logs an ERROR ('inference HANG'), answers the event as a GPU hang, and the service replaces the worker process, because the GPU context is not trusted after an abandoned request; the event is treated as after the analysis watchdog, the other events in the worker go back into the queue. The default 10 is measured, not guessed: on the Intel test machine the longest of 3966 computations took 128 ms; 10 s also stays above the kernel's compute preemption timeout (7.5 s), where a legitimate computation may be held back, and below the driver's own abort of a GPU request (20 s). Raise it only if 'inference HANG' lines appear on a machine that is merely slow. analyse_timeout_s stays the outer limit for the whole event"),
-        # Vision detect (konzept_vision.md v2 §5): die zwei reinen Zahlen des
-        # Adapters. Endpunkt/Key/Prompt liegen im `vision`-Block und werden NUR
-        # auf dem Vision-Reiter bearbeitet — ein Key in dieser Tabelle stuende
-        # als value="..." im HTML (Key-Austritt, §10 Stufe 1).
-        "vision_max_tokens": (int, 256, 32000, "vision detect: token budget for one answer — the default is 12000, which is the value that was measured to be enough. 3000 was measured to be too small: the answer was cut off in the middle and counted as no verdict, so a whole run was wasted. Lower it only if your endpoint charges per token and you have seen your model answer well below that"),
-        "vision_timeout_s": (int, 10, 3600, "vision detect: seconds to wait for one request — a local model on a CPU machine needs minutes, an external endpoint seconds"),
-        # V4 (§7): Auslöser, Reissleine, Deckel und Sammel-Regel des Urteilspfads.
-        # Obergrenze 12 statt 10 (User-Entscheid 09.08.): "immer 12 gegen max 12".
-        # Die Referenzgalerien sind 12er — das Kandidaten-Gitter darf dieselbe
-        # Breite haben, dann steht Gitter gegen Gitter in gleicher Groesse.
-        "vision_bilder_je_pass": (int, 1, 12, "vision detect: how many of a walk-through's best pictures go into the ONE candidate grid, as cells — the reference galleries hold 12 pictures, so 12 is the cap here too. This is an UPPER LIMIT, not a demand: a walk-through with fewer usable pictures simply gets a smaller grid, and nothing is invented to fill it. The whole walk is shown as a single grid, so the cost is TWO requests per compared PAIR of galleries — the same two requests whether the grid has three cells or twelve, because every question is asked again with the galleries swapped"),
-        "vision_deadline_s": (int, 30, 7200, "vision detect: overall deadline for one request in seconds — the timeout above is a socket timeout, which a slowly trickling answer walks straight past; when this one hits, the connection is closed and the verdict is 'no vision verdict (timeout)'"),
-        "vision_anfragen_h": (int, 2, 5000, "vision detect: request limit per hour (every attempt counts, including failed ones); when it is reached vision pauses itself and says so instead of running on quietly"),
-        "vision_anfragen_tag": (int, 2, 20000, "vision detect: request limit per day — this is the day cap: one walk-through costs 2 requests per compared pair of galleries, and on a paid endpoint every request is money"),
-        "vision_quote": (float, 0.5, 1.0, "vision detect: share of the CAST votes that must agree for a walk-through verdict (1.0 = unanimous); a comparison without a usable answer is an abstention, never a vote against"),
-        "vision_min_voten": (int, 1, 10, "vision detect: how many consistent comparisons must back a name before there is a verdict — the winner has to hold its place against that many other galleries. The default is 1: the first comparison that comes out clean carries the verdict. Raise it if you want the winner to defend its place against further galleries; every extra confirmation costs two more requests. It can never demand more comparisons than you have galleries for: with two approved galleries there is exactly one possible pair"),
-        # Zwei optionale Meldungen, beide AUS im Auslieferungszustand. Sie aendern
-        # NICHTS an den bestehenden Alarmen — Vision bekommt kein Stimmrecht, kein
-        # Veto und kann nichts entwarnen (E6).
-        "vision_doppellauf": (bool, None, None, "vision detect: ask each pair twice with the galleries swapped (on by default) — the swap is what catches position bias: A in the first run and B in the swapped run mean the same gallery, so a contradiction exposes a model that just prefers the first picture. Measured here: every wrong answer across all test series was an \"A\", never a \"B\". Switching it off halves the requests and gives that check up; a comparison then rests on a single answer"),
-        "vision_meldung": (bool, None, None, "vision detect: send a short note through your usual channels when a walk-through has been judged (off by default) — it arrives AFTER the pass, minutes late on a local model, and it is information only: it never raises or cancels an alarm"),
-        "vision_alarm_unbestaetigt": (bool, None, None, "vision detect: alert when vision CONTRADICTS the body recognition (off by default) — it fires only when the body path claimed a known person, the run really happened, the model answered, and vision still confirmed nobody (neither, or the two swapped rounds disagreed). It stays quiet on walk-throughs the body path already called unknown (there vision agrees, so there is nothing to report) and when there was simply too little material: recognising known people is the strong side of this path, so a non-confirmation is a real signal — turning strangers away is the weak side, so it never votes in that direction"),
-        "vision_stimme": (bool, None, None, "vision detect: count a clean vision verdict as ONE additional support toward the body-path support rule, when it names the SAME person the body path already favors on that walk-through (on by default). It can only ever add that one vote: a contradiction or a tie between body candidates is simply no support (never a veto), vision alone never credits a pass, and alarms are completely untouched — this changes only how a pass is credited on the Today and Appearances pages. With the vision path set to 'aus' no automatic verdicts arise, so there is nothing to count; verdicts from runs you start yourself on the Vision page still vote, and verdicts that already exist keep voting even when vision detection as a whole is switched off later — this switch here is the one that silences them"),
         # Ketten-Schalter (Issue #21): Enum aus KETTE_STUFEN (eine Quelle fuer
         # Default, Whitelist und UI-Dropdown). "aus" ueberspringt den Weg an
         # der QUELLE — die teuren Rechnungen starten gar nicht erst.
         "person_pfad": (list, KETTE_STUFEN, None, "person (body) recognition path: immer = every event whose tracked person got no face name is checked | nur_wenn_gesicht_leer = only when the FACE path could NOT confirm everyone on the walk-through; when a video shows several people, such an event is always checked | aus = the path never starts by itself and no body picture is cut for recognition (the biggest saving on weak CPUs)"),
-        "vision_pfad": (list, KETTE_STUFEN, None, "vision detect path: immer = a run starts automatically at the end of every walk-through, as long as vision detect itself is switched on (today's behavior) | nur_wenn_gesicht_leer = the automatic run only starts when the FACE path could NOT confirm everyone on the walk-through | aus = no automatic vision runs at all; runs you start yourself on the Vision page keep working"),
-        "diagnostic_collection": (bool, None, None, "keep every JUDGED body image for inspection (Person -> Judged images): on = images of all passes stay for 30 days, roughly 20-40 MB a day; off (default) = they only live while the pass is running, then only the winning image and the verdict log remain"),
-        "vision_gitter_behalten": (bool, None, None, "keep the candidate grid image of vision runs that ended WITHOUT a verdict, even in lean mode: it is the only evidence to judge later whether a 'neither' was right; grids still expire with the normal 30-day trim (default: off)"),
         "fd_front_min": (float, 0.5, 1.0, "false-detection rule: frontality at/above which a detection looks like a static object (calibrated 0.85)"),
         "fd_sharp_min": (int, 200, 5000, "false-detection rule: sharpness (Laplacian var.) at/above which a crop is edge-rich like vegetation/spokes (calibrated 1500)"),
         "fd_det_max": (float, 0.5, 0.9, "false-detection rule: only detections BELOW this detector score can be discarded (calibrated 0.70)"),
@@ -13104,7 +13092,7 @@ class Service:
         # dem Blatt (konfigSpeichern sammelt alle cfg-*-Felder), koennen aber
         # nicht durch die generische Whitelist: die kennt keine Strings, und
         # ein Passwort in ihrer Tabelle stuende als value="…" im HTML — genau
-        # der Key-Austritt, wegen dem der Vision-Key dort auch nicht steht.
+        # der Key-Austritt, den die Tabelle nie zeigen darf.
         # Ihre Semantik ist die der Meldekanal-Secrets (leeres Feld behaelt).
         aenderungen = dict(aenderungen)
         _fa_roh = {k: aenderungen.pop(k) for k in _fauth.SEKTIONS_SCHLUESSEL
@@ -13134,15 +13122,6 @@ class Service:
                     return False, f"'{key}': ungueltiger Wert", False
                 if typ is not bool and not (lo <= w <= hi):
                     return False, f"'{key}': erlaubt {lo}–{hi}", False
-            # Bauplan analysen/bauplan_koerperweg_neu.md, Stufe KW9 Punkt 4: solange Vision geparkt ist, laesst sich
-            # die Stufe vision_pfad nicht einschalten; abgelehnt vor dem Schreiben des Stores, kein Neustart. "aus"
-            # geht durch. Ein schon gespeicherter Wert bleibt stehen und wirkt nicht (Punkt 5).
-            if key == "vision_pfad" and w != "aus":
-                from core import vision as _vis
-                _v_ok, _v_grund = _vis.vision_verfuegbar()
-                if not _v_ok:
-                    self.log.warning(f"CONFIG rejected: '{key}' = {w!r} — {_v_grund}")
-                    return False, _sprache.t("vision.geparkt_satz"), False
             angewendet[key] = w
         if not angewendet and _fa_neu is None:
             return False, "keine Aenderung", False
@@ -14161,905 +14140,6 @@ class Service:
             _logbuch.swallowed(_log, _logbuch.WARNING, "returning {'laeuft': False, 'standalone': False, 'text': f'supervis...")
             return {"laeuft": False, "standalone": False,
                     "text": f"supervisor status failed: {type(e).__name__}"}
-
-    # ------------------------------------------------- Vision detect (V1, §5)
-    # Duenne Maentel: Validierung, Test und Vorbedingungen liegen vollstaendig in
-    # core/vision.py (dort ohne laufenden Dienst pruefbar). Hier bleibt Store,
-    # Audit und der E4-Riegel. Der Vision-Pfad beruehrt den Urteilspfad NICHT.
-    def _vision_form(self, d, cloud_gate=True):
-        """Formularwerte ueber den gespeicherten Block legen (leeres Secret =
-        behalten, Muster notif_speichern) und pruefen -> (ok, block|msg)."""
-        from core import vision as _vis
-        return _vis.werte_pruefen(d or {}, self.cfg.get("vision") or {},
-                                  cloud_gate)
-
-    def vision_speichern(self, d):
-        """Vision-Block in den JSON-Store. Secrets im Audit maskiert; die
-        Cloud-Bestaetigung wird MIT Zeitstempel protokolliert (§9: ein Hinweis
-        neben einem Schalter dokumentiert keine Entscheidung). Kein Neustart:
-        den Block liest nur dieser Reiter, und die Live-Config wird hier
-        mitgezogen — die zwei Zahlen daneben laufen ueber /konfig und starten
-        wie gewohnt neu."""
-        from core import vision as _vis
-        ok, neu = self._vision_form(d)
-        if not ok:
-            return False, neu
-        # Ein NEU gewaehltes Modell muss aus der Entdeckung GENAU DIESER
-        # Verbindung stammen (§5: nie Modelle vorab, auch nicht ueber den
-        # Umweg des Speicherns). Ein schon gespeichertes Modell bleibt immer
-        # speicherbar — sonst sperrte ein Update ohne frische Entdeckung den
-        # Nutzer aus seiner eigenen Config aus.
-        _alt_m = str((self.cfg.get("vision") or {}).get("modell") or "")
-        if neu.get("modell") and neu["modell"] != _alt_m:
-            _p = self._vision_datei("vision_modelle.json")
-            if not (_vis.modelle_gueltig(_p, neu)
-                    and any(m.get("id") == neu["modell"]
-                            for m in _p.get("modelle") or [])):
-                return False, ("pick the model from the list this endpoint "
-                               "reported — check the connection first")
-        neu["aktiv"] = bool((self.cfg.get("vision") or {}).get("aktiv"))  # nur ueber das Gate
-        store = _lade_config_store(self.cfg)
-        store["vision"] = neu
-        _store_schreiben(_config_store_pfad(self.cfg), store)
-        self.cfg["vision"] = neu
-        audit = {k: neu.get(k) for k in ("preset", "betriebsart", "modell",
-                                         "think_aus", "cloud_ok", "cloud_ok_ts")}
-        audit["api_key"] = _mask_secret(neu.get("api_key"))
-        audit["endpunkt"] = _reg.endpunkt_anzeige(neu.get("endpunkt"))
-        audit["prompt_angepasst"] = bool(neu.get("prompt"))
-        with open(os.path.join(self.cfg["data_dir"], "config", "config_audit.jsonl"), "a") as f:
-            f.write(json.dumps({"ts": round(time.time(), 1), "vision": audit},
-                               ensure_ascii=False) + "\n")
-            f.flush()
-        self.log.info("VISION config changed via UI (key + endpoint masked)")
-        return True, "saved"
-
-    def vision_test(self, d):
-        """Der dreistufige Test-Knopf mit den AKTUELLEN Formularwerten (leeres
-        Key-Feld -> gespeicherter Wert), Ergebnis nach state/vision_test.json.
-        Nutzt ausschliesslich zur Laufzeit erzeugte Bilder — nie Bewohner-Bilder,
-        auch nicht auf Wunsch (§5).
-
-        Seit V4 kann EINE Stufe angefordert werden (`stufe`: 1|2|3). Der Browser
-        ruft sie nacheinander und fuellt das Testlog live — lokal dauert eine
-        Stufe Minuten, und ein Knopf, der solange schweigt, sieht aus wie ein
-        Haenger. Zusaetzlicher Server-Zustand entsteht dabei keiner: das
-        Protokoll ist dieselbe Datei wie vorher, sie waechst nur stufenweise."""
-        from core import vision as _vis
-        ok, block = self._vision_form(d)
-        if not ok:
-            return False, block
-        block["max_tokens"] = self.cfg.get("vision_max_tokens")
-        block["timeout_s"] = self.cfg.get("vision_timeout_s")
-        p = os.path.join(self.cfg["data_dir"], "state", "vision_test.json")
-        nr = int(d.get("stufe") or 0)
-        if nr:
-            prot = self._vision_datei("vision_test.json") if nr > 1 else {}
-            if not prot.get("stufen") or nr == 1:
-                prot = _vis.test_protokoll(block)
-            prot, weiter = _vis.test_stufe(block, nr, prot)
-        else:
-            prot, weiter = _vis.test_lauf(block), True
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        _store_schreiben(p, prot)          # atomar + fsync, gleicher Griff
-        stufe = next((s for s in prot["stufen"] if s["nr"] == nr), None)
-        self.log.info(f"VISION test{f' step {nr}' if nr else ''}: "
-                 f"{(stufe or prot)['ampel']}")
-        if nr:
-            return True, {"stufe": stufe, "weiter": bool(weiter),
-                          "ampel": prot["ampel"]}
-        return prot["ampel"] != "rot", f"test finished: {prot['ampel']}"
-
-    def vision_lage(self):
-        """(block, testprotokoll, vorbedingungen) fuer die Seite und das Gate.
-        Der Block wird beim Lesen auf die Kachel-Welt gezogen (V1 kannte
-        `preset`) — sonst verloere ein Update still die Verbindung."""
-        from core import vision as _vis
-        block = _vis.block_migrieren(self.cfg.get("vision") or {})
-        prot = self._vision_datei("vision_test.json")
-        vor = _vis.vorbedingungen(self.cfg["data_dir"], block, prot)
-        # Bauplan analysen/bauplan_koerperweg_neu.md, Stufe KW6 Punkt 4: Vision ist geparkt; der Grund reist mit
-        # (`geparkt`), die Seiten zeigen ihn, der Schalter bleibt zu.
-        ok, grund = _vis.vision_verfuegbar()
-        if not ok:
-            vor.update(erfuellt=False, geparkt=grund)
-        return block, prot, vor
-
-    def vision_geparkt_html(self):
-        """Der rote Hinweis der Vision-Seiten, solange Vision geparkt ist (Bauplan Koerperweg neu, KW6 Punkt 4).
-        -> HTML-Karte mit dem Grund oder "" """
-        from core import vision as _vis
-        if _vis.vision_verfuegbar()[0]:
-            return ""
-        return ('<div class="card" style="border:1px solid var(--crit);color:var(--crit)">'
-                + html.escape(_sprache.t("vision.geparkt_satz")) + "</div>")
-
-    def vision_parken(self):
-        """Steht vision.aktiv an, waehrend Vision geparkt ist: einmal auf aus setzen, mit WARNING (Bauplan Koerperweg neu,
-        KW6 Punkte 4 und 6, Fehler laut). Traegt der Config-Store den Eintrag, wird er dort auf aus geschrieben, mit
-        Audit-Zeile. Steht er nur im laufenden Wert (aus der yaml, load_config liest den Block auch dort), wird nur der
-        laufende Wert auf aus gesetzt: in die yaml schreibt der Dienst nicht, der Store bleibt unberuehrt, keine
-        Audit-Zeile. Steht er nirgends an, geschieht nichts.
-        -> True, wenn umgestellt"""
-        from core import vision as _vis
-        ok, grund = _vis.vision_verfuegbar()
-        if ok:
-            return False
-        with _cfg_lock:
-            store = _lade_config_store(self.cfg)
-            block = dict(store.get("vision") or {})
-            im_store = bool(block.get("aktiv"))
-            if not im_store and not (self.cfg.get("vision") or {}).get("aktiv"):
-                return False
-            if im_store:
-                block["aktiv"] = False
-                store["vision"] = block
-                _store_schreiben(_config_store_pfad(self.cfg), store)
-        self.cfg["vision"] = dict(self.cfg.get("vision") or {}, aktiv=False)
-        self.log.warning(f"VISION detect switched off: {grund}")
-        if not im_store:
-            return True
-        try:
-            audit = os.path.join(self.cfg["data_dir"], "config", "config_audit.jsonl")
-            os.makedirs(os.path.dirname(audit), exist_ok=True)
-            with open(audit, "a") as f:
-                f.write(json.dumps({"ts": round(time.time(), 1), "aenderungen": {"vision.aktiv": [True, False]},
-                                    "auto": f"vision parked (stage KW6): {grund}"}, ensure_ascii=False) + "\n")
-        except Exception as e:                                 # noqa: BLE001
-            self.log.error(f"VISION parked: audit line not written ({type(e).__name__}: {e}) — vision is off "
-                           "either way")
-        return True
-
-    def _vision_datei(self, name):
-        try:
-            with open(os.path.join(self.cfg["data_dir"], "state", name)) as f:
-                return json.load(f)
-        except Exception:
-            _logbuch.swallowed(_log, _logbuch.WARNING, "returning {}")
-            return {}
-
-    def _vision_modelle(self, block):
-        """Das gespeicherte Entdeckungs-Ergebnis — aber NUR, wenn es zu genau
-        dieser Verbindung gehoert (§5: nie Modelle vorab anzeigen). Nach einem
-        Kachel- oder Endpunkt-Wechsel ist es ungueltig und die Seite steht
-        wieder auf 'erst verbinden'. Ein fehlgeschlagener Versuch bleibt
-        dagegen sichtbar — die ehrliche Fehlermeldung ist der Sinn der Sache."""
-        from core import vision as _vis
-        prot = self._vision_datei("vision_modelle.json")
-        if prot.get("ok") and not _vis.modelle_gueltig(prot, block):
-            return {}
-        return prot
-
-    def vision_schluessel(self, d):
-        """Key-Sofortpruefung per Modell-Listen-Abruf (§5): kostenlos, kein
-        Bild. Ergebnis (ohne Geheimnisse) nach state/vision_modelle.json — die
-        Modellwahl der Seite liest genau diese Datei.
-
-        Bewusst OHNE Cloud-Gate geprueft (und deshalb auch ohne Speichern des
-        Blocks): hier verlaesst kein Bild das Haus, und die Bestaetigung nach
-        §9 ist eine Bild-Frage. Gespeichert wird die Verbindung erst ueber
-        `vision_speichern`, und dort gilt das Gate."""
-        from core import vision as _vis
-        ok, block = self._vision_form(d, cloud_gate=False)
-        if not ok:
-            return False, block
-        block["timeout_s"] = min(60, int(self.cfg.get("vision_timeout_s") or 60))
-        prot = _vis.schluessel_pruefen(block, block["timeout_s"])
-        p = os.path.join(self.cfg["data_dir"], "state", "vision_modelle.json")
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        _store_schreiben(p, prot)
-        self.log.info(f"VISION key check: {prot['ampel']} "
-                 f"({len(prot.get('modelle') or [])} models)")
-        # Die Liste faehrt MIT der Antwort zurueck (Live-Fund 08.08.): die Seite
-        # zeigt sie, ohne neu zu laden — sonst gingen die gerade eingetippten
-        # Felder verloren und die Liste passte danach nicht mehr zur
-        # gespeicherten Verbindung. Geheimnisse sind im Protokoll keine.
-        return bool(prot["ok"]), {k: prot[k] for k in
-                                  ("text", "modelle", "ts", "endpunkt",
-                                   "kachel", "ampel")}
-
-    # --------------------------------------------- Galerie-Wizard (V2, §6)
-    # Auch hier nur Maentel: Reihen-Vorschlag, Guete-Sieb, Kopien und
-    # Herkunft liegen vollstaendig in core/visiongalerie.py.
-    def _galerie_personen(self):
-        """Die massgebliche Personen-Menge: personlern/modell/status.json ->
-        personen (§3.2). NICHT der Gesichts-Bestand — der hat einen anderen
-        Nenner, und beide nebeneinander haben schon einmal verwirrt."""
-        try:
-            with open(os.path.join(self.cfg["data_dir"], "personlern", "modell",
-                                   "status.json")) as f:
-                return sorted((json.load(f).get("personen") or {}))
-        except Exception:
-            _logbuch.swallowed(_log, _logbuch.WARNING, "returning []")
-            return []
-
-    def _galerie_person_ok(self, person):
-        """Der Personen-Name aus einer POST-Anfrage wird zu einem PFAD
-        (personlern/galerien/<person>/). Deshalb kommt er nicht ungeprueft
-        durch: erlaubt ist ausschliesslich ein Name aus dem Koerpermodell —
-        eine exakte Whitelist, kein Muster-Filter, den man umschreiben kann.
-        Muster-Pruefungen allein haben in diesem Projekt schon zweimal nicht
-        gereicht (Anzeige- und Loesch-Weg)."""
-        return bool(person) and person in self._galerie_personen()
-
-    def vision_galerie_lage(self, person="", groesse=None, neu=False):
-        from core import vision as _vis
-        from core import visiongalerie as _vg
-        dd = self.cfg["data_dir"]
-        if not _vis.vision_verfuegbar()[0]:
-            # Bauplan Koerperweg neu, KW6 Punkt 4: geparkt — dieselbe Lage ohne Personen und ohne Lernlaeufe, nichts
-            # wird nachgerechnet oder geschrieben, das archivierte Modul wird nicht gerufen.
-            return _vg.wizard_lage(dd, lambda *_a, **_k: [], [], person, groesse, neu)
-        from core import personernte as _pe          # noqa: PLC0415  seit KW6 archiviert, nur hinter dem Tor
-        # Schaerfe einmalig nachziehen (§6.4): der Wizard liest nur, gerechnet
-        # wird genau hier und genau einmal je Bild.
-        _vg.schaerfe_nachziehen(dd, _pe.laeufe_lesen)
-        return _vg.wizard_lage(dd, _pe.laeufe_lesen, self._galerie_personen(),
-                               person, groesse, neu)
-
-    def vision_galerie_weg(self, person, schluessel, reihe, belegt=(),
-                           reihe_belegt=()):
-        """Eine Zelle ablehnen und den naechstbesten Kandidaten DERSELBEN
-        Ansicht liefern. Die Ablehnung landet in der EIGENEN Ablage der
-        Galerie — der Lernlauf-Status wird nie angefasst (§6.5).
-
-        `reihe_belegt` sind die Zellen, die in DIESER Reihe stehen bleiben; sie
-        fuellen die Vielfalts-Deckel des Kurators (.161), damit der Nachruecker
-        nicht den Tag oder das Ereignis doppelt, das der Nutzer gerade behalten
-        hat."""
-        from core import vision as _vis
-        from core import visiongalerie as _vg
-        ok, grund = _vis.vision_verfuegbar()
-        if not ok:
-            return False, grund                        # KW6 Punkt 4: geparkt, nichts geschrieben
-        from core import personernte as _pe          # noqa: PLC0415  seit KW6 archiviert, nur hinter dem Tor
-        if not self._galerie_person_ok(person):
-            return False, "unknown person"
-        dd = self.cfg["data_dir"]
-        _vg.ablehnen(dd, person, schluessel, reihe)
-        abgelehnt = _vg.abgelehnt_lesen(dd, person)
-        k = _vg.kandidaten(dd, _pe.laeufe_lesen, person)
-        nach_s = {_vg.schluessel(e): e for e in k}
-        gewaehlt = [nach_s[s] for s in (reihe_belegt or ())
-                    if s in nach_s and s != schluessel]
-        neu = _vg.nachruecken(k, reihe, abgelehnt, belegt, gewaehlt)
-        # Tranche D (Kennung/Anzeige-Trennung 3b): geliehen_text ist die
-        # UEBERSETZTE Anzeige fuer app.js (js.vw.geliehen); geliehen_aus
-        # bleibt die interne Kennung (Logik + Fallback). Additiv — kein
-        # bestehendes Feld aendert sich.
-        return True, {"zelle": dict(
-                          {kk: neu[kk] for kk in
-                           ("lauf_id", "datei", "blick", "hoehe", "tag",
-                            "camera", "geliehen_aus", "note",
-                            "begruendung")},
-                          geliehen_text=(_reihen_wort(neu["geliehen_aus"])
-                                         if neu.get("geliehen_aus")
-                                         else None)) if neu else None,
-                      "schluessel": (f'{neu["lauf_id"]}/{neu["datei"]}'
-                                     if neu else None),
-                      "abgelehnt": len(abgelehnt)}
-
-    def vision_galerie_vergessen(self, person):
-        """Das Ablehn-Gedaechtnis dieser Person leeren (Ruecknahme bleibt
-        moeglich, wie beim bestehenden Abnahme-Muster)."""
-        from core import vision as _vis
-        from core import visiongalerie as _vg
-        ok, grund = _vis.vision_verfuegbar()
-        if not ok:
-            return False, grund                        # KW6 Punkt 4: geparkt, nichts geschrieben
-        if not self._galerie_person_ok(person):
-            return False, "unknown person"
-        for s in list(_vg.abgelehnt_lesen(self.cfg["data_dir"], person)):
-            _vg.ablehnung_zuruecknehmen(self.cfg["data_dir"], person, s)
-        return True, "rejections forgotten"
-
-    def vision_galerie_abnahme(self, person, groesse, auswahl):
-        """Abnahme: Kopien + Herkunfts-Manifest (§6.6). `auswahl` ist die
-        Lesereihenfolge der Zellen als Schluessel (lauf_id/datei), None fuer
-        eine Luecke."""
-        from core import vision as _vis
-        ok, grund = _vis.vision_verfuegbar()
-        if not ok:
-            return False, grund                        # KW6 Punkt 4: geparkt, nichts geschrieben
-        from core import personernte as _pe          # noqa: PLC0415  seit KW6 archiviert, nur hinter dem Tor
-        from core import visiongalerie as _vg
-        if not self._galerie_person_ok(person):
-            return False, "unknown person"
-        if int(groesse or 0) not in _vg.GROESSEN:
-            return False, "unsupported gallery size"
-        dd = self.cfg["data_dir"]
-        k = {_vg.schluessel(e): e for e in
-             _vg.kandidaten(dd, _pe.laeufe_lesen, person)}
-        zellen = []
-        for s in auswahl:
-            e = k.get(s) if s else None
-            if s and not e:
-                return False, f"image {s} is no longer available — reload the page"
-            zellen.append(e)
-        if not [z for z in zellen if z]:
-            return False, "nothing to approve"
-        m = _vg.abnehmen(dd, person, zellen, int(groesse), bestand=len(k))
-        self.log.warning(f"VISION gallery approved: {person} {m['groesse']} cells "
-                 f"({m['luecken']} empty, {m['geliehen']} borrowed)")
-        return True, (f"approved — {m['groesse']} cells copied into the "
-                      "gallery folder")
-
-    def vision_schalter(self, an):
-        """E4-Gate: einschalten nur mit ALLEN Vorbedingungen (>=2 abgenommene
-        Galerien, gruener Test, Kandidaten-Quelle). Ausschalten geht immer.
-        Seit Stufe KW6 des Bauplans analysen/bauplan_koerperweg_neu.md (Punkt 4) lehnt das Einschalten mit dem Grund
-        ab, solange Vision geparkt ist."""
-        block, _prot, vor = self.vision_lage()
-        if an and vor.get("geparkt"):
-            self.log.warning(f"VISION detect not switched on: {vor['geparkt']}")
-            return False, _sprache.t("vision.geparkt_satz")
-        if an and not vor["erfuellt"]:
-            # .362 (Feld-Fund Tester B): uebersetzte Antwort statt EN-Literal.
-            # Drei literale t()-Aufrufe je Code (kein dynamischer Key,
-            # s. routes/vision._fehlt_text — gleicher Gate-Fang).
-            def _fehlt_text(code, params):
-                if code == "galerien":
-                    return _sprache.t("vision.schalter.fehlt_galerien",
-                                      **params)
-                if code == "test":
-                    return _sprache.t("vision.schalter.fehlt_test")
-                return _sprache.t("vision.schalter.fehlt_kandidaten")
-            return False, (_sprache.t("vision.schalter.fehlt") + " "
-                           + "; ".join(_fehlt_text(c, p)
-                                       for c, p in vor["fehlt_codes"]))
-        block["aktiv"] = bool(an)
-        store = _lade_config_store(self.cfg)
-        store["vision"] = block
-        _store_schreiben(_config_store_pfad(self.cfg), store)
-        self.cfg["vision"] = block
-        self.log.info(f"VISION detect switched {'on' if an else 'off'}")
-        return True, "on" if an else "off"
-
-    # ------------------------------------------- Vision-Urteilspfad (V4, §7)
-    # Auch hier nur Maentel: Kandidatenwahl, Kaskade, Sammel-Regel, Deckel,
-    # Zaehler und Protokoll liegen vollstaendig in core/visionurteil.py (dort
-    # ohne laufenden Dienst pruefbar). Hier bleibt: Debounce, Single-Flight mit
-    # Thread, Config-Werte und Log. DER ANALYSE-LOCK WIRD IN DIESEM GANZEN
-    # BLOCK NIE GENOMMEN — Vision haelt den Gesichts-Pfad nie auf (§7).
-    def _vision_regeln(self, lauf_regeln=None):
-        """Die Regeln EINES Laufs. Vorgabe ist die Config; `lauf_regeln`
-        ueberschreibt sie NUR fuer diesen einen Lauf (.164, User-Wunsch: "ich
-        kann den Testlauf nutzen, um mich an meine optimale Frameanzahl
-        ranzutesten" + "die Anzahl der Votes sollten wir einstellbar haben,
-        auch fuer den Test").
-
-        Der Weg ist ausdruecklich EINWEG: hier wird nichts gespeichert, und die
-        Automatik faehrt weiter mit den Config-Werten. Zulaessig sind nur die
-        beiden Felder, die der Test anbietet, und nur in den Grenzen ihrer
-        eigenen Whitelist-Eintraege — ein Formularwert wird nie ungeprueft zur
-        Regel."""
-        r = {"bilder_je_pass": self.cfg.get("vision_bilder_je_pass"),
-             "quote": self.cfg.get("vision_quote"),
-             "min_voten": self.cfg.get("vision_min_voten"),
-             "anfragen_h": self.cfg.get("vision_anfragen_h"),
-             "anfragen_tag": self.cfg.get("vision_anfragen_tag"),
-             # Der ECHTE Sammel-Schalter (.161): ohne ihn riet die
-             # Kein-Material-Meldung "turn on diagnostic collection", auch
-             # wenn er laengst an war (Live-Fund 08.08.).
-             "doppellauf": bool(self.cfg.get("vision_doppellauf", True)),
-             "sammeln": bool(self.cfg.get("diagnostic_collection"))}
-        wert = (lauf_regeln or {}).get("doppellauf")
-        if wert not in (None, ""):
-            # Ein Schalter, kein Zahlenwert: alles ausser den bekannten
-            # Falsch-Schreibweisen zaehlt als AN — und "an" ist die sichere
-            # Seite (der Tausch bleibt).
-            r["doppellauf"] = str(wert).lower() not in ("false", "0", "off",
-                                                        "no", "aus")
-        for feld, schluessel in (("bilder_je_pass", "vision_bilder_je_pass"),
-                                 ("min_voten", "vision_min_voten")):
-            wert = (lauf_regeln or {}).get(feld)
-            if wert in (None, ""):
-                continue
-            art, tief, hoch = self.CONFIG_WHITELIST[schluessel][:3]
-            try:
-                w = art(wert)
-            except (TypeError, ValueError):
-                continue
-            r[feld] = max(tief, min(hoch, w))
-        # .217 (V2, Hebel-Bilanz 16.08.): die WIRKSAMEN Anfrage-Einstellungen
-        # fahren in die Lauf-Zeile (visionurteil schreibt sie als
-        # zeile["einstellungen"]). Anlass: fuer keinen Prod-Lauf war belegbar,
-        # mit welchem Modell/Think-Wert er lief — die 09:49/13:02-Attribution
-        # blieb deshalb unentscheidbar. Nur Ausweis, keine neue Quelle: alles
-        # kommt aus dem Vision-Block bzw. der Kachel.
-        try:
-            import hashlib
-            from core import vision as _vis
-            _b = _vis.block_migrieren(self.cfg.get("vision") or {})
-            _p = _vis.kachel(_b.get("kachel"))
-            _pr = (_b.get("prompt") or "").strip()
-            r["einstellungen"] = {
-                "kachel": _b.get("kachel"), "modell": _b.get("modell"),
-                "think_aus": _vis.think_aus_wirksam(_b, _p),
-                "max_tokens": int(_b.get("max_tokens") or _p["max_tokens"]),
-                "custom_prompt": bool(_pr),
-                "prompt_hash": (hashlib.sha1(_pr.encode()).hexdigest()[:10]
-                                if _pr else "std")}
-        except Exception:
-            _logbuch.swallowed(_log, _logbuch.WARNING, "ignored")                      # Ausweis ist Mitnahme, nie Voraussetzung
-        return r
-
-    def _vision_galerien(self):
-        """Nur ABGENOMMENE und unversehrte Galerien (§6.6): eine, die eine
-        Nachabnahme braucht, urteilt nicht mehr mit — statt still mit halben
-        Loechern weiterzulaufen."""
-        from core import visiongalerie as _vg
-        dd = self.cfg["data_dir"]
-        return {n: m for n, m in _vg.alle(dd).items()
-                if _vg.pruefen(dd, n).get("status") == "gut"}
-
-    def _vision_anstossen(self, eid, entry=None):
-        """Debounce am Durchgangs-ENDE (Timer-Token-Muster, .510: der frueher hier
-        genannte Zwilling `_nachlern_anstossen` ist mit J18 entfallen): jedes neue
-        Event desselben Durchgangs setzt den szene_karenz_s-Timer zurueck, das
-        Urteil laeuft GENAU EINMAL, wenn der Durchgang wirklich vorbei ist.
-        Frueher zu urteilen hiesse, ueber einen halben Durchgang zu urteilen —
-        genau der Fehler, den das Szenario-Prinzip verbietet."""
-        from core import vision as _vis
-        if not eid or not (self.cfg.get("vision") or {}).get("aktiv") or not _vis.vision_verfuegbar()[0]:
-            return                               # KW6 Punkt 4: geparkt startet nichts
-        pk = (self._kontroll_speicher(eid, entry) or {}).get("pass_key")
-        if not pk:
-            return
-        if self.kette_stufe("vision") == "aus":
-            # Ketten-Schalter (Issue #21): QUELLE uebersprungen — kein Timer,
-            # kein Lauf. EINE laute Zeile je DURCHGANG, nicht je Event
-            # (Dedup unten; der 6-h-Verfall haelt die Map endlich).
-            jetzt = time.time()
-            with self._vision_lock:
-                self._kette_stumm = {k: t for k, t in self._kette_stumm.items()
-                                     if jetzt - t < 6 * 3600}
-                schon = pk in self._kette_stumm
-                self._kette_stumm[pk] = jetzt
-            if not schon:
-                self.log.info(f"VISION auto-run off (vision_pfad=aus) — pass {pk} "
-                         f"will not be judged automatically")
-            return
-        with self._vision_lock:
-            alt = self._vision_timer.get(pk)
-            if alt:
-                alt.cancel()
-            t = threading.Timer(int(self.cfg.get("szene_karenz_s", 90)),
-                                self._vision_faellig)
-            t.args = (pk, t)                     # Token: nur DIESER Timer feuert
-            t.daemon = True
-            self._vision_timer[pk] = t
-            t.start()
-
-    def _vision_faellig(self, pass_key, mein_timer):
-        with self._vision_lock:
-            if self._vision_timer.get(pass_key) is not mein_timer:
-                return                           # ein neuerer Timer hat uebernommen
-            self._vision_timer.pop(pass_key, None)
-        # Ketten-Schalter (Issue #21), Stufe "nur_wenn_gesicht_leer": erst am
-        # Durchgangs-ENDE steht fest, ob der Gesichts-Weg restlos bestaetigt
-        # hat (Regel B) — deshalb faellt die Entscheidung HIER, nicht beim
-        # Timer-Start. Nur der automatische Anstoss; manuelle Laeufe gehen
-        # direkt ueber vision_urteil_anstossen und bleiben frei.
-        # Modulumbau R2: Entscheid in core/kette. "aus" laeuft hier bewusst
-        # DURCH (heutiges Verhalten: dieser Punkt prueft nur die
-        # nur_wenn_gesicht_leer-Bedingung; die "aus"-Quelle sitzt in
-        # _vision_anstossen und laesst gar keinen Timer entstehen).
-        if _kette.entscheide(
-                self.kette_stufe("vision"),
-                lambda: self._gesicht_pass_bestaetigt(pass_key=pass_key)
-                ) == "gesicht_bestaetigt":
-            self.log.info(f"VISION run for pass {pass_key} not started — face path "
-                     f"confirmed the whole pass (vision_pfad=nur_wenn_gesicht_leer)")
-            return
-        self.vision_urteil_anstossen(pass_key)
-
-    def vision_waisen(self, pass_key=None):
-        """Verwaiste Lauf-Protokolle schliessen (.164, Live-Fund 09.08.).
-
-        Eine Waise ist ein Protokoll, das laut Anzeige noch laeuft, obwohl kein
-        Thread mehr dazu gehoert — der Dienst ist mitten im Lauf gestorben.
-        Ohne diesen Griff bleibt die Seite ewig auf "a run is going right now"
-        stehen und der Start-Knopf gesperrt (der User war real blockiert).
-
-        Der Lebend-Test kommt aus DIESEM Prozess (`_vision_lebt`): ein wirklich
-        laufender Lauf wird nie geschlossen. `pass_key=None` raeumt alles (beim
-        Dienst-Start, wo es per Definition keinen lebenden Lauf gibt).
-
-        Rueckgabe: Liste der geschlossenen pass_keys."""
-        from core import visionurteil as _vu
-        with self._vision_lock:
-            lebt = set(self._vision_lebt)
-        dd = self.cfg["data_dir"]
-        if pass_key:
-            if str(pass_key) in lebt:
-                return []
-            return [str(pass_key)] if _vu.waise_schliessen(dd, pass_key) else []
-        return _vu.waisen_schliessen(dd, lebt=lambda pk: pk in lebt)
-
-    def vision_waisen_start(self):
-        """Beim Dienst-Start EINMAL aufraeumen. Namensfreie Log-Zeile (§9): nur
-        die Zahl, keine Person, kein pass_key-Inhalt darueber hinaus."""
-        try:
-            geschlossen = self.vision_waisen()
-        except Exception as e:
-            self.log.error(f"VISION orphan check failed: {e}")
-            return 0
-        if geschlossen:
-            self.log.error(f"VISION: closed {len(geschlossen)} unfinished run(s) "
-                     "from before the restart — they were left without a "
-                     "result and would have blocked their walk-through")
-        return len(geschlossen)
-
-    def vision_urteil_anstossen(self, pass_key, manuell=False, lauf_regeln=None):
-        """Single-Flight mit gedeckelter Warteschlange (§7): 1 laufend +
-        1 wartend, alles weitere wird verworfen UND gezaehlt. Der gemessene
-        lokale Server laeuft mit --parallel 1; zwei gleichzeitige Laeufe wuerden
-        sich dort gegenseitig ausbremsen und den Deckel doppelt verbrauchen.
-
-        .164: VOR dem Single-Flight faellt ein etwaiger Waisen-Stand dieses
-        Durchgangs — sonst blockierte ein toter Lauf den Start fuer immer.
-        Seit Stufe KW6 (Bauplan analysen/bauplan_koerperweg_neu.md, Punkt 4) startet geparkt kein Lauf."""
-        from core import vision as _vis
-        ok, grund = _vis.vision_verfuegbar()
-        if not ok:
-            self.log.warning(f"VISION run for pass {pass_key} not started: {grund}")
-            return False, grund
-        self.vision_waisen(pass_key)
-        with self._vision_lock:
-            if self._vision_flug is None:
-                from core import visionurteil as _vu
-                self._vision_flug = _vu.Einfachlauf()
-            lage = self._vision_flug.annehmen(pass_key)
-        if lage == "verworfen":
-            self.log.warning(f"VISION run for pass {pass_key} discarded "
-                     f"(one running, one queued)")
-            return False, "a vision run is already going for this pass"
-        if lage == "wartet":
-            return True, "queued behind the running vision run"
-        threading.Thread(target=self._vision_thread,
-                         args=(pass_key, manuell, lauf_regeln),
-                         daemon=True, name="vision").start()
-        return True, "vision run started"
-
-    def _vision_thread(self, pass_key, manuell, lauf_regeln=None):
-        # .164: der Thread traegt sich ein und wieder aus. Das ist die
-        # Zweitsicherung gegen verwaiste Protokolle: ein Lauf, zu dem KEIN
-        # lebender Thread gehoert, darf geschlossen werden, egal was im
-        # Protokoll steht.
-        with self._vision_lock:
-            self._vision_lebt.add(str(pass_key))
-        try:
-            self._vision_lauf(pass_key, manuell, lauf_regeln)
-        except Exception as e:
-            self.log.error(f"VISION run error ({pass_key}): {e}")
-        with self._vision_lock:
-            self._vision_lebt.discard(str(pass_key))
-            naechster = self._vision_flug.fertig()
-        if naechster:
-            # Der nachrueckende Lauf ist der automatische — er faehrt bewusst
-            # mit den Config-Regeln, nicht mit den Feld-Werten eines fremden
-            # Testlaufs.
-            threading.Thread(target=self._vision_thread,
-                             args=(naechster, False, None), daemon=True,
-                             name="vision").start()
-
-    def _vision_lauf(self, pass_key, manuell=False, lauf_regeln=None):
-        """EIN Vision-Gesamturteil fuer einen Durchgang, ueber den ECHTEN Pfad
-        (der Szenario-Test faehrt genau diesen, nie eine Kopie).
-
-        `lauf_regeln` (.164) sind die Felder des manuellen Testlaufs — sie
-        gelten NUR fuer diesen Lauf und werden nirgends gespeichert."""
-        from core import vision as _vis
-        from core import visionurteil as _vu
-        blk = _vis.block_migrieren(self.cfg.get("vision") or {})
-        blk["max_tokens"] = self.cfg.get("vision_max_tokens")
-        blk["timeout_s"] = self.cfg.get("vision_timeout_s")
-        tiefe = int(self.cfg.get("vision_deadline_s") or 1200)
-
-        def _fragen(teile):
-            try:
-                roh, meta = _vis.anfrage(blk, teile, deadline_s=tiefe)
-            except _vis.VisionFehler as ex:
-                _logbuch.swallowed(_log, _logbuch.WARNING, "returning _vis.urteil_leer(...)")
-                return _vis.urteil_leer(
-                    grund="timeout" if ex.code == "deadline" else "fehler",
-                    backend=_vis.kachel(blk.get("kachel"))["label"],
-                    sichtbar=str(ex)[:200])
-            return _vis.antwort_auswerten(
-                roh, kachel_name=blk.get("kachel"), dauer_s=meta["dauer_s"],
-                quelle=meta["quelle"], custom_prompt=meta["prompt_angepasst"],
-                retry_ohne_zusatzfeld=meta["retry_ohne_zusatzfeld"])
-
-        # DIENST-LOG (V4b): Start UND Ende. Vorher stand im Service-Log gar
-        # nichts ueber Vision-Laeufe — beim Live-Debugging zeigte `docker logs`
-        # schlicht keine Zeile, obwohl minutenlang gearbeitet wurde.
-        # NIE ein Personenname hier: das Service-Log geht in Diagnosen und
-        # Support-Ausschnitte. Wer WER erkannt wurde, steht im Protokoll im
-        # Datenordner und in der Oberflaeche, nicht hier.
-        gal = self._vision_galerien()
-        self.log.info(f"VISION run start: pass={pass_key} "
-                 f"backend={_reg.endpunkt_anzeige(_vis.endpunkt_wirksam(blk)) or 'n/a'} "
-                 f"galleries={len(gal)} manual={bool(manuell)}")
-        z = _vu.pass_urteilen(self.cfg["data_dir"], pass_key, gal,
-                              self._vision_regeln(lauf_regeln), _fragen,
-                              manuell=manuell)
-        # Zellen-Ausweis (User 09.08.): WIE VIELE Bilder das Kandidaten-Gitter
-        # wirklich traegt, direkt in der End-Zeile — bisher stand das nur im
-        # Lauf-Protokoll (vision.jsonl), nicht im Dienst-Log. "7/10" heisst:
-        # 7 genommen, 10 waren als Obergrenze gewuenscht.
-        _rl = z.get("regeln_lauf") or {}
-        _zellen = _rl.get("bilder_wirksam")
-        _gew = _rl.get("bilder_je_pass")
-        self.log.info(f"VISION run end: pass={pass_key} "
-                 f"{'verdict' if z.get('person') else 'no verdict'} "
-                 f"votes={z.get('voten')} requests={z.get('anfragen')} "
-                 f"cells={_zellen if _zellen is not None else '?'}"
-                 f"/{_gew if _gew is not None else '?'} "
-                 f"{z.get('dauer_s')}s"
-                 + (f" — {z['grund']}" if z.get("grund") else ""))
-        try:
-            art = self._vision_melden(z)          # optional, beide Default AUS
-            if art:
-                self.log.info(f"VISION notice sent: pass={pass_key} kind={art}")
-        except Exception as e:
-            self.log.error(f"VISION notice failed: {e}")   # nie urteils-relevant
-        if z.get("stoerung"):
-            # Stiller Ausfall (§10 Stufe 3): DIE Fehlerklasse dieses Pfades.
-            # Watchdog-Konvention wie beim Fehlerserien-Waechter, damit es in
-            # derselben Log-Suche auftaucht.
-            self.log.error(f"DISTURBANCE (vision-serie): {z['ausfall_serie']} vision "
-                     f"runs in a row without a verdict — last reason: "
-                     f"{z.get('grund') or 'unknown'}")
-        return z
-
-    def _vision_unbestaetigt(self, z):
-        """Feuert der OPTIONALE Nicht-bestaetigt-Alarm fuer diesen Lauf?
-
-        Semantik, eng gefasst (User-Entscheid 08.08.): der Alarm meint genau
-        einen Fall — Vision WIDERSPRICHT der Koerper-Einstufung. Der Lauf ist
-        wirklich gelaufen, das Modell hat geantwortet, und trotzdem hat kein
-        Name gewonnen (konsistentes NEITHER oder Tausch-Widerspruch).
-
-        ABGRENZUNG SEIT V4c (User-Entscheid 08.08. spaetabend): Vision urteilt jetzt auch
-        ueber Durchgaenge, die die Koerper-Erkennung als UNBEKANNT gefuehrt hat
-        — dort ist ein Nicht-Bestaetigen aber ueberhaupt kein Widerspruch,
-        sondern UEBEREINSTIMMUNG, und der Alarm bleibt still (sonst feuerte er
-        bei jeder Paketlieferung: Laerm statt Signal). Die Koerper-Einstufung wird
-        dafuer als Vergleichs-INPUT gelesen (die Zeilen liegen ohnehin da), NICHT
-        als Vorschaltung des Laufs — der Lauf selbst kennt sie nicht mehr.
-
-        Ausdruecklich NICHT: zu wenig Material, Deckel, Selbst-Pause, Timeout,
-        Fehler, abgelaufenes Bild. Das waere Laerm, kein Signal.
-
-        Messbasis fuer diese Asymmetrie: die Bekannten-Erkennung liegt in den
-        Messreihen bei ~100 %, eine Nicht-Bestaetigung ist also aussagekraeftig;
-        die Fremd-Abweisung ist schwach (Decke 44 %), deshalb bekommt Vision in
-        die andere Richtung weiterhin kein Stimmrecht."""
-        if z.get("person") or not z.get("runden"):
-            return False
-        if not self._vision_koerper_namen(z):
-            return False            # unbekannt eingestuft -> kein Widerspruch
-        gruende = [r.get("grund") for r in z["runden"] if r.get("kein_votum")]
-        # .217: die Menge kommt aus core.vision.KEIN_VOTUM_INHALTLICH (eine
-        # Quelle) — als Literal haette sie neither_einseitig still verpasst.
-        from core import vision as _vis
-        return bool(gruende) and all(g in _vis.KEIN_VOTUM_INHALTLICH
-                                     for g in gruende)
-
-    def _vision_koerper_namen(self, z):
-        """Wen die KOERPER-Erkennung auf diesem Durchgang behauptet hat (Namen,
-        ohne FREMD). Vergleichs-Input, mehr nicht."""
-        return sorted({b.get("koerper_klasse") for b in (z.get("bilder") or [])
-                       if b.get("koerper_klasse")
-                       and b["koerper_klasse"] != "FREMD"})
-
-    def _vision_melden(self, z):
-        """Die zwei optionalen Meldungen — ueber die BESTEHENDEN Kanaele, ohne
-        eigenen Weg. Beide Schalter sind Produkt-Default AUS; ohne sie passiert
-        hier nichts. Personennamen stehen NUR im Meldungs-INHALT (das sind die
-        Nutzdaten), nie in der Service-Log-Zeile daneben."""
-        # Sprach-Stufe 4 (Eintrittspunkt (b)): die zwei Meldungen gehen in
-        # der gewaehlten Sprache raus; der MQTT-Payload unten bleibt
-        # byte-gleich (er traegt nur Kennungen, keinen Anzeigetext). Die
-        # Klammer-Plurale "picture(s)"/"comparison(s)" bleiben EINE Form
-        # (§8.18 — echte Pluralformen waeren eine bewusste Textaenderung),
-        # der Gedankenstrich-Zusatz ist ein eigener Schluessel (§8.11).
-        _melden.sprache_aktivieren()
-        s = z.get("sammlung") or {}
-        art, titel, text = None, None, None
-        if self.cfg.get("vision_alarm_unbestaetigt") and self._vision_unbestaetigt(z):
-            art, titel = "unbestaetigt", _sprache.t("meldung.vision.titel")
-            wer = self._vision_koerper_namen(z)
-            text = (_sprache.t("meldung.vision.unbestaetigt")
-                    + (" " + _sprache.t("meldung.vision.koerper_zusatz",
-                                        namen=", ".join(wer)) if wer else "")
-                    + " " + _sprache.t("meldung.vision.bilder_zusatz",
-                                       n=len(z["bilder"])))
-        elif self.cfg.get("vision_meldung") and (z.get("person") or z.get("bilder")):
-            art, titel = "info", _sprache.t("meldung.vision.titel")
-            text = (_sprache.t("meldung.vision.einig", name=z["person"],
-                               voten=s.get("voten"), bilder=s.get("bilder"))
-                    if z.get("person") else
-                    _sprache.t("meldung.vision.kein_urteil",
-                               grund=z.get("grund") or s.get("grund")))
-        if not text:
-            return None
-        # .163: ein Lauf, den der Nutzer im Erkennungstest selbst angestossen
-        # hat, ist kein Vorfall — die Meldung sagt das jetzt (Praefix im Text,
-        # eigenes Feld im MQTT-Payload). Die Unterscheidung steht schon im
-        # Protokoll (`manuell`), sie wird hier nur durchgereicht.
-        _herk = "manuell" if z.get("manuell") else "live"
-        self._mqtt_pub(_melden.topic(self.cfg, "vision_urteil"), json.dumps(
-            {"pass_key": z.get("pass_key"), "art": art,
-             "person": z.get("person"), "voten": s.get("voten"),
-             "bilder": s.get("bilder"), "ts": round(time.time(), 1)},
-            ensure_ascii=False), herkunft=_herk)
-        push(self.cfg, titel, text, herkunft=_herk)
-        if self.cfg.get("telegram_modus", "aus") in ("direkt", "beide"):
-            telegram_video(self.cfg, None, text, herkunft=_herk)
-        return art
-
-    def vision_test_lage(self, pass_key=""):
-        """Alles fuer den Erkennungs-Test (Drei-Wege-Sicht §4) in EINEM Griff:
-        die juengsten Durchgaenge und, wenn einer gewaehlt ist, die drei Wege
-        nebeneinander. Gesicht und Koerper kommen aus den BUECHERN — hier wird
-        nichts nachgerechnet."""
-        import datetime
-        import szenarien as _sz
-        from core import koerperweg as _kw
-        from core import vision as _vis
-        from core import visionurteil as _vu
-        dd = self.cfg["data_dir"]
-        by_eid = {}
-        grenze = time.time() - 3 * 86400
-        try:
-            with open(self.log_path) as f:
-                for ln in f:
-                    try:
-                        r = json.loads(ln)
-                    except Exception:
-                        _logbuch.swallowed(_log, _logbuch.WARNING, "skipped")
-                        continue
-                    if r.get("eid") and (r.get("start") or r.get("ts") or 0) >= grenze:
-                        by_eid[r["eid"]] = r
-        except FileNotFoundError:
-            pass
-        # .164: bevor die Seite einen Lauf als "laufend" zeigt, faellt ein
-        # etwaiger Waisen-Stand dieses Durchgangs. Sonst haengt die Anzeige an
-        # einem Lauf, den es nicht mehr gibt.
-        if pass_key:
-            self.vision_waisen(pass_key)
-        # Stufe KW5 (Bauplan analysen/bauplan_koerperweg_neu.md Punkt 3): die Koerper-Treffer aus der Treffer-Datei des
-        # neuen Koerperwegs, die Stimmen-Schwelle koerper_stimmen (Stufe KW12) aus der Config — DIESELBE Quelle wie /heute und
-        # /auftritte (ohne sie fuhr die Passliste den Signatur-Default und driftete von /heute weg, Randbefund der
-        # vision-stimme-2-Drittkontrolle).
-        kmap = _kw.treffer_karte(dd)
-        vmap = _vu.protokoll_karte(dd)      # nur URTEILE (Karte+Liste+Stimme)
-        kab = int(self.cfg["koerper_stimmen"])
-        passe, treffer = [], None
-        for tag in range(3):
-            t0 = (datetime.datetime.now().replace(hour=0, minute=0, second=0,
-                                                  microsecond=0)
-                  - datetime.timedelta(days=tag))
-            # .507 B3b: die Quelle liefert chronologisch; die Passliste zeigt die
-            # JUENGSTEN zuerst (sie wird unten auf 24 gekappt — ohne diese
-            # Umkehr stuenden dort die aeltesten Durchgaenge des Tages).
-            for s in sorted(_sz.szenarien_des_tages(
-                    by_eid, t0.timestamp(),
-                    (t0 + datetime.timedelta(days=1)).timestamp(), self.cfg,
-                    {}, koerper_map=kmap, koerper_ab=kab, vision_map=vmap),
-                    key=lambda s: -s["start"]):
-                pk = "%d" % round(s["start"])
-                passe.append({"pass_key": pk, "start": s["start"],
-                              "events": s["n"], "kameras": len(s["kams"]),
-                              "personen": sorted(s["pers"]),
-                              "vision": bool(vmap.get(pk))})
-                if pk == str(pass_key):
-                    treffer = s
-        sicht = None
-        if treffer is not None:
-            # Bauplan Koerperweg neu, KW6 Punkt 4: der Kontroll-Speicher des alten Koerper-Urteils
-            # (core.personlive) ist archiviert; geparkt gibt es keine Kontroll-Zeilen.
-            zeilen = []
-            if _vis.vision_verfuegbar()[0]:
-                from core import personlive as _plv  # noqa: PLC0415  seit KW6 archiviert, nur hinter dem Tor
-                zeilen = next((p["zeilen"] for p in _plv.kontrolle_lesen(dd)
-                               if p["pass_key"] == str(pass_key)), [])
-            # V4b: der LAUF-Stand (Erzaehl-Schritte + Urteil), nicht nur das
-            # Urteil — die Spalte zeigt waehrend eines Laufs mit, was passiert.
-            sicht = _vu.dreiwege(treffer, zeilen, kmap, _vu.lauf_lesen(dd, pass_key),
-                                 bool((self.cfg.get("vision") or {}).get("modell")),
-                                 _vu.gesichtsbilder(dd, treffer))
-        with self._vision_lock:
-            laeuft = bool(self._vision_flug and self._vision_flug.laeuft)
-        # ... oder das Protokoll sagt, dass ein Lauf ohne Urteil offen ist (nach
-        # einem Dienst-Neustart weiss der Prozess-Zustand nichts mehr davon).
-        laeuft = laeuft or bool((sicht or {}).get("vision", {}).get("laeuft"))
-        with self._vision_lock:
-            nach = dict(self._nachanalyse)
-        # .164: die Felder des manuellen Testlaufs brauchen ihre Grenzen — so
-        # viele Bestaetigungen, wie es Herausforderer gibt. Die ZELLENZAHL
-        # haengt seit .170 nicht mehr am Material (User-Fund: ein Durchgang mit
-        # einem Bild belegte das Feld mit 1, der Test fuhr `cells=1/1` statt
-        # der Config); Deckel ist die Whitelist-Obergrenze DERSELBEN
-        # Einstellung, kein zweites Literal. Begruendung im Docstring von
-        # routes.visiontest._felder.
-        _mat = (_vu.kandidaten(dd, pass_key, 1,
-                               sammeln=bool(self.cfg.get("diagnostic_collection")))
-                ["gesamt"] if treffer is not None else 0)
-        _gal_n = len(self._vision_galerien())
-        return {"passe": passe[:24], "pass_key": str(pass_key or ""),
-                "sicht": sicht, "laeuft": laeuft,
-                "lauffeld": {
-                    "zellen": int(self.cfg.get("vision_bilder_je_pass") or 1),
-                    "zellen_max": int(self.CONFIG_WHITELIST
-                                      ["vision_bilder_je_pass"][2]),
-                    "material": int(_mat or 0),
-                    "voten": int(self.cfg.get("vision_min_voten") or 1),
-                    "voten_max": max(1, _gal_n - 1),
-                    "galerien": _gal_n,
-                    "doppellauf": bool(self.cfg.get("vision_doppellauf", True))},
-                "laeufe": (_vu.laufliste(dd, pass_key)
-                           if treffer is not None else []),
-                # .161: die Events dieses Durchgangs (fuer die erneute Analyse)
-                # und ihr Laufzustand. Die eids kommen aus DERSELBEN
-                # Szenario-Gruppierung wie die Anzeige — nicht aus einer
-                # zweiten Rechnung (Szenario-Prinzip).
-                "eids": [e["eid"] for e in ((treffer or {}).get("evs") or [])
-                         if e.get("eid")],
-                "sammeln": bool(self.cfg.get("diagnostic_collection")),
-                "nachanalyse": nach}
-
-    def vision_nachanalyse(self, pass_key):
-        """.161: EINEN vergangenen Durchgang noch einmal analysieren, damit
-        seine beurteilten Bilder im Kontroll-Speicher entstehen.
-
-        Der Fall dahinter (Live-Fund 08.08.): der Sammel-Modus ist AN, aber der
-        gewaehlte Durchgang lief davor — dann fehlt Vision jedes Material, und
-        der alte Hinweis "turn on diagnostic collection" ging ins Leere.
-
-        Gefahren wird der BESTEHENDE Nachhol-Weg (`process(..., nachhol=1)`):
-        stumm, ohne Alarme, ohne Live-Echo, mit dem kurzen Nachhol-Timeout, und
-        Event fuer Event unter dem normalen Analyse-Lock — die Live-Erkennung
-        wird also nie verdraengt, sie kommt dazwischen. Kein zweiter Decode-
-        oder Analysepfad. Einziger Unterschied zum stillen Nachholen: der
-        Koerper-Strang laeuft mit, denn nur er legt die Bilder ab.
-
-        Ohne Sammel-Modus verweigert der Anstoss — die Bilder wuerden nach der
-        Karenz sofort wieder verschwinden."""
-        if not self.cfg.get("diagnostic_collection"):
-            return False, ("turn on diagnostic collection under Person first — "
-                           "without it the images are deleted again right after "
-                           "the pass")
-        eids = self.vision_test_lage(pass_key).get("eids") or []
-        if not eids:
-            return False, "no events found for this walk-through"
-        with self._vision_lock:
-            if self._nachanalyse.get("laeuft"):
-                return False, ("a re-analysis is already running — one at a "
-                               "time")
-            self._nachanalyse = {"laeuft": True, "pass_key": str(pass_key),
-                                 "gesamt": len(eids), "fertig": 0}
-        threading.Thread(target=self._nachanalyse_thread,
-                         args=(str(pass_key), list(eids)), daemon=True,
-                         name="nachanalyse").start()
-        return True, (f"re-analysing {len(eids)} event(s) — the judged images "
-                      "are collected along the way, this takes a few minutes")
-
-    def _nachanalyse_thread(self, pass_key, eids):
-        self.log.info(f"RE-ANALYSIS start: pass={pass_key} events={len(eids)}")
-        try:
-            for eid in eids:
-                self.process_safe(eid, nachhol=1, koerper=True,
-                                  einge_ts=time.time())
-                with self._vision_lock:
-                    self._nachanalyse["fertig"] = \
-                        int(self._nachanalyse.get("fertig") or 0) + 1
-        finally:
-            with self._vision_lock:
-                self._nachanalyse["laeuft"] = False
-            self.log.info(f"RE-ANALYSIS end: pass={pass_key}")
 
     def config_wiederherstellen(self, raw):
         """Config-Store aus einer hochgeladenen JSON zurueckspielen (UI 'Restore configuration').
@@ -16504,9 +15584,7 @@ class Service:
         reiht _person_live nur ein, und der eine Abarbeiter der Schlange zaehlt
         `_personlive_aktiv` (0 oder 1), solange er einen Eintrag bearbeitet; in seinen
         Pausen (Warten auf Lernlauf, Frigate, Schublade, nach einem Fehler) ist er 0,
-        die Messung kann dann auch bei gefuellter Schlange beginnen. Vision zaehlt
-        bewusst NICHT: dessen Urteil rechnet nicht im Dienstprozess (eigener/
-        externer Endpunkt-Prozess), nur der Anstoss laeuft hier."""
+        die Messung kann dann auch bei gefuellter Schlange beginnen."""
         # E0: fragt die Platz-Vergabe statt den Lock. Das ist die Frage
         # "MINDESTENS EIN Platz belegt" — nicht zu verwechseln mit der Frage des
         # BG-Gates ("ALLE Plaetze frei", `_alle_plaetze_frei`). Bei Kapazitaet 1
@@ -17383,7 +16461,7 @@ class Service:
                              f"{st.get('geometrien_rechenweg')}")
 
     def _zeitprotokoll(self, eid, entry, ainfo, einge_ts, z_platz, z_schreiben,
-                       warte_s, z_ende=None, z_analyse=None, z_vorlauf=None):
+                       warte_s, z_ende=None, z_analyse=None, z_vorlauf=None, personenzahl=None):
         """EINE BILANZZEILE JE EREIGNIS (.534 B5, Schalter `zeitprotokoll`).
 
         DER ANLASS, in Zahlen: im Lasttest vom 15.09. lief die Karte waehrend
@@ -17411,6 +16489,12 @@ class Service:
                        vor „analysis running"; Bauplan analysen/bauplan_namensliste.md
                        N1); ohne `z_vorlauf` „vorlauf n/a". Steht am Ende der Zeile,
                        damit die Spalten davor bleiben, wo sie waren.
+          personenzahl Zeit im Platz fuer die Personenzahl und ihre Quelle
+                       (`personenzahl` = (Sekunden, dispatcher|slot|metadata);
+                       Bauplan analysen/bauplan_personenzahl_vorlauf.md PZ1 Punkt 8);
+                       ohne Angabe oder ohne Quelle „personenzahl n/a". Letzte
+                       Spalte, hinter vorlauf; im Ring als `personenzahl_s` und
+                       `personenzahl_quelle`.
 
         Feldstau Stufe 5.4: process() ruft diese Funktion beim VERLASSEN der
         Platz-Klammer (Marke, Klammer und Platz sind zurueckgegeben) und reicht
@@ -17459,6 +16543,9 @@ class Service:
                       if z_analyse is not None else "nacharbeit n/a"),
                      (f"vorlauf {round(max(0.0, z_vorlauf - z_platz), 2)} s"
                       if z_vorlauf is not None else "vorlauf n/a")]
+            pz_s, pz_quelle = personenzahl if personenzahl is not None else (None, None)
+            pz_s = round(max(0.0, float(pz_s or 0.0)), 2) if pz_quelle else None
+            teile.append(f"personenzahl {round(pz_s, 1)} s ({pz_quelle})" if pz_quelle else "personenzahl n/a")
             if zt.get("kompilat_s"):
                 teile.insert(4, f"bau {zt['kompilat_s']} s")
             self.log.debug(f"zeit: {eid} " + " | ".join(teile))
@@ -17472,7 +16559,8 @@ class Service:
                       "decoder": zt.get("decoder"),
                       "bau_s": zt.get("kompilat_s"),
                       "rechnung_s": rechnung, "schreiben_s": schreiben,
-                      "gesamt_s": gesamt}
+                      "gesamt_s": gesamt, "personenzahl_s": pz_s,
+                      "personenzahl_quelle": pz_quelle}
             entry["zeiten"] = zeiten
             ring = getattr(self, "_zeiten_ring", None)
             if ring is None:
@@ -17500,13 +16588,16 @@ class Service:
         if not ring:
             return aus
         for feld in ("warte_s", "abruf_s", "uebergabe_s", "erstes_bild_s",
-                     "bau_s", "rechnung_s", "schreiben_s", "gesamt_s"):
+                     "bau_s", "rechnung_s", "schreiben_s", "gesamt_s", "personenzahl_s"):
             werte = sorted(float(z[feld]) for z in ring
                            if z.get(feld) is not None)
             if not werte:
                 continue
             aus["median"][feld] = round(werte[len(werte) // 2], 2)
             aus["summe"][feld] = round(sum(werte), 1)
+        # Bauplan Personenzahl im Vorlauf PZ1 Punkt 9: woher die Personenzahl der Ereignisse im Ring kam
+        aus["personenzahl_quellen"] = dict(collections.Counter(
+            z["personenzahl_quelle"] for z in ring if z.get("personenzahl_quelle")))
         # DER ANTEIL, UM DEN ES GEHT: wie viel der Platzzeit NICHT Rechnung war.
         # JE EREIGNIS gerechnet und davon der Median — NICHT aus den Medianen
         # der Spalten. Die stammen aus verschiedenen Ereignissen, und ihre Summe
@@ -19396,7 +18487,7 @@ class Service:
         auf JEDER Maschine, die misst — auch auf grossen aendert die
         Serialisierung den Messweg (dafuer misst sie unverfaelscht; "nicht
         doppellastig" gilt gegen Gesichts-Pass, Koerper-Strang und Analyse-Slot,
-        s. _live_aktiv — Anzeige-Transcodes und der Vision-Anstoss bleiben
+        s. _live_aktiv — Anzeige-Transcodes bleiben
         aussen vor, die rechnen im Dienstprozess nicht schwer).
         LOCK-ORDNUNG (unveraendert, nur mit dem Platz an der Stelle des alten
         Slot-Begriffs): _gpu_bg_lock -> Platz -> Exklusiv-Lock des Workers. Genau
@@ -23697,6 +22788,18 @@ class Service:
         ids.discard(None)
         return set(idents), ids
 
+    def _trash_locked(body):
+        """Dekorator: die Methode laeuft als Ganzes unter `_trash_lock`, der Sperre des Papierkorbs, die auch der Knopf
+        „Clean up now" nimmt (Bauplan analysen/bauplan_plattenbelegung.md PB1 Punkt 3). -> die umhuellte Methode"""
+        import functools
+
+        @functools.wraps(body)
+        def locked(self, *args, **kwargs):
+            with self._trash_lock:
+                return body(self, *args, **kwargs)
+        return locked
+
+    @_trash_locked
     def daten_aufraeumen(self):
         """Wartungsschritt „data cleanup" (Bauplan analysen/bauplan_datenordner_klein.md, Baustein „Ablauf", Stufen DK1 bis
         DK3): Unbekannt-Gruppen ohne Auftritt aufloesen (DK2, vor den Saetzen, damit frei gewordene Saetze im selben Lauf
@@ -23706,8 +22809,10 @@ class Service:
         Teile der Stufe DK3 (Archiv der Ereignisakte, Schreibprotokoll nach Frigate; die Unbekannt-Schlange raeumt der
         Verbraucher in seiner Runde, core.unbekannt_verbraucher.stuecke_raeumen), die Alterung der Koerperbilder (Bauplan
         analysen/bauplan_koerperweg_neu.md Stufe KW2 Punkt 3), der alte Ordner personlern/ in den Papierkorb (ebenda
-        Stufe KW6 Punkt 3), Papierkorb leeren; je Teil eigener Fang und eine INFO-Zeile mit Zahlen (das alte
-        Nutzungsjournal, die Koerperbilder und personlern/ nur, wenn etwas lag), ein Fehler eine ERROR-Zeile.
+        Stufe KW6 Punkt 3), die drei alten Dateien des ausgebauten Vision unter state/ in den Papierkorb (Bauplan
+        analysen/bauplan_vision_ausbau.md Stufe VA5 Punkt 7, Entscheid E7), Papierkorb leeren; je Teil eigener Fang und
+        eine INFO-Zeile mit Zahlen (das alte Nutzungsjournal, die Koerperbilder, personlern/ und die Vision-Dateien nur,
+        wenn etwas lag), ein Fehler eine ERROR-Zeile.
         -> None"""
         import anlernen as _al_d
         from core import lernlauf as _ll_d
@@ -23800,7 +22905,7 @@ class Service:
         except Exception as e:
             self.log.error(f"data cleanup: body images not aged ({type(e).__name__}: {e})")
         try:                                            # Bauplan Koerperweg neu KW6 Punkt 3 (Entscheid N): alter Bestand
-            # Der Ordner des ausgebauten Koerper-Lernlaufs (Modell, Lernbilder, Laeufe, Vision-Galerien) geht als Ganzes
+            # Der Ordner des ausgebauten Koerper-Lernlaufs (Modell, Lernbilder, Laeufe, Galerien) geht als Ganzes
             # in den Tagesordner des Papierkorbs (selbes Dateisystem, Umbenennen; liegt dort schon einer, mit Zaehler,
             # nie ueberschrieben); empty_trash loescht ihn nach der Papierkorbfrist. Keine Marke: der Schritt wirkt auch,
             # wenn eine alte Sicherung den Ordner zurueckbringt. Ohne Ordner keine Zeile (Muster altes Nutzungsjournal).
@@ -23819,6 +22924,29 @@ class Service:
                               f"entries, day {os.path.basename(tag_dir)}, folder {os.path.basename(ziel)}")
         except Exception as e:
             self.log.error(f"data cleanup: old person-learn folder personlern/ not moved to the trash "
+                           f"({type(e).__name__}: {e})")
+        try:                                            # Bauplan Vision-Ausbau VA5 Punkt 7 (Entscheid E7): alte Dateien
+            # Die drei Dateien des ausgebauten Vision unter state/ gehen wie personlern/ einzeln in den Tagesordner des
+            # Papierkorbs (Umbenennen, ein belegter Name bekommt einen Zaehler, nie ueberschrieben). Keine Marke: der
+            # Schritt wirkt auch, wenn eine Ruecksicherung sie zurueckbringt. Ohne Datei keine Zeile.
+            weg, tag_dir = [], _rq_d.trash_dir(rq_cfg, jetzt)[1]
+            for name in ("vision_test.json", "vision_modelle.json", "vision_zaehler.json"):
+                pfad = os.path.join(self.cfg["data_dir"], "state", name)
+                if not os.path.isfile(pfad):
+                    continue
+                os.makedirs(tag_dir, exist_ok=True)
+                ziel = basis = os.path.join(tag_dir, name)
+                n = 1
+                while os.path.lexists(ziel):            # derselbe Name am selben Tag zweimal: nie ueberschreiben
+                    n += 1
+                    ziel = f"{basis}.{n}"
+                os.rename(pfad, ziel)
+                weg.append(os.path.basename(ziel))
+            if weg:
+                self.log.info(f"data cleanup: {len(weg)} old file(s) of the removed vision recognition moved from "
+                              f"state/ to the trash ({', '.join(weg)}), day {os.path.basename(tag_dir)}")
+        except Exception as e:
+            self.log.error(f"data cleanup: old vision recognition files in state/ not moved to the trash "
                            f"({type(e).__name__}: {e})")
         try:
             r = _rq_d.empty_trash(rq_cfg, jetzt)
@@ -25266,8 +24394,12 @@ class Service:
             # des Stapels (core.personenzahl; Tuer-Konzept 3.2). Ein eingespieltes Ereignis nimmt sie aus
             # seinen Metadaten (3.7), nie aus Frigate. Nur auf dem Worker-Weg: der Alt-Weg kennt beides
             # nicht und fragt deshalb auch nicht. Unbrauchbar (3.5) heisst: kein fruehes Ende, eine
-            # WARNING je Ereignis und ein Zaehler in /health.
+            # WARNING je Ereignis und ein Zaehler in /health. Bauplan analysen/bauplan_personenzahl_vorlauf.md,
+            # Stufe PZ1 Punkt 7: ein Live-Auftrag aus der Schlange des Disponenten uebernimmt die Zahl, die der
+            # Disponent nach dem Abruf gefragt hat, wenn Kamera, Anfang und Ende passen; sonst fragt der Platz
+            # Frigate selbst. `_pz_quelle` sagt, woher die Zahl kam (dispatcher, slot, metadata, None ohne Zahl).
             _pzahl = None
+            _pz_quelle = None
             # Bauplan analysen/bauplan_namenszuordnung.md, Stufe NZ3 Punkt 1: die Frigate-Ereignisse, die die Zahl
             # ergeben haben (mit `data`: Weg, Rahmen, Schnappschuss), fuer die Namenszuordnung vor `_maybe_sublabel`.
             # Nur die Frigate-Abfrage liefert sie; Einspiel-Zweig, kein Worker oder gescheiterter Abruf: keine.
@@ -25286,14 +24418,21 @@ class Service:
             _aufnahme = self._dispatch_aufnahme(eid) if _cache_only else None
             if _wk is not None and _fail is None:
                 _t_pz = time.time()
+                _pz_vorab = (self._dispatch_person_count(eid, ev)
+                             if _cache_only and not _einspiel.ist_einspiel(eid) else None)
                 if _einspiel.ist_einspiel(eid):
                     _pzahl, _pz_grund = _einspiel.personenzahl_lesen(ev)
                     _pz_teile = {"quelle": "metadata"}
+                    _pz_quelle = "metadata"
+                elif _pz_vorab is not None:
+                    _pzahl, _pz_grund, _pz_teile, _pz_evs = _pz_vorab
+                    _pz_quelle = "dispatcher"
                 else:
                     _pzahl, _pz_grund, _pz_teile, _pz_evs = _personenzahl.aus_frigate(
                         lambda _p: api(cfg, _p), ev, float(cfg["lookback_h"]) * 3600)
+                    _pz_quelle = "slot"
                 _pz_s = time.time() - _t_pz
-                self.log.debug(f"{eid} ({camera}): person count {_pzahl} — {json.dumps(_pz_teile)}")
+                self.log.debug(f"{eid} ({camera}): person count {_pzahl} — {json.dumps(_pz_teile)} ({_pz_quelle})")
                 # Bauplan Pruefmaterial K3, Stufe PM2: eine als unbekannt eingespielte Zahl ist kein Fehler,
                 # sie laeuft ebenso ohne fruehes Ende, meldet aber INFO und zaehlt unter ihrem eigenen Grund.
                 if _pzahl is None:
@@ -25511,7 +24650,9 @@ class Service:
             # vom 20./21.09. stand `CL_OUT_OF_RESOURCES` in 24 Ereignis-Ordnern
             # und kein einziges Mal im Dienst-Log. Gedrosselt, weil der Fall per
             # Bauart in Serie auftritt (s. `_analyse_none_melden`).
-            if _verwurf == _reg.VERWURF_ANALYSE_NONE:
+            # Bauplan klein Stufe K10: ein Ereignis, das der Disponent ohne Clip uebergab (`_fail`), hat den Worker
+            # nie gefragt; es meldet hier nichts und loest keine Sofortprobe aus.
+            if _verwurf == _reg.VERWURF_ANALYSE_NONE and _fail is None:
                 if _ainfo.get("fehler_text"):
                     self._analyse_none_melden(_ainfo["fehler_text"],
                                               "nachhol" if nachhol else "live")
@@ -25598,9 +24739,11 @@ class Service:
             # ueber den Rechenkontext; ein fehlender Clip (NFS-Umzug der
             # Frigate-Medien, 21.09. vormittags: 55 solche Ereignisse in der
             # Nachhol-Liste) haette sonst einen gesunden Worker abgeschossen.
-            self._serie_alle_buchen(kategorie == "fehler",
-                                    "nachhol" if nachhol else "live",
-                                    verwurf=_verwurf)
+            # Bauplan klein Stufe K10: ohne Clip vom Disponenten (`_fail`) wurde nicht gerechnet, kein Aufruf.
+            if _fail is None:
+                self._serie_alle_buchen(kategorie == "fehler",
+                                        "nachhol" if nachhol else "live",
+                                        verwurf=_verwurf)
             # SD4 Fehlerserien-Waechter (qs.md §offen, qs_ebenen.md Paket 1): der 22.07.-Ausfall
             # blieb 9 h unbemerkt, weil Startup//health gruen blieben. Drei gescheiterte Analysen
             # IN FOLGE sind ein Struktursignal (Backend/Decode tot), kein Einzelfall-Rauschen ->
@@ -25611,7 +24754,9 @@ class Service:
             # sind KEINE Serie (Anlagen mit wenig Verkehr). >=3 statt ==3: eine ANHALTENDE
             # Stoerung meldet nach Cooldown erneut statt genau einmal im Prozess-Leben.
             if not nachhol:
-                if kategorie == "fehler":
+                if _fail is not None:
+                    pass        # Stufe K10: Disponent ohne Clip, Worker nie gefragt: zaehlt nicht, heilt nicht
+                elif kategorie == "fehler":
                     jetzt_ts = time.time()
                     # E0b: Verjaehrung, Hochzaehlen und Schwellenpruefung sind EIN
                     # Read-Modify-Write. Ungeschuetzt zaehlten zwei gleichzeitig
@@ -25832,13 +24977,17 @@ class Service:
                     _nz_m.append(time.monotonic())          # Ende des Wartens an der Kamera-Sperre
                     from core import namenszuordnung as _namenszuordnung
                     try:
-                        # Nachzug 19:05:31: die Akte-Zeilen des Tages kommen aus der Akten-Sicht wie bei /heute
-                        # (core/akte.py, Stufe ST1), nicht aus einem Lesen der ganzen Akte je Ereignis
+                        # Nachzug 19:05:31: die Akte-Zeilen des Tages kommen aus der Akten-Sicht (core/akte.py), nicht
+                        # aus einem Lesen der ganzen Akte je Ereignis; seit Stufe PU2 (analysen/bauplan_pass_urteil.md)
+                        # ihre Kurzzeilen (szenarien.KURZ_FELDER), fuer einen nicht gehaltenen Tag die ganzen Zeilen
+                        # ueber heute() wie bei /heute
                         from core import akte as _akte
                         _nz_tag = datetime.datetime.fromtimestamp(float(entry["start"])).replace(
                             hour=0, minute=0, second=0, microsecond=0)
                         _nz_t0, _nz_t1 = _nz_tag.timestamp(), (_nz_tag + datetime.timedelta(days=1)).timestamp()
-                        _nz_akten = _akte.sicht(self.log_path).heute(_nz_t0, _nz_t1)[0]
+                        _nz_akten = _akte.sicht(self.log_path).kurz(_nz_t0, _nz_t1)
+                        if _nz_akten is None:
+                            _nz_akten = _akte.sicht(self.log_path).heute(_nz_t0, _nz_t1)[0]
                         with _nz_klein:
                             _nz_offen = self.__dict__.setdefault("_nz_offen", {})
                             for _k in [k for k, v in _nz_offen.items() if str(v.get("camera")) == str(camera)
@@ -25948,18 +25097,11 @@ class Service:
                              f"(person_pfad=nur_wenn_gesicht_leer)")
                 else:
                     self._person_live(entry.get("eid"), entry)
-                # V4 (konzept_vision.md §7): dritter Weg, Auslöser auf
-                # PASS-Ebene und erst am Durchgangs-Ende (Debounce). Nur ein
-                # Timer-Start, keine Arbeit, kein Lock — die Analyse laeuft
-                # unveraendert weiter.
-                self._vision_anstossen(entry.get("eid"), entry)
             elif koerper:
                 # .161: Nachanalyse AUF WUNSCH eines Durchgangs. Sie faehrt den
                 # bestehenden Nachhol-Weg (stumm, keine Alarme, kein Live-Echo,
                 # kurzer Timeout) — mit der EINEN Ausnahme, dass der
-                # Koerper-Weg laufen darf. Vision wird bewusst NICHT angestossen:
-                # der Nutzer entscheidet selbst, wann er den (kostenpflichtigen)
-                # Lauf startet. Seit Stufe KW5 meldet der Koerper-Weg nie (nur
+                # Koerper-Weg laufen darf. Seit Stufe KW5 meldet der Koerper-Weg nie (nur
                 # Anzeige), die fruehere Stille-Sperre (.163) entfaellt damit. Seit KW12 meldet er auf Wunsch,
                 # aus einem Nachhol-Lauf aber nie (nachhol reist mit). Seit Stufe KR1 (Bauplan
                 # analysen/bauplan_koerper_rueckstau.md) ist der Eintrag „auf Wunsch“ und kommt in der Schlange zuerst.
@@ -26012,7 +25154,8 @@ class Service:
             # steht erst beim Verlassen der Platz-Klammer, mit `nacharbeit` (Feldstau 5.4).
             _ausgang.callback(self._zeitprotokoll, eid, entry, _ainfo, einge_ts, _z_platz,
                               _z_schreiben, _warte_s, z_ende=time.monotonic(),
-                              z_analyse=_z_analyse, z_vorlauf=_z_vorlauf)
+                              z_analyse=_z_analyse, z_vorlauf=_z_vorlauf,
+                              personenzahl=(_pz_s, _pz_quelle))     # Bauplan Personenzahl im Vorlauf PZ1 Punkt 7
             # D1, Stempel 7: nach der zeit:-Zeile angehaengt, also zuerst gerufen, direkt nach dem Verlassen der
             # Platz-Klammer; schreibt nichts, nimmt nur den Zeitpunkt (push wie oben, Rueckgabe None).
             _ausgang.push(lambda *_ausnahme: _m7.append(("slot exit", time.monotonic())))
@@ -26571,6 +25714,9 @@ class Service:
                     self.disk_warnung = None
             except Exception as e:
                 self.log.error(f"cache cleanup error: {e}")
+                # Bauplan analysen/bauplan_plattenbelegung.md PB1 Punkt 4(e): nur im Fehlerfall ein Schluessel mehr,
+                # der Knopf-Lauf zaehlt ihn; ohne Fehler bleiben die Schluessel wie bisher.
+                erg["fehler"] = f"{type(e).__name__}: {e}"
         self.log.debug(self._aufraeum_zeile(grund, mess, time.monotonic()))
         return erg
 
@@ -26696,14 +25842,18 @@ class Service:
         self.log.warning(f"cache_leeren {state.get('auftrag')}: interrupted by a restart — marked as aborted")
         self._cache_clear_write_result(dict(state, status="abgebrochen", grund="neustart"))
 
-    def cache_clear_run(self, job_id):
+    def cache_clear_run(self, job_id, keep_imported=True):
         """Loescht unter `_cleanup_lock` jede .mp4 in clips/, deren ctime vor der Merkdatei liegt und die weder
-        gepinnt noch eingespeist ist, und eicht danach den Groessenstand. -> dict mit den Zahlen des Laufs"""
+        gepinnt noch eingespeist ist, und eicht danach den Groessenstand. Mit keep_imported=False (der Knopf „Clean up
+        now", Bauplan analysen/bauplan_plattenbelegung.md PB1 Punkt 2) faellt auch ein eingespeister Clip, gezaehlt
+        unter geloescht_eingespeist; die Dauermarke bleibt liegen. -> dict mit den Zahlen des Laufs"""
         from core import frames as _fr
         cache = os.path.join(self.cfg["data_dir"], "clips")
         marker = os.path.join(cache, self.CACHE_CLEAR_MARKER_FILE)
         tally = {"geloescht": 0, "geloescht_bytes": 0, "behalten_gepinnt": 0, "behalten_eingespeist": 0,
                  "behalten_zeitstempel": 0, "fehler": 0, "erster_fehler": None}
+        if not keep_imported:
+            tally["geloescht_eingespeist"] = 0      # nur im Knopf-Lauf: die Ergebnisdatei des Support-Aufrufs bleibt
         t0 = time.monotonic()
         with self._cleanup_lock:
             try:
@@ -26712,7 +25862,7 @@ class Service:
                 clips, marks, remaining = self._cache_clear_scan(cache, job_id, tally, tick)
                 view = _fr.MarkenSicht(cache, marks)
                 for name in clips:
-                    remaining += self._cache_clear_one(cache, name, start_ns, view, tally)
+                    remaining += self._cache_clear_one(cache, name, start_ns, view, tally, keep_imported)
                     self._cache_clear_tick(job_id, tally, tick)
             finally:
                 try:
@@ -26765,8 +25915,9 @@ class Service:
                 self._cache_clear_tick(job_id, tally, tick)
         return clips, marks, part_bytes
 
-    def _cache_clear_one(self, cache, name, start_ns, view, tally):
-        """Entscheidet ueber eine .mp4 des Laufs, loescht sie gegebenenfalls und zaehlt das Ergebnis in `tally`.
+    def _cache_clear_one(self, cache, name, start_ns, view, tally, keep_imported=True):
+        """Entscheidet ueber eine .mp4 des Laufs, loescht sie gegebenenfalls und zaehlt das Ergebnis in `tally`;
+        keep_imported=False loescht auch einen eingespeisten Clip (Knopf-Lauf, PB1 Punkt 2).
         -> Bytes, die von ihr im Clip-Ordner bleiben (0 nach der Loeschung oder wenn sie schon weg ist)"""
         path = os.path.join(cache, name)
         try:
@@ -26782,7 +25933,8 @@ class Service:
         if view.gepinnt(name):
             tally["behalten_gepinnt"] += 1
             return st.st_size
-        if view.wird_behalten(name):
+        imported = view.wird_behalten(name)
+        if imported and keep_imported:
             tally["behalten_eingespeist"] += 1
             return st.st_size
         try:
@@ -26794,6 +25946,8 @@ class Service:
             return st.st_size
         tally["geloescht"] += 1
         tally["geloescht_bytes"] += st.st_size
+        if imported:
+            tally["geloescht_eingespeist"] += 1
         return 0
 
     def _cache_clear_tick(self, job_id, tally, tick):
@@ -26809,7 +25963,8 @@ class Service:
     def _cache_clear_summary(tally):
         """Die Zahlen eines Laufs als Text fuer das Log.
         -> str"""
-        return (f"{tally['geloescht']} clips deleted ({tally['geloescht_bytes'] / 1024**3:.2f} GB); kept: "
+        imported = (f", {tally['geloescht_eingespeist']} imported deleted" if "geloescht_eingespeist" in tally else "")
+        return (f"{tally['geloescht']} clips deleted ({tally['geloescht_bytes'] / 1024**3:.2f} GB){imported}; kept: "
                 f"{tally['behalten_gepinnt']} pinned, {tally['behalten_eingespeist']} imported, "
                 f"{tally['behalten_zeitstempel']} not older than the start; {tally['fehler']} errors")
 
@@ -26820,6 +25975,332 @@ class Service:
         tally["fehler"] += 1
         if tally["erster_fehler"] is None:
             tally["erster_fehler"] = f"{name}: {type(e).__name__}: {e}"
+
+    # Bauplan analysen/bauplan_plattenbelegung.md, Stufe PB1 Punkte 3 und 4 (Eigentuemer 08.12.2026 10:05:35: „Der
+    # Knopf sollte löschen im Hintergrund. Und zwar richtig aufräumen."). Der Knopf „Clean up now" der Seite System
+    # startet einen Lauf im eigenen Faden mit vier Teilen: alle Clips, die niemand haelt, auch eingespeiste
+    # (cache_clear_run mit keep_imported=False); unter `_trash_lock` den ganzen Papierkorb und alle Lernlaeufe der
+    # Gesichtserkennung samt ihren nicht uebernommenen Saetzen; cleanup_cache(grund="button"); zuletzt die Messung der
+    # Belegung (disk_usage_measure, Stufe PB2 Punkt 3). Der Stand liegt
+    # nur im Speicher (keine Datei: die Platte kann voll sein) und ist nach einem Dienststart weg. Ehrliche Grenzen
+    # stehen im Bauplan, Abschnitt „Was gleich bleibt, Grenzen und Preis".
+    _trash_lock = threading.Lock()            # Papierkorb: daten_aufraeumen und der zweite Teil des Knopf-Laufs
+    _space_run_lock = threading.Lock()        # haelt nur Pruefen und Setzen des Stands zusammen
+    _space_run = None                         # Stand des Knopf-Laufs (dict), None ohne Lauf seit dem Start
+
+    def space_run_accept(self):
+        """Nimmt einen Knopf-Lauf an: laeuft schon einer, startet nichts; sonst Stand „laeuft" mit Startzeit, dann Faden.
+        -> ("started" | "running" | "failed", Grund bei failed sonst None)"""
+        with self._space_run_lock:
+            if (self._space_run or {}).get("status") == "laeuft":
+                return "running", None
+            previous = self._space_run
+            state = {"status": "laeuft", "start": time.time(),
+                     "kennung": f"button-{time.strftime('%Y%m%d-%H%M%S')}-{os.urandom(3).hex()}"}
+            self._space_run = state
+        try:
+            self._space_run_start_thread(state)
+        except Exception as e:                    # noqa: BLE001  jeder Startfehler: der Lauf ist wieder frei
+            with self._space_run_lock:
+                if self._space_run is state:
+                    self._space_run = previous
+            self.log.error(f"clean up now: not started — thread start failed ({type(e).__name__}: {e})")
+            return "failed", f"thread start failed: {type(e).__name__}: {e}"
+        self.log.info(f"clean up now {state['kennung']}: started from the System page")
+        return "started", None
+
+    def _space_run_start_thread(self, state):
+        """Startet den Faden des Knopf-Laufs (eine eigene Stelle, an der die Probe e3_160 ein Scheitern nachstellt).
+        -> None; wirft, wenn der Faden nicht startet"""
+        threading.Thread(target=self._space_run_thread, args=(state,), name="platz-schaffen", daemon=True).start()
+
+    def space_run_state(self):
+        """Eine Kopie des Stands des Knopf-Laufs fuer die Seite System.
+        -> dict, oder None ohne Lauf seit dem Dienststart"""
+        with self._space_run_lock:
+            return None if self._space_run is None else dict(self._space_run)
+
+    def _space_run_thread(self, state):
+        """Faden des Knopf-Laufs: die vier Teile, danach der Endstand im Speicher, auch nach einer unerwarteten Ausnahme.
+        -> None"""
+        counts = {"fehler": 0}
+        final = dict(state, status="fertig_mit_fehlern", fehler=1, frei_vorher=None, frei_nachher=None,
+                     lernteil_offen=False)
+        try:
+            final = self._space_run_parts(state, counts)
+        except Exception as e:                    # noqa: BLE001  der Stand darf nie auf laeuft stehen bleiben
+            self.log.error(f"clean up now {state['kennung']}: run aborted ({type(e).__name__}: {e})")
+        finally:
+            final.setdefault("ende", time.time())
+            with self._space_run_lock:
+                self._space_run = final
+
+    def _space_run_parts(self, state, counts):
+        """Freier Platz vorher, Clips, Papierkorb und Lernlaeufe unter `_trash_lock`, cleanup_cache, Messung der
+        Belegung (PB2), freier Platz nachher, je Teil ein eigener Fang; dazu die Zeile ins Log. -> Endstand (dict)"""
+        job = state["kennung"]
+        took = {}
+        free_before = self._space_free()
+        t0 = time.monotonic()
+        try:
+            tally = self.cache_clear_run(job, keep_imported=False)
+            counts.update(clips=tally["geloescht"], clips_bytes=tally["geloescht_bytes"],
+                          clips_kept=tally["behalten_gepinnt"] + tally["behalten_zeitstempel"])
+            counts["fehler"] += tally["fehler"]
+        except Exception as e:                    # noqa: BLE001  ein Teil haelt die anderen nicht auf
+            counts["fehler"] += 1
+            self.log.error(f"clean up now {job}: clips not cleared ({type(e).__name__}: {e})")
+        took["clips"], t0 = time.monotonic() - t0, time.monotonic()
+        try:
+            with self._trash_lock:
+                self._space_run_trash(job, counts)
+        except Exception as e:                    # noqa: BLE001  ein Teil haelt die anderen nicht auf
+            counts["fehler"] += 1
+            self.log.error(f"clean up now {job}: trash and learning runs not cleaned up ({type(e).__name__}: {e})")
+        took["trash"], t0 = time.monotonic() - t0, time.monotonic()
+        try:
+            if self.cleanup_cache(grund="button").get("fehler"):
+                counts["fehler"] += 1
+        except Exception as e:                    # noqa: BLE001  ein Teil haelt die anderen nicht auf
+            counts["fehler"] += 1
+            self.log.error(f"clean up now {job}: cache cleanup failed ({type(e).__name__}: {e})")
+        took["cache"] = time.monotonic() - t0
+        try:                                      # vierter Teil (PB2 Punkt 3): die Tabelle zeigt den Stand danach
+            self.disk_usage_measure()
+        except Exception as e:                    # noqa: BLE001  ein Teil haelt die anderen nicht auf
+            counts["fehler"] += 1
+            self.log.error(f"clean up now {job}: disk usage not measured ({type(e).__name__}: {e})")
+        self._space_run_log(job, counts, took)
+        return dict(state, status="fertig_mit_fehlern" if counts["fehler"] else "fertig", ende=time.time(),
+                    frei_vorher=free_before, frei_nachher=self._space_free(), fehler=counts["fehler"],
+                    lernteil_offen=bool(counts.get("offen")))
+
+    def _space_free(self):
+        """Der freie Platz am Datenordner, gelesen ohne zu schreiben.
+        -> Bytes, oder None, wenn er nicht lesbar ist"""
+        import shutil
+        try:
+            return shutil.disk_usage(self.cfg["data_dir"]).free
+        except OSError as e:
+            self.log.warning(f"clean up now: free space not readable ({type(e).__name__}: {e})")
+            return None
+
+    # Bauplan analysen/bauplan_plattenbelegung.md, Stufe PB2 Punkte 2 und 3: die Tabelle „What uses the space" der Karte
+    # „Disk space". Gemessen wird im Wartungslauf (letzter fester Schritt: beim Dienststart und taeglich um 06:00) und
+    # als vierter Teil am Ende des Knopf-Laufs; das Ergebnis liegt nur im Speicher (keine Datei) und ist nach einem
+    # Dienststart weg, bis der Wartungslauf misst. Die Seite liest nur dieses Attribut, nie einen Ordner.
+    disk_usage = None                         # letzte Messung {"time", "rows"}, wird nur als Ganzes ersetzt
+
+    def disk_usage_measure(self):
+        """Misst Referenzdaten mit Archiven, Papierkorb und Lernlaeufe (core/belegung) und legt das Ergebnis mit der
+        Messzeit im Speicher ab, dazu eine INFO-Zeile mit Bytes, Dateizahl und Dauer je Zeile. -> None"""
+        from core import belegung as _bel_m
+        from core import lernlauf as _ll_m
+        from core import refquelle as _rq_m
+        dd = self.cfg["data_dir"]
+        rq_cfg = _ll_m.datenort_cfg(dd)
+        now = time.time()
+        rows = _bel_m.measure({"references": _rq_m.protected_dirs(rq_cfg),
+                               "trash": (_rq_m.trash_dir(rq_cfg, now)[0],),
+                               "learning_runs": (os.path.join(dd, "state", "lernlauf"),)})   # wie alt_aufraeumen
+        self.disk_usage = {"time": now, "rows": rows}
+        self.log.info("disk usage measured: " + "; ".join(
+            f"{name} " + ("not measured" if r["bytes"] is None else f"{r['bytes']} bytes in {r['files']} file(s)")
+            + f", {r['seconds']:.1f} s" for name, r in rows.items()))
+
+    # Bauplan analysen/bauplan_hinweis_messen.md, Stufe MN1 Punkt 3: der Knopf „Measure now" der Karte „Disk space"
+    # (Eigentuemer 10.12.2026 09:26:22: „… zusätzlich zu dem Knopf auch einen Jetzt-Messen-Knopf"). Die Messung laeuft
+    # im eigenen Faden und loescht nichts: zuerst eine Zaehlung des Clip-Ordners, die den gepflegten Stand eicht, dann
+    # disk_usage_measure. Sperre und Merker sind Klassenattribute mit Vorgabe, weil die Buehne der Proben den Dienst
+    # ohne `__init__` baut; der Merker liegt nur im Speicher.
+    _disk_measure_lock = threading.Lock()     # haelt nur Pruefen und Setzen des Merkers zusammen
+    _disk_measure_running = False             # Merker: eine Messung auf Knopfdruck laeuft
+
+    def disk_usage_measure_accept(self):
+        """Nimmt eine Messung auf Knopfdruck an: laeuft der Knopf-Lauf oder schon eine Messung, startet nichts; sonst
+        Merker setzen, dann Faden. -> ("started" | "running" | "cleanup" | "failed", Grund bei failed sonst None)"""
+        if (self.space_run_state() or {}).get("status") == "laeuft":
+            return "cleanup", None                # der Knopf-Lauf misst am Ende selbst
+        with self._disk_measure_lock:
+            if self._disk_measure_running:
+                return "running", None
+            self._disk_measure_running = True
+        try:
+            self._disk_usage_measure_start_thread()
+        except Exception as e:                    # noqa: BLE001  jeder Startfehler: der Merker ist wieder frei
+            with self._disk_measure_lock:
+                self._disk_measure_running = False
+            self.log.error(f"measure now: not started — thread start failed ({type(e).__name__}: {e})")
+            return "failed", f"thread start failed: {type(e).__name__}: {e}"
+        self.log.info("measure now: started from the System page")
+        return "started", None
+
+    def _disk_usage_measure_start_thread(self):
+        """Startet den Faden der Messung auf Knopfdruck (eine eigene Stelle, an der die Probe e3_163 ein Scheitern
+        nachstellt). -> None; wirft, wenn der Faden nicht startet"""
+        threading.Thread(target=self._disk_usage_measure_thread, name="platz-messen", daemon=True).start()
+
+    def _disk_usage_measure_thread(self):
+        """Faden der Messung auf Knopfdruck: Clip-Ordner zaehlen und, wenn lesbar, den Stand eichen; dann die Messung
+        der Belegung; der Merker wird immer frei. -> None"""
+        try:
+            counted = self._clip_cache_zaehlen()
+            if counted is not None:
+                self.groessen_stand_eichen(counted)
+            self.disk_usage_measure()
+        except Exception as e:                    # noqa: BLE001  der Merker darf nie gesetzt bleiben
+            self.log.error(f"measure now: disk usage not measured ({type(e).__name__}: {e})")
+        finally:
+            with self._disk_measure_lock:
+                self._disk_measure_running = False
+
+    def _space_run_log(self, job, counts, took):
+        """Die eine Zeile des Knopf-Laufs ins Log, INFO, bei Fehlern WARNING (PB1 Punkt 4(d)).
+        -> None"""
+        g = counts.get
+        line = (f"clean up now {job}: done — clips {g('clips', 0)} deleted ({g('clips_bytes', 0) / 1024**3:.2f} GB), "
+                f"{g('clips_kept', 0)} kept; learning runs {g('laeufe', 0)} deleted, {g('saetze', 0)} of their set(s) "
+                f"moved, {g('geschuetzt', 0)} protected"
+                + ("; learning part left out or stopped (a learning run or pass check was open)" if g("offen") else "")
+                + f"; trash {g('tage', 0)} day folder(s) deleted; took clips {took['clips']:.1f} s, trash and learning "
+                f"runs {took['trash']:.1f} s, cache cleanup {took['cache']:.1f} s; {counts['fehler']} error(s)")
+        (self.log.warning if counts["fehler"] else self.log.info)(line)
+
+    def _space_run_trash(self, job, counts):
+        """Zweiter Teil des Knopf-Laufs, der Aufrufer haelt `_trash_lock`: Papierkorb leeren, Lernteil, und hat der
+        Lernteil Saetze verschoben, noch einmal leeren. -> None (Zahlen in counts)"""
+        from core import lernlauf as _ll_p
+        rq_cfg = _ll_p.datenort_cfg(self.cfg["data_dir"])
+        self._space_run_empty_trash(job, rq_cfg, counts)
+        try:
+            moved = self._space_run_learning(job, rq_cfg, counts)
+        except Exception as e:                    # noqa: BLE001  etwa ein lauf_loeschen, das wirft: nichts verschoben
+            counts["fehler"] += 1
+            moved = 0
+            self.log.error(f"clean up now {job}: learning runs not cleaned up ({type(e).__name__}: {e})")
+        if moved:
+            self._space_run_empty_trash(job, rq_cfg, counts)
+
+    def _space_run_empty_trash(self, job, rq_cfg, counts):
+        """Den ganzen Papierkorb leeren (empty_trash_all) in eigenem Fang; Tage und Fehler in counts.
+        -> None"""
+        from core import refquelle as _rq_p
+        try:
+            r = _rq_p.empty_trash_all(rq_cfg, time.time())
+        except Exception as e:                    # noqa: BLE001  Lesekontrolle oder Vollendung gescheitert: nichts geloescht
+            counts["fehler"] += 1
+            self.log.error(f"clean up now {job}: trash not emptied ({type(e).__name__}: {e})")
+            return
+        counts["tage"] = counts.get("tage", 0) + len(r["geleert"])
+        counts["fehler"] += r["fehler"]
+        if r["fehler"]:
+            self.log.warning(f"clean up now {job}: {r['fehler']} trash day folder(s) not deleted — first: "
+                             f"{r['erster_fehler']}")
+
+    def _space_run_learning(self, job, rq_cfg, counts):
+        """Der Lernteil (PB1 Punkt 4(c)): Lauf-IDs und unmittelbar danach die Ruhe, Saetze ueber die Herkunft, Laeufe und
+        state/lernlauf/trash loeschen, Schutzliste, Ruhe noch einmal, verschieben. -> Zahl der verschobenen Saetze"""
+        from core import lernlauf as _ll_p
+        from core import refquelle as _rq_p
+        dd = self.cfg["data_dir"]
+        # erst die Liste, dann die Ruhe (Pruefung des Baus, Codex B1): ein Lauf, dessen Ordner danach entsteht, steht
+        # nicht in der Liste; einer, der davor entstand, faellt der Ruhepruefung auf.
+        run_ids = _ll_p.face_run_ids(dd)
+        if not self._space_run_quiet(dd):
+            counts["offen"] = True
+            self.log.info(f"clean up now {job}: a learning run or pass check is open — learning runs left alone")
+            return 0
+        origin = {r: e["herkunft"].get("lauf_id") for r, e in _rq_p.read_catalog(rq_cfg)["eintraege"].items()}
+        sets = {r for r, lid in origin.items() if _ll_p.is_face_run_id(lid)}
+        counts["laeufe"] = 0
+        for lid in sorted(run_ids):
+            z = _ll_p.lauf_loeschen(dd, lid)      # wirft es, verschiebt der Lauf keinen Satz (Fang im Aufrufer)
+            if not z["ordner"] or z["rest"]:
+                counts["fehler"] += 1
+                self.log.warning(f"clean up now {job}: learning run {lid} not fully deleted ({z['rest']} file(s) left)")
+            else:
+                counts["laeufe"] += 1             # nur ganz geloeschte Laeufe (Pruefung des Baus, Codex B4)
+        counts["fehler"] += self._space_run_run_trash(job, dd)
+        try:
+            groups, keep = self._space_run_protected(dd)
+        except Exception as e:                    # noqa: BLE001  eine Quelle der Schutzliste fehlt: nichts verschoben
+            counts["fehler"] += 1
+            self.log.error(f"clean up now {job}: protection list not built, no set moved ({type(e).__name__}: {e})")
+            return 0
+        if not self._space_run_quiet(dd):
+            counts["offen"] = True
+            self.log.info(f"clean up now {job}: a learning run or pass check started — no set moved")
+            return 0
+        r = _rq_p.trash_sets(rq_cfg, time.time(), groups, keep, only=sets)
+        if (r.get("lesekopie") or {}).get("fehler"):
+            counts["fehler"] += 1
+        counts["saetze"], counts["geschuetzt"] = len(r["ref_ids"]), len(sets) - len(r["ref_ids"])
+        return len(r["ref_ids"])
+
+    def _space_run_quiet(self, dd):
+        """Ruhe fuer den Lernteil: kein offener Lauf (auch kein Fehlertext beim Lesen), kein lebender Faden des
+        Lernlaufs, kein Pass-Check laeuft oder wartet. -> bool"""
+        from core import lernlauf as _ll_p
+        run, error = _ll_p.lauf_lesen_geduldig(dd, mit_lock=True)
+        if error or (run is not None and not _ll_p.lauf_abgeschlossen(run)):
+            return False
+        for tn in ("_lernlauf_prep_thread", "_lernlauf_ernte_thread", "_lernlauf_anker_thread"):
+            t = getattr(self, tn, None)
+            if t and t.is_alive():
+                return False
+        with self._bruecke_anlage_lock:
+            return self._bruecke_aktiv() is None and not self._bruecke_warteschlange
+
+    def _space_run_run_trash(self, job, dd):
+        """Jeden Eintrag unter state/lernlauf/trash (Material abgebrochener Laeufe) loeschen und danach pruefen.
+        -> Zahl der Eintraege, die noch liegen (je ein Fehler)"""
+        import shutil
+        korb = os.path.join(dd, "state", "lernlauf", "trash")
+        left = 0
+        for name in (sorted(os.listdir(korb)) if os.path.isdir(korb) else []):
+            path = os.path.join(korb, name)
+            shutil.rmtree(path, ignore_errors=True)
+            if os.path.lexists(path):
+                left += 1
+                self.log.warning(f"clean up now {job}: {path} not deleted")
+        return left
+
+    def _space_run_protected(self, dd):
+        """Die Schutzliste unmittelbar vor dem Verschieben: Schutzmenge der Wartung, jede ref_id eines Ereignisordners
+        und eines Ordners unter state/lernlauf (die Pass-Checks). -> (Gruppen, ref_ids); wirft, wenn eine Quelle fehlt"""
+        from core import ernte as _ern_p
+        from core import harvest_set as _hs_p
+        from core import passernte as _pe_p
+        schutz = self._unbekannt_schutz()
+        if schutz is None:
+            raise RuntimeError("unknown groups or pool not fully readable")
+        groups, keep = schutz[0], set(schutz[1])
+        events = os.path.join(dd, "events")
+        for name in (sorted(os.listdir(events)) if os.path.isdir(events) else []):
+            if os.path.isdir(os.path.join(events, name)):
+                keep.update(_hs_p.event_ref_ids(os.path.join(events, name)))   # die Leser sind schon streng
+        # Die Ordner unter state/lernlauf und ihr Unterordner kandidaten werden selbst und streng gelistet, bevor
+        # auswahl_lesen (os.path.exists) und kandidaten_ref_ids (glob) sie lesen: beide hielten einen Ordner, der sich
+        # nicht lesen laesst, fuer leer (Pruefung des Baus, Codex B2).
+        root = os.path.join(dd, "state", "lernlauf")
+        for name in self._space_run_listdir(root):
+            path = os.path.join(root, name)
+            if os.path.isdir(path):
+                self._space_run_listdir(path)
+                self._space_run_listdir(os.path.join(path, "kandidaten"))
+                keep.update(z.get("ref_id") for z in _pe_p.auswahl_lesen(path) if isinstance(z, dict))
+                keep.update(_ern_p.kandidaten_ref_ids(path))
+        keep.discard(None)
+        return groups, keep
+
+    @staticmethod
+    def _space_run_listdir(path):
+        """Einen Ordner streng listen: nur „gibt es nicht“ gilt als leer, jeder andere Fehler wirft (PB1 Punkt 4(c)).
+        -> sortierte Liste der Namen"""
+        try:
+            return sorted(os.listdir(path))
+        except FileNotFoundError:
+            return []
 
     def _live_aufraeumen(self):
         """.315 (User 21.08. "sollte das nicht aufgeraeumt werden"): Retention fuer
@@ -27376,14 +26857,9 @@ class Service:
     def _deckung_by_eid(self, entry=None):
         return _kette.deckung_by_eid(self.log_path, entry)
 
-    def _gesicht_pass_bestaetigt(self, eid=None, entry=None, pass_key=None):
+    def _gesicht_pass_bestaetigt(self, eid=None, entry=None):
         return _kette.gesicht_pass_bestaetigt(self.cfg, self.log_path, self.log.debug,
-                                              eid=eid, entry=entry,
-                                              pass_key=pass_key)
-
-    def _kontroll_speicher(self, eid, entry=None):
-        return _kette.kontroll_speicher(self.cfg, self.log_path, self.log.debug,
-                                        eid, entry)
+                                              eid=eid, entry=entry)
 
 
     def _person_live(self, eid, entry, nachhol=0):
@@ -29686,7 +29162,7 @@ def make_handler(svc):
             # BEWUSST literal bleiben (je ein Marker-Typ, Bericht Tranche D):
             # (a) Fachschicht-msg — ok/msg-Paare aus anlernen/svc-Methoden/
             #     core-Modulen (enroll, entferne_referenz, config_schreiben,
-            #     notif_*, live_*, vision_*, personmodell, upload_referenz,
+            #     notif_*, live_*, personmodell, upload_referenz,
             #     sync_refs-Status): die msg entsteht ausserhalb des
             #     Handlers, ihr Einzug ist ein eigener Zug je Modul.
             # (b) Deutsche Alt-msg ("Person unbekannt", "Sync läuft …",
@@ -29830,13 +29306,25 @@ def make_handler(svc):
                     _logbuch.swallowed(_log, _logbuch.WARNING, "returning self._send(...)")
                     return self._send(400, json.dumps({"ok": False, "msg": str(e)}), "application/json")
             if pfad == "/cache_aufraeumen":                    # .313 Issue #25: Aufraeum-Knopf (System-Seite)
-                erg = svc.cleanup_cache(grund="button")
-                return self._send(200, json.dumps(
-                    {"ok": True, "knapp": erg["knapp"],
-                     "msg": _sprache.t("antwort.cache_aufgeraeumt", n=erg["geloescht"],
-                                       mb=f"{erg['frei_mb']:.0f}", cache=f"{erg['cache_gb']:.1f}",
-                                       frei=f"{erg['frei_gb']:.0f}")},
-                    ensure_ascii=False), "application/json")
+                # Bauplan analysen/bauplan_plattenbelegung.md PB1 Punkt 5: nimmt den Knopf-Lauf an und antwortet
+                # sofort, ohne auf ihn zu warten; der Lauf raeumt im eigenen Faden.
+                art, grund = svc.space_run_accept()
+                if art == "failed":
+                    return self._send(500, json.dumps({"ok": False, "msg": grund}, ensure_ascii=False),
+                                      "application/json")
+                schluessel = "antwort.aufraeumen_gestartet" if art == "started" else "antwort.aufraeumen_laeuft"
+                return self._send(200, json.dumps({"ok": True, "msg": _sprache.t(schluessel)}, ensure_ascii=False),
+                                  "application/json")
+            if pfad == "/platz_messen":                        # Bauplan hinweis_messen MN1: Knopf „Measure now"
+                # Nimmt die Messung an und antwortet sofort, ohne auf sie zu warten; sie laeuft im eigenen Faden.
+                art, grund = svc.disk_usage_measure_accept()
+                if art == "failed":
+                    return self._send(500, json.dumps({"ok": False, "msg": grund}, ensure_ascii=False),
+                                      "application/json")
+                schluessel = {"started": "antwort.messen_gestartet", "running": "antwort.messen_laeuft",
+                              "cleanup": "antwort.aufraeumen_laeuft"}[art]
+                return self._send(200, json.dumps({"ok": True, "msg": _sprache.t(schluessel)}, ensure_ascii=False),
+                                  "application/json")
             if pfad == "/person_umbenennen":                   # .542: Tippfehler im Namen korrigieren
                 # Der Gegenpol zu /person_loeschen: dort verschwindet die
                 # Person und alle Leser filtern implizit ueber die Existenz —
@@ -31363,74 +30851,6 @@ def make_handler(svc):
                                   json.dumps({"ok": ok, "msg": msg},
                                              ensure_ascii=False),
                                   "application/json")
-            if pfad.startswith("/vision/"):
-                # Vision detect: duenne Maentel, Logik in core/
-                d = self._body_json(262144, default={}, erwartet=dict)
-                if d is _ABGEWIESEN:
-                    return
-                if pfad == "/vision/schalter":                  # E4-Gate: 409 + Klartext, was fehlt
-                    ok, msg = svc.vision_schalter(bool(d.get("aktiv")))
-                    return self._send(200 if ok else 409,
-                                      json.dumps({"ok": ok, "msg": msg}, ensure_ascii=False), "application/json")
-                if pfad == "/vision/galerie/weg":               # Zelle ablehnen -> Nachruecker
-                    ok, msg = svc.vision_galerie_weg(d.get("person") or "", d.get("schluessel") or "",
-                                                     d.get("reihe") or "", d.get("belegt") or [],
-                                                     d.get("reihe_belegt") or [])
-                elif pfad == "/vision/galerie/abnahme":
-                    ok, msg = svc.vision_galerie_abnahme(d.get("person") or "", d.get("groesse") or 0,
-                                                         d.get("auswahl") or [])
-                elif pfad == "/vision/galerie/vergessen":       # Ablehn-Gedaechtnis zuruecknehmen
-                    ok, msg = svc.vision_galerie_vergessen(d.get("person") or "")
-                elif pfad == "/vision/nachanalyse":             # .161: Durchgang erneut analysieren (Material fehlt)
-                    ok, msg = svc.vision_nachanalyse(d.get("pass_key") or "")
-                elif pfad == "/vision/urteil":                  # V4: Vision-Lauf fuer EINEN Durchgang (Szenario-Test)
-                    # .164: die beiden Felder des Testlaufs fahren mit — sie
-                    # gelten NUR fuer diesen Lauf (kein Config-Schreibweg).
-                    ok, msg = svc.vision_urteil_anstossen(
-                        str(d.get("pass_key") or ""), manuell=True,
-                        lauf_regeln={"bilder_je_pass": d.get("zellen"),
-                                     "min_voten": d.get("voten"),
-                                     "doppellauf": d.get("doppellauf")})
-                elif pfad == "/vision/schluessel":              # Key-Sofortpruefung (Modell-Liste, kein Bild)
-                    ok, msg = svc.vision_schluessel(d)
-                elif pfad == "/vision/modell_manuell":          # .213: Hand-ID pruefen -> Liste
-                    from core import vision as _vis_m
-                    _blk = _vis_m.block_migrieren(cfg.get("vision") or {})
-                    _mid = str(d.get("modell") or "").strip()
-                    ok, msg = _vis_m.modell_manuell_pruefen(_blk, _mid)
-                    if ok:
-                        # Bestandene Pruefung = eigene Entdeckung dieser
-                        # Verbindung: ID ins Protokoll, Badge aus der Registry,
-                        # als 'manuell' markiert — Save-Weg bleibt der normale.
-                        _pp = os.path.join(cfg["data_dir"], "state",
-                                           "vision_modelle.json")
-                        _prot = svc._vision_datei("vision_modelle.json") or {}
-                        if not _vis_m.modelle_gueltig(_prot, _blk):
-                            _prot = {"ts": time.time(),
-                                     "kachel": _blk.get("kachel"),
-                                     "endpunkt": _reg.endpunkt_anzeige(
-                                         _vis_m.endpunkt_wirksam(_blk)),
-                                     "ok": True, "ampel": "gruen",
-                                     "text": "manually checked model",
-                                     "modelle": [],
-                                     "gewaehlt": str(_blk.get("modell") or "")}
-                        if not any(m.get("id") == _mid
-                                   for m in _prot.get("modelle") or []):
-                            _b = _reg.vision_badge(_mid, _blk.get("kachel"))
-                            _prot.setdefault("modelle", []).append(
-                                {"id": _mid, "label": _mid, "badge": _b,
-                                 "gemessen": _b.get("gemessen"),
-                                 "manuell": True})
-                            _prot["ok"] = True
-                            _store_schreiben(_pp, _prot)
-                        msg = _sprache.t("antwort.vision_modell_ok")
-                elif pfad in ("/vision/test", "/vision/konfig"):
-                    ok, msg = (svc.vision_test(d) if pfad == "/vision/test"
-                               else svc.vision_speichern(d))
-                else:
-                    return self._send(404, json.dumps({"ok": False, "msg": "unknown"}), "application/json")
-                return self._send(200 if ok else 400,
-                                  json.dumps({"ok": ok, "msg": msg}, ensure_ascii=False), "application/json")
             if pfad == "/config_wiederherstellen":             # Config-Store aus Upload zurueckspielen (UI-Restore)
                 try:
                     raw = self._body_bytes(1000000)            # 1 MB Deckel
@@ -32935,13 +32355,6 @@ def make_handler(svc):
                 except Exception:
                     _logbuch.swallowed(_log, _logbuch.WARNING, "no body hits on this page")
                     _kmap, _kab = {}, None
-                try:                  # V4 (§7/E6): Vision-Urteil je Durchgang —
-                    from core import vision as _visx       # Info auf der Karte
-                    from core import visionurteil as _vu   # + Stimme der Zu-
-                    _vmap = _vu.protokoll_karte(cfg["data_dir"])  # schreibung
-                    _vis_grund = _visx.grund_text  # (vision_stimme, szenarien.py);
-                except Exception:                  # nie Alarm-Ausloeser, nie Veto
-                    _vmap, _vis_grund = {}, str
                 # .507 B3b: szenarien_des_tages liefert seit dem Kettungs-Umbau
                 # CHRONOLOGISCH (eine Reihenfolge fuer alle Leser, Begruendung
                 # dort). Today zeigt weiter neueste oben — das ist eine Frage
@@ -32950,8 +32363,7 @@ def make_handler(svc):
                     _szen.szenarien_des_tages(by_h, heute0, tag_ende, cfg, gtmap_h,
                                               nur_kameras=_nk,
                                               koerper_map=_kmap,
-                                              koerper_ab=_kab,
-                                              vision_map=_vmap),
+                                              koerper_ab=_kab),
                     key=lambda s: -s["start"])
                 interessant = [s for s in szenarien if s["kat"] != "motion"]
                 motion_n = len(szenarien) - len(interessant)
@@ -33203,12 +32615,8 @@ def make_handler(svc):
                             # nicht mehr nur eine graue Fussnote. Der Text
                             # bleibt woertlich stehen (core/highlights.py
                             # zitiert ihn) und wandert in die Plakette.
-                            # Fix vision-stimme-2: hat die Vision-Stimme die
-                            # Zuschreibung MITgetragen, weist die Quelle das aus.
                             mitte += ('<span class="badge koerper">'
-                                      + html.escape(_sprache.t("heute.pass.via_koerper_vision")
-                                                    if any(d.get("vision_stimme") for d in s["pers"].values())
-                                                    else _sprache.t("heute.pass.via_koerper"))
+                                      + html.escape(_sprache.t("heute.pass.via_koerper"))
                                       + '</span>')
                         elif s["pers"] and _kp:
                             mitte += f'<span class="fussnote">{html.escape(_sprache.t("heute.pass.via_beides"))}</span>'
@@ -33228,47 +32636,6 @@ def make_handler(svc):
                         mitte += (f'<span class="badge hk-live" title="'
                                   f'{html.escape(_sprache.t("heute.pass.live_title"), quote=True)}">'
                                   f'{html.escape(_sprache.t("heute.pass.live"))}</span>')
-                    # V4: die Vision-Zeile steht auf der KARTE (nicht in der
-                    # Live-Meldung — der Alarm geht synchron raus, Vision
-                    # braucht Sekunden bis Minuten). Sie nennt die beiden
-                    # TATSAECHLICH verglichenen Namen; ueber ungepruefte
-                    # Personen sagt sie nichts (§1/§4).
-                    _vpk = "%d" % round(s["start"])
-                    _vz = _vmap.get(_vpk)
-                    # .358 (Fable-Review, alter Widerleger-Befund 8): nennt die
-                    # Vision-Stimme einen Namen, den der Vorrang-Riegel gerade
-                    # VERWORFEN hat, dann darf die Fussnote ihn nicht weiter
-                    # behaupten — sonst stuende auf einer "Unbekannt"-Karte
-                    # darunter "vision: <Name>", zwei Zeilen im Widerspruch.
-                    # Direkt aus s gelesen (nicht _verw: das lebt nur im
-                    # Nicht-Live-Zweig, die Fussnote rendert auf beiden).
-                    # Ein Urteil OHNE Namen ("no verdict") bleibt unberuehrt.
-                    _vverw = {v.get("name")
-                              for v in (s.get("koerper_verworfen") or [])}
-                    if _vz and _vz.get("person") and _vz["person"] in _vverw:
-                        _vz = None
-                    if _vz:
-                        # .166 (User 09.08. am Screenshot): auf der KARTE steht
-                        # nur das ERGEBNIS. Der Paar-Zusatz "(A vs B)" war ein
-                        # Ehrlichkeits-Detail aus V4 (E6: nie eine Aussage ueber
-                        # ungepruefte Personen suggerieren) — an dieser Stelle
-                        # las er sich aber wie ein Zweifel am Ergebnis
-                        # ("entweder ist es X oder eben jemand anderes oder
-                        # unbekannt"). Er ist nicht geloescht, er ist umgezogen:
-                        # die volle Methodik (Runden, offene Paare, Zeiten,
-                        # welche zwei Galerien verglichen wurden) steht im
-                        # Erzaehl-Log des Erkennungstests, und der Link daneben
-                        # fuehrt genau dorthin.
-                        mitte += ('<span class="fussnote">'
-                                  + html.escape(_sprache.t("heute.pass.vision", person=_vz["person"])
-                                                if _vz.get("person") else
-                                                _sprache.t("heute.pass.vision_kein",
-                                                           grund=_vis_grund(_vz.get("grund"))[:70]))
-                                  + ' <a href="/erkennungstest?pass='
-                                  + urllib.parse.quote(_vpk)
-                                  + f'" title="{html.escape(_sprache.t("heute.pass.vision_title"), quote=True)}">'
-                                  + html.escape(_sprache.t("heute.pass.vision_details")) + '</a>'
-                                  "</span>")
                     crows = []
                     for cam, cl in s["kams"].items():
                         # .412 (§3, M2): je Kamerazeile hoechstens CHIPS_JE_ZEILE
@@ -34891,86 +34258,6 @@ def make_handler(svc):
                 return self._send(302, "", "text/plain",
                                   location="/kalibrierung/"
                                   + path[len("/live_kalibrierung/"):])
-            if path == "/vision":                  # Vision detect (Reiter)
-                import webui
-                from core import vision as _vis
-                from routes import vision as _r_vision
-                _blk, _prot, _vor = svc.vision_lage()
-                # ?kachel= zeigt eine andere Anbieter-Kachel VOR dem Speichern
-                # (sonst muesste man eine externe Verbindung speichern, um
-                # ueberhaupt die Cloud-Bestaetigung zu Gesicht zu bekommen —
-                # das waere ein Ring). Nur Anzeige, nichts wird geschrieben.
-                _w = urllib.parse.parse_qs(
-                    urllib.parse.urlsplit(self.path).query).get("kachel")
-                if _w and _w[0] in _vis.KACHELN:
-                    _blk["kachel"] = _w[0]
-                    _blk["betriebsart"] = _vis.KACHELN[_w[0]]["betriebsart"]
-                _blk["max_tokens"] = cfg.get("vision_max_tokens")
-                _blk["timeout_s"] = cfg.get("vision_timeout_s")
-                # .165/.166: die Haken-Felder der Seite lesen aus DIESEM
-                # Block. Die bestehenden lagen nie darin — sie standen deshalb
-                # IMMER unangehakt da, egal was gespeichert war, und ein Save
-                # von dieser Seite haette sie still ausgeschaltet. Die Menge
-                # kommt aus dem Renderer selbst (EINE Quelle), damit ein
-                # vierter Haken nicht denselben Fehler mitbringt.
-                for _s in _r_vision.CFGV_HAKEN:
-                    _blk[_s] = bool(cfg.get(_s))
-                _blk["api_key_gesetzt"] = bool(_blk.get("api_key"))
-                _blk.pop("api_key", None)          # Key verlaesst den Renderer nie
-                _lage = svc.vision_galerie_lage()
-                inhalt = svc.vision_geparkt_html() + _r_vision.seite(   # KW6 Punkt 4: Grund rot oben
-                    _blk, _vis.KACHELN, _vis.KACHEL_REIHE, _vor, _prot,
-                    svc._vision_modelle(_blk),
-                    _vis.MASCHINEN_ANKER,
-                    _vis.prompt_default(bool(_blk.get("cloud_ok"))),
-                    _reg.endpunkt_anzeige(_vis.endpunkt_wirksam(_blk)),
-                    _lage["deckung"], _lage["galerien"],
-                    _reg.VISION_MESSWERTE_STAND, _lage["reihen_text"],
-                    _vis.pruef_wort(_vis.kachel(_blk.get("kachel"))),
-                    # .165: der Orientierungssatz zur Modellklasse — ERZEUGT
-                    # aus der Messwerte-Registry, nie im Renderer formuliert.
-                    _reg.vision_klassen_hinweis(_blk.get("kachel")))
-                return self._send(200, webui.layout(_sprache.t("nav.vision"), "/vision",
-                                                    inhalt, self._banner()))
-            if path == "/erkennungstest":          # Szenario-Test, DREI Wege (V4, §4)
-                import webui
-                from routes import visiontest as _r_vt
-                _q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-                _l = svc.vision_test_lage((_q.get("pass") or [""])[0])
-                return self._send(200, webui.layout(
-                    _sprache.t("nav.erkennungstest"), "/erkennungstest",
-                    svc.vision_geparkt_html() + _r_vt.seite(_l["passe"], _l["pass_key"], _l["sicht"],
-                                _l["laeuft"], nachanalyse=_l["nachanalyse"],
-                                lauffeld=_l["lauffeld"], laeufe=_l["laeufe"]),
-                    self._banner(),
-                    refresh=30 if (_l["laeuft"]
-                                   or _l["nachanalyse"].get("laeuft"))
-                    else None))
-            if path == "/vision/galerie":          # Galerie-Wizard (V2, §6)
-                import webui
-                from routes import visionwizard as _r_vw
-                _q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-                _p = (_q.get("person") or [""])[0]
-                try:
-                    _g = int((_q.get("groesse") or ["0"])[0])
-                except ValueError:
-                    _g = 0
-                _l = svc.vision_galerie_lage(_p, _g or None,
-                                             bool((_q.get("neu") or [""])[0]))
-                return self._send(200, webui.layout(
-                    _sprache.t("titel.vision_galerie"), "/vision", svc.vision_geparkt_html() + _r_vw.seite(**_l),
-                    self._banner()))
-            if path.startswith("/vision/galerie/bild/"):
-                # Galerie-KOPIE ausliefern, Containment wie frueher /personlauf/bild (Stufe KW6 ausgebaut)
-                _rel = urllib.parse.unquote(path[len("/vision/galerie/bild/"):])
-                _pers, _, _datei = _rel.partition("/")
-                _wurz = os.path.normpath(os.path.join(cfg["data_dir"],
-                                                      "personlern", "galerien"))
-                _voll = os.path.normpath(os.path.join(_wurz, _pers, _datei))
-                if _voll.startswith(_wurz + os.sep) and os.path.isfile(_voll):
-                    return self._send(200, open(_voll, "rb").read(),
-                                      "image/jpeg")
-                return self._send(404, b"gone")
             if path.startswith("/hilfe/"):         # In-App-Anleitungen (.208,
                 import webui                       #  je Kachel, Easy+Expert)
                 from routes import hilfe as _r_hilfe
@@ -37426,9 +36713,6 @@ def main():
     # schliesst (core/readmefirst.py).
     from core import readmefirst as _rmf_start
     _rmf_start.start_zuruecksetzen(cfg["data_dir"], svc.log)
-    svc.vision_parken()                   # KW6 Punkt 4: ein gespeichertes vision.aktiv einmal aus
-    svc.vision_waisen_start()             # .164: Laeufe schliessen, die der letzte
-    #                                       Neustart mitten drin erwischt hat
     svc.bruecke_waisen_start()            # .524 Fix 12: angenommene, aber nie
     #                                       begonnene Pass-Checks LAUT verwerfen
     #                                       (die Warteschlange lebt im Prozess)

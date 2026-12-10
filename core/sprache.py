@@ -196,8 +196,6 @@ HTML_SCHLUESSEL = frozenset({
     "hilfe.gesicht.satz4", "hilfe.gesicht.satz5", "hilfe.gesicht.satz6",
     "hilfe.koerper.satz1", "hilfe.koerper.satz2", "hilfe.koerper.satz3",
     "hilfe.koerper.satz4",
-    "hilfe.vision.satz1", "hilfe.vision.satz2", "hilfe.vision.satz3",
-    "hilfe.vision.satz4",
     "hilfe.faces_bekannt.satz1", "hilfe.faces_bekannt.satz2",
     "hilfe.faces_bekannt.satz3",
     "hilfe.faces_lernen.satz1", "hilfe.faces_lernen.satz2",
@@ -208,15 +206,6 @@ HTML_SCHLUESSEL = frozenset({
     "hilfe.faces_lernlauf.satz3", "hilfe.faces_lernlauf.satz4",
     # ---- §8.1-Nachzuegler (Stufe 3): Markup-Prosa der Tranchen B/C ----
     "setupwiz.backend.system_satz", "setupwiz.fertig.wieder_satz",
-    "vision.kopf.einleitung", "vision.hinweis.modell_satz",
-    "vision.hinweis.host_satz", "vision.hinweis.mess_satz",
-    "vision.hinweis.kosten_satz", "vision.verb.key_ort",
-    "vision.modell.leer_key", "vision.modell.leer_verbindung",
-    "vision.modell.antwort_satz", "vision.prompt.eigen_satz",
-    "vision.cloud.sendet_satz", "vision.test.stufen_satz",
-    "visiontest.kopf.wege_satz", "visiontest.vision.einrichten_satz",
-    "visionwizard.groesse.satz", "visionwizard.vorschlag.vergessen_satz",
-    "visionwizard.vorschlag.satz",
     "kameras.sub",  # Einleitung der Kameraseite (Bauplan analysen/bauplan_kamerawahl.md, Stufe KA2)
     # (die zehn personwizard.*-Schluessel sind mit der Seite in Stufe KW6 des Bauplans
     # analysen/bauplan_koerperweg_neu.md entfallen)

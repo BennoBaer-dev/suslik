@@ -6,16 +6,19 @@ their camera streams and react while the person is still in the picture, and the
 analysis runs as Frigate produces person events.
 
 ## The web UI
-The UI has **ten sections** (top bar): **Activity** (Today, Passes, Events, Unknown),
-**Faces** (Known, Unknown, Quality), **Learn** (Face learning run, Anchors, Suggestions),
-**Body recognition** (Body images and Named persons, the pages of the body-recognition path; see
-[person-recognition.md](person-recognition.md)), **Vision** (vision detect, parked in this
-version: the page says why), **Live** (Live watchers, Live alerts; see
+The UI has **six sections** (top bar): **Activity** (Today, Passes, Events, Unknown),
+**People** (Faces, Known, Face learning run, Anchors, Suggestions, Quality, Body images and
+Recognized by body; the last two are the pages of the body-recognition path, see
+[person-recognition.md](person-recognition.md)), **Live** (Live watchers, Live alerts; see
 [live-watchers.md](live-watchers.md)), **Frigate** (Frigate and Frigate sync, the
 class-by-class comparison with Frigate's own face library), **Configuration** (Recognition,
-Cameras, Notifications, Areas, Recognition chain, Advanced), **Recognition test** and
-**System** (System, System stats). Easy mode hides some sub-pages; the tiles on each section's
-start page lead there.
+Cameras, Notifications, Areas, Recognition chain, Advanced) and **System** (System, System
+stats). Easy mode hides some sub-pages; the tiles on each section's start page lead there.
+The Vision detect and Recognition test pages are gone; a bookmark on `/vision` or
+`/erkennungstest` ends on the "not found" answer.
+
+A highlighted bar at the top of every page tells you about the planned Home Assistant add-on;
+its × hides it for good in this browser (another browser or a private window shows it again).
 
 Among the buttons in the top bar next to the sections are **Calibration** (per-camera bars; shown
 in Expert mode only, in Easy mode the page stays reachable at `/kalibrierung` and through each
@@ -98,7 +101,7 @@ version that introduced the page — earlier days stay empty.
   grouped by time, across all cameras unless you set a narrower reach per area under
   Areas), newest first, one collapsed row each: time, duration, up to three avatars plus
   "+N", the "+N not matched" footnote, the source tag (via face / via person / live), the
-  red body bar for body-only attributions and the vision line (not while vision is parked). A row starts open only when
+  red body bar for body-only attributions. A row starts open only when
   it needs a look: nobody recognized with a serious face, or an alert went out (at most
   three). Inside, each camera line shows at most three names plus "+N", eight camera lines
   are visible and the rest folds behind "all N cameras". Passes whose whole clip contains
@@ -111,20 +114,20 @@ version that introduced the page — earlier days stay empty.
 - **Events** — the flat event list with filters and paging, category badges, ground-truth
   buttons, and video links. Useful for drilling into a single event.
 - The former **To label** work list is gone; its address `/offen` now leads to the **Unknown**
-  tab, where faces are named per identity (see **Faces** below). Single events are labeled
+  tab, where faces are named per identity (see **People** below). Single events are labeled
   wherever the label buttons appear, for example on the event detail page: besides the person
   buttons and *Stranger*/*?* there is a **No person** button for false triggers (a video with
   nobody in it); one click closes the case and it stops counting as unknown. Passes whose
   whole clip contains no serious face get a quiet "no usable face in this pass" note in the
   list on the **Passes** tab instead of a warning badge and an unknown-visitor card.
 
-**Faces**
+**People**
 
 - **Known** — your reference library (the "master"): the people suslik knows and their reference
   images. Also where you can upload photos to bootstrap a person.
-- **Unknown** — persistent unknown identities: recurring faces that aren't in your library yet,
-  grouped over time so you can promote one to a known person.
-- **Suggestions** (under **Learn**) — enrollment suggestions for people suslik already knows,
+- **Unknown** (under **Activity**) — persistent unknown identities: recurring faces that aren't
+  in your library yet, grouped over time so you can promote one to a known person.
+- **Suggestions** — enrollment suggestions for people suslik already knows,
   searched when you ask for them; you add or reject each one. On a person's page, **Find matches**
   offers more, with **"Apply all recommended"** to accept all recommended faces at once.
   Applying stays a manual click (a safeguard against poisoning the library with bad crops).
@@ -184,7 +187,7 @@ version that introduced the page — earlier days stay empty.
   known and unknown people, picture and video
   ([live-watchers.md](live-watchers.md#pictures-and-video-on-pushover-and-telegram)).
 - **Recognition chain** — its own page: the order and conditions of the recognition
-  paths (face → person → vision), each step with a plain-language condition. It used to
+  paths (face → person), each step with a plain-language condition. It used to
   sit inside Advanced.
 - **Advanced** — the remaining configuration values and a clean restart.
 
@@ -197,7 +200,12 @@ version that introduced the page — earlier days stay empty.
   everything you taught the installation — settings, face references, learning results, the
   whole person-recognition material and models — plus a restore that replaces those parts
   and moves the previous ones into `state/archiv/`, deleting nothing), the **Frigate write-back** control (read-only
-  is the safe default), **Re-run setup wizard**, and a link to this documentation.
+  is the safe default), **Re-run setup wizard**, and a link to this documentation. The **Disk space** card carries
+  the **Clean up now** button: after a question it deletes, in the background and for good, every cached clip not in
+  use, all face learning runs with what you have not adopted, and every day folder of the trash. Next to it, **Measure
+  now** measures the table below at once, in the background, and deletes nothing; the table **What uses the
+  space** shows clip cache, reference data, trash and learning runs with a bar each (details in
+  [configuration.md](configuration.md#disk-space-card-system-page)).
 - **System stats** (also the **System stats** button in the top bar) — the load of the machine
   and the state of recognition, one sample per minute, kept for 48 hours. Anything this
   hardware cannot measure says so instead of showing a zero. The **RAM** card shows what the
@@ -223,7 +231,7 @@ the day-to-day path; to work through your event history in one guided go, see
 
 1. Let the person appear on camera normally. After each walk, suslik collects the best faces
    (up to three per event) and clusters faces it doesn't recognize into the **Unknown** tab.
-   Suggestions for people it already knows (**Learn → Suggestions**) are searched when you ask.
+   Suggestions for people it already knows (**People → Suggestions**) are searched when you ask.
    For a known person, the check button next to an event picture on their page goes further:
    it samples the frames of that event, measures face quality with a reference-free score
    and offers the best new pictures grouped by view (left, front, right). A second button on

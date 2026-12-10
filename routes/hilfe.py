@@ -40,11 +40,6 @@ def _seiten():
                      t_html("hilfe.koerper.satz2"),
                      t_html("hilfe.koerper.satz3"),
                      t_html("hilfe.koerper.satz4")], None),
-        "vision": (t("hilfe.vision.titel"),
-                   [t_html("hilfe.vision.satz1"),
-                    t_html("hilfe.vision.satz2"),
-                    t_html("hilfe.vision.satz3"),
-                    t_html("hilfe.vision.satz4")], None),
         # .221: die vier Faces-Anleitungen (User-Abnahme 16.08. abends, "ok"
         # auf die deutschen Entwuerfe). zurueck=/faces statt /erkennung.
         "faces_bekannt": (t("hilfe.faces_bekannt.titel"),
@@ -106,9 +101,8 @@ through should not clear it.</p>
 removed, and a deletion retrains the system on its own.</p>
 <p>If you also use Frigate's own face recognition, the sync page can copy
 faces in both directions, so you never teach the same person twice.</p>
-<p>Face recognition has no off switch because the other ways build on its
-verdict: body recognition steps in when faces come up empty, and the picture
-referee is only asked when faces leave doubt.</p>""",
+<p>Face recognition has no off switch because body recognition builds on its
+verdict: it steps in when faces come up empty.</p>""",
     "koerper": """
 <p>The verdict is calibrated against strangers: the system measured how
 confident it gets about people who do not belong to the household and put its
@@ -117,25 +111,7 @@ card means. A verdict below the bar counts as unknown rather than being
 guessed.</p>
 <p>Body recognition is the most expensive local step, because it reads the
 full recording of a pass. It runs in its own supervised worker with a memory
-budget: a huge pass gets thinned out instead of exhausting the machine.</p>
-<p>On the recognition test page you can replay a pass and see what each way
-concluded.</p>
-<p>The same approved pictures also feed the vision galleries, so a person
-learned here is halfway into the picture referee too.</p>""",
-    "vision": """
-<p>Vision compares picture sets, not single frames. For every known person it
-keeps a small gallery built from the approved body pictures, and the pass in
-question is laid out the same way. The model compares set against set, both
-ways round, and the answers are counted like votes. One odd picture cannot
-decide a pass.</p>
-<p><b>Register vision</b> leads to the galleries. A person needs approved
-body material before a gallery can be built, and the page tells you honestly
-who is ready and who is not.</p>
-<p>There are request limits per hour and per day, so a busy day cannot run up
-costs unnoticed. When a limit is reached, vision pauses and says so instead
-of failing quietly.</p>
-<p>A referee verdict is marked as such on the pass, so you can always tell
-which way decided.</p>""",
+budget: a huge pass gets thinned out instead of exhausting the machine.</p>""",
 }
 
 

@@ -29,6 +29,61 @@ from core import request_timing as _rt             # Bauplan Seiten-Zeitprotokol
 _log = _logbuch.logger(__name__)
 
 
+def _space_run_row(state):
+    """Die Zeile unter dem Knopf „Clean up now" aus dem Stand des Knopf-Laufs (Bauplan analysen/bauplan_plattenbelegung.md
+    PB1 Punkt 6), in Easy und Expert. -> HTML; ohne Stand leer"""
+    if not state:
+        return ""
+    if state.get("status") == "laeuft":
+        text = t("system.disk.laeuft", zeit=f"{datetime.datetime.fromtimestamp(state['start']):%H:%M}")
+    else:
+        def gb(b):                                 # nicht lesbar: ein Strich, nie 0; eine Nachkommastelle (17:01:42)
+            return "—" if b is None else f"{b / 1024**3:.1f}"
+        # Tag und Uhrzeit (wie routes/faces.py:111): die Zeile bleibt bis zum naechsten Dienststart stehen.
+        text = t("system.disk.letzter", zeit=f"{datetime.datetime.fromtimestamp(state['ende']):%d.%m. %H:%M}",
+                 vor=gb(state.get("frei_vorher")), nach=gb(state.get("frei_nachher")))
+        if state.get("lernteil_offen"):
+            text += " " + t("system.disk.letzter_lernlauf")
+        if state.get("fehler"):                    # Fehlerfarbe wie die Ampel (Vorgabe ED008)
+            text += f' <span style="color:var(--crit)">{t("system.disk.letzter_fehler", n=state["fehler"])}</span>'
+    return f'<div class="dim" id="disk-lauf" style="margin-top:6px">{text}</div>'
+
+
+def _size(b):
+    """Eine gemessene Groesse lesbar, im Format der Kachel Disk (eine Nachkommastelle), unter 0,1 GB in MB.
+    -> Text"""
+    return f"{b / 1024**2:.0f} MB" if b < 0.1 * 1024**3 else f"{b / 1024**3:.1f} GB"
+
+
+def _usage_block(usage, clip_bytes):
+    """Der Block „What uses the space" unter der Zeile des Knopf-Laufs (Bauplan analysen/bauplan_plattenbelegung.md
+    PB2 Punkt 4), in Easy und Expert (Eigentuemer 08.12.2026 20:44:24); liest nur die Messung im Speicher und den
+    Stand des Clip-Caches, nie einen Ordner.
+    -> HTML"""
+    measured = (usage or {}).get("rows") or {}
+    rows = [("system.disk.zeile.clips", clip_bytes, ""),
+            ("system.disk.zeile.referenzen", (measured.get("references") or {}).get("bytes"), ""),
+            ("system.disk.zeile.papierkorb", (measured.get("trash") or {}).get("bytes"), ""),
+            ("system.disk.zeile.lernlaeufe", (measured.get("learning_runs") or {}).get("bytes"),
+             f' · <a href="/lernlauf/anker">{t("nav.anker")}</a>')]     # dort stehen die Loesch-Knoepfe der Laeufe
+    top = max([b for _k, b, _v in rows if b is not None] or [0])
+    head = t("system.disk.belegung")
+    if usage:
+        head += " · " + t("system.disk.gemessen", zeit=f"{datetime.datetime.fromtimestamp(usage['time']):%d.%m. %H:%M}")
+    parts = []
+    for key, b, link in rows:                     # Baustein fs-* wie routes/lernwizard.py _balken_html
+        if b is None:                             # keine Messung, Zeile None, kein Stand: nie 0, kein Balken
+            parts.append(f'<div class="fs-row"><div class="fs-kopf"><span class="fs-lbl">{t(key)}{link}</span>'
+                         f'<span class="fs-z">{t("system.disk.ungemessen")}</span></div></div>')
+            continue
+        width = 100.0 * b / top if top else 0.0
+        parts.append(f'<div class="fs-row"><div class="fs-kopf"><span class="fs-lbl">{t(key)}{link}</span>'
+                     f'<span class="fs-z">{_size(b)}</span></div><span class="fs-bar"><span class="fs-fill akzent" '
+                     f'style="width:{width:.1f}%"></span></span></div>')
+    return (f'<div class="fs-block" id="disk-belegung" style="margin-top:8px"><div class="dim">{head}</div>'
+            + "".join(parts) + '</div>')
+
+
 def render(svc, cfg, ro, docs_url):
     """-> Seiten-INHALT (layout/banner bleiben beim Handler)."""
     t0_seite = _uhr()
@@ -128,11 +183,15 @@ def render(svc, cfg, ro, docs_url):
         a_teile.append(f'<div class="zaehler"><b style="color:{farbe}">{wort}</b>'
                        f'{name}<br><small>{html.escape(str(info))}</small>{z2}</div>')
     a_html = "".join(a_teile)
-    # .313 (Issue #25): Aufraeum-Knopf + Warnung, wenn der Clip-Cache allein nicht reicht.
+    # .313 (Issue #25): Aufraeum-Knopf + Warnung, wenn der Clip-Cache allein nicht reicht. Bauplan hinweis_messen MN1
+    # Punkt 1: beide Knoepfe gruen (`gtb on`) wie die anderen der Seite, daneben „Measure now".
     a_html += (f'<div class="card" style="margin-top:8px"><b>{t("system.disk.titel")}</b> '
                f'<span class="dim">{t("system.disk.satz", tage=cfg.get("clip_retention_d"), max=f"{_cap_gb:.0f}", min=f"{_frei_min_gb:.0f}")}</span> '
-               f'<button class="gtb" onclick="cacheAufraeumen(this)">{t("system.disk.knopf")}</button> '
+               f'<button class="gtb on" onclick="cacheAufraeumen(this)">{t("system.disk.knopf")}</button> '
+               f'<button class="gtb on" onclick="platzMessen(this)">{t("system.disk.knopf_messen")}</button> '
                f'<span class="dim" id="disk-msg"></span>'
+               + _space_run_row(svc.space_run_state())
+               + _usage_block(svc.disk_usage, svc.clip_cache_bytes()[0])
                + (f'<div class="banner" style="margin-top:6px">{t("system.disk.warnung", gb=svc.disk_warnung[1])}</div>'
                   if svc.disk_warnung else "") + '</div>')
     drift = ""
@@ -179,8 +238,8 @@ def render(svc, cfg, ro, docs_url):
         '<input type="file" accept="application/json,.json" style="display:none" '
         'onchange="configRestore(this)"></label> '
         '<span id="restore-status" class="dim"></span>'
-        # E8 (konzept_vision.md §9): der Vision-API-Key faehrt wie die anderen
-        # Meldekanal-Secrets MIT, damit ein Umzug ihn nicht still verliert. Das
+        # E8 (User-Entscheid 08.08.): die Schluessel im Config-Store (Meldekanaele, bei Bestandsanlagen
+        # auch der des ausgebauten KI-Bildmodells) fahren MIT, damit ein Umzug sie nicht still verliert. Das
         # ist ein Preis, also steht er hier — nicht in einer Fussnote. Der
         # fette Vorsatz "Careful:" ist ein abgeschlossener Einleitungs-Baustein
         # (Split an der Markup-Grenze, Muster §8.10/unbekannte.kopf_satz).

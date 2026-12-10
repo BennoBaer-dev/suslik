@@ -79,7 +79,7 @@ def sprache_aktivieren():
 # ------------------------------------------- MQTT-Topic-Praefix (#23, Zusage an Tokn59)
 # DIE eine Topic-Quelle (K3-Regel qs_ebenen.md: Aufzaehlungen nie als Streu-Literal):
 # JEDES verifyd/*-Topic entsteht ueber topic(cfg, name) — Publisher/Heartbeat/Test hier
-# im Modul, die Szene-/Person-/Vision-Topics an ihren Erzeugern in verifyd. Default ist
+# im Modul, die Szene-/Person-Topics an ihren Erzeugern in verifyd. Default ist
 # das heutige "verifyd" (Zusage: "the current names staying the default so existing
 # setups keep working"); gespeichert wird der Praefix im mqtt-Block des Stores
 # (mqtt.topic_praefix, Schreibweg notif_speichern wie die anderen Kanal-Felder).

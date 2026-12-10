@@ -13,7 +13,13 @@ WAS SIE HAELT (ohne die Zeilen selbst):
   - die Kameras der letzten Zeilen je Ereignis als Zaehler (Bereiche auf /heute);
   - die Kameras aller Zeilen (jeder gesetzte Wert als Text, /anwesenheit);
   - je Person die letzte bestaetigte Sichtung mit Zeit und Byte-Stelle (streng groesser ersetzt, wie /heute);
-  - die Byte-Stelle des letzten Eintrags ohne `nachhol` (/system).
+  - die Byte-Stelle des letzten Eintrags ohne `nachhol` (/system);
+  - je Ereignis der zwei juengsten Tage der Akte (der juengste Tag einer Ereigniszeile und der Tag davor, nach
+    `start`, sonst `ts`) eine KURZZEILE: die vorhandenen Felder aus `szenarien.KURZ_FELDER` seiner letzten Zeile,
+    Werte unveraendert (Bauplan analysen/bauplan_pass_urteil.md, Stufe PU1). Kommt ein neuer juengster Tag,
+    fallen die Kurzzeilen aelterer Tage weg; wechselt die letzte Zeile den Tag, zieht die Kurzzeile mit oder
+    faellt weg. Leser ist die Kette (core/kette.py, gesicht_pass_bestaetigt) ueber `kurz()`; fuer einen Tag, der
+    aelter ist als die gehaltenen, gibt `kurz()` None, und der Leser nimmt `heute()`.
 Eine Annahme ueber die Reihenfolge der Zeilen gibt es nicht: die Akte ist nicht nach Buchungszeit sortiert.
 
 FOLGEN: nur ganze Zeilen (bis zum letzten Zeilenende); eine unfertige letzte Zeile kommt beim naechsten Abruf.
@@ -42,6 +48,7 @@ import threading
 import zlib
 from collections import Counter
 
+import szenarien as _szenarien
 from core import logbuch as _logbuch
 
 _log = _logbuch.logger(__name__)
@@ -73,6 +80,15 @@ def _tag(t):
         return None
 
 
+def _fenster_tage(heute0, tag_ende):
+    """Die Kalendertage eines Zeitfensters [heute0, tag_ende), mindestens der Tag von heute0.
+    -> range der Ordinalzahlen, None, wenn heute0 keine Zeit ist"""
+    von, bis = _tag(heute0), _tag(tag_ende)
+    if von is None:
+        return None
+    return range(von, max(bis if bis is not None else von, von + 1))
+
+
 class AktenSicht:
     """Verzeichnis ueber eine Akten-Datei (Kopf des Moduls)."""
 
@@ -92,6 +108,8 @@ class AktenSicht:
         self._kam_alle = set()            # jeder gesetzte Kamerawert aller Zeilen als Text
         self._personen = {}               # Person -> (Zeit, Byte-Stelle der Zeile)
         self._letzter = None              # Byte-Stelle des letzten Eintrags ohne nachhol
+        self._kurz = {}                   # eid -> Kurzzeile (Ereignisse der zwei juengsten Tage, PU1)
+        self._jung = None                 # juengster Tag einer Ereigniszeile (Ordinalzahl)
 
     # ------------------------------------------------------------------ oeffentliche Abrufe
     def heute(self, heute0, tag_ende):
@@ -100,6 +118,38 @@ class AktenSicht:
         def arbeit(f):
             return self._tag_lesen(f, heute0, tag_ende), self._personen_lesen(f), set(self._kam_letzte)
         return self._abruf(arbeit, ({}, {}, set()))
+
+    def kurz(self, heute0, tag_ende):
+        """Die Kurzzeilen der Ereignisse im Zeitfenster [heute0, tag_ende), Auswahl und Reihenfolge wie `heute()`,
+        je Kurzzeile eine flache Kopie. -> dict; None, wenn ein Tag des Fensters aelter ist als die gehaltenen"""
+        def arbeit(_f):
+            tage = _fenster_tage(heute0, tag_ende)
+            if tage is None or self._jung is None:
+                return {}
+            if tage[0] < self._jung - 1:
+                return None
+            eintraege = sorted((self._ev[e][0], e) for t in tage for e in self._tage.get(t, ()))
+            aus = {}
+            for _erst, eid in eintraege:
+                k = self._kurz[eid]
+                # Die Zeit ist eine Zahl: _aufnehmen laesst eine Ereigniszeile ohne Zeit als Zahl aus.
+                if heute0 <= (k.get("start") or k.get("ts", 0)) < tag_ende:
+                    aus[eid] = dict(k)
+            return aus
+        return self._abruf(arbeit, {})
+
+    def zeile(self, eid):
+        """Die letzte ganze Zeile eines Ereignisses, einzeln aus der Akte gelesen.
+        -> dict oder None (kein Eintrag)"""
+        def arbeit(f):
+            ev = self._ev.get(eid)
+            if ev is None:
+                return None
+            d = self._zeile_an(f, ev[1])
+            if d.get("eid") != eid:
+                raise _Verrutscht(f"line at byte {ev[1]} belongs to another event")
+            return d
+        return self._abruf(arbeit, None)
 
     def letzter_eintrag(self):
         """Der letzte Eintrag der Akte ohne `nachhol` (Dateireihenfolge).
@@ -194,13 +244,15 @@ class AktenSicht:
         except TypeError:
             _logbuch.swallowed(_log, _logbuch.WARNING, "person history skipped for this line")
         if eid:
+            kurz = {k: d[k] for k in _szenarien.KURZ_FELDER if k in d}
             try:
-                self._ereignis(eid, stelle, tag, sys.intern(str(d.get("camera", "?"))))
+                self._ereignis(eid, stelle, tag, sys.intern(str(d.get("camera", "?"))), kurz)
             except TypeError:
                 _logbuch.swallowed(_log, _logbuch.WARNING, "line with unusable eid skipped")
 
-    def _ereignis(self, eid, stelle, tag, kam):
-        """Die letzte Zeile eines Ereignisses umsetzen (Tag und Kamera der alten letzten Zeile austragen)."""
+    def _ereignis(self, eid, stelle, tag, kam, kurz):
+        """Die letzte Zeile eines Ereignisses umsetzen (Tag und Kamera der alten letzten Zeile austragen) und ihre
+        Kurzzeile halten."""
         alt = self._ev.get(eid)
         if alt is None:
             erst = stelle
@@ -216,6 +268,21 @@ class AktenSicht:
         self._ev[eid] = (erst, stelle, tag, kam)
         self._tage.setdefault(tag, set()).add(eid)
         self._kam_letzte[kam] += 1
+        self._kurz_halten(eid, tag, kurz)
+
+    def _kurz_halten(self, eid, tag, kurz):
+        """Die Kurzzeile eines Ereignisses halten, wenn seine letzte Zeile an einem der zwei juengsten Tage liegt;
+        ein neuer juengster Tag laesst die Kurzzeilen aelterer Tage fallen. -> None"""
+        if self._jung is None or tag > self._jung:
+            alt, self._jung = self._jung, tag
+            if alt is not None:
+                for t in range(alt - 1, min(alt, tag - 2) + 1):     # gehalten waren alt - 1 und alt
+                    for e in self._tage.get(t, ()):
+                        self._kurz.pop(e, None)
+        if tag >= self._jung - 1:
+            self._kurz[eid] = kurz
+        else:
+            self._kurz.pop(eid, None)
 
     def _zeile_an(self, f, stelle):
         """Die ganze Zeile an einer Byte-Stelle als dict. -> dict (_Verrutscht, wenn dort keine passt)"""
@@ -236,10 +303,9 @@ class AktenSicht:
     def _tag_lesen(self, f, heute0, tag_ende):
         """by_h fuer das Zeitfenster: nur die letzten Zeilen der Ereignisse der betroffenen Tage, in der Reihenfolge
         der ersten Zeile je Ereignis; gefiltert nach `start`, sonst `ts`, wie /heute. -> dict"""
-        von, bis = _tag(heute0), _tag(tag_ende)
-        if von is None:
+        tage = _fenster_tage(heute0, tag_ende)
+        if tage is None:
             return {}
-        tage = range(von, max(bis if bis is not None else von, von + 1))
         eintraege = sorted((self._ev[e] + (e,) for t in tage for e in self._tage.get(t, ())),
                            key=lambda x: x[1])
         zeilen = []

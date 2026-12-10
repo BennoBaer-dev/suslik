@@ -3,8 +3,8 @@ verifyd extrahiert; Muster auftritte.py). Der Handler reicht cfg, die
 CONFIG_WHITELIST des Service und die Auto-Default-Hinweise
 (svc._kette_auto_hinweise()) herein; hier wird NUR gerendert.
 Seit .187 dazu: die Sektion 'Recognition chain' (User-Entscheid 12./13.08.,
-konzept_kette_seite.md Stufe 1) — sie ERSETZT die zwei generischen
-Dropdown-Zeilen person_pfad/vision_pfad (User: 'die Dropdowns ersetzen';
+konzept_kette_seite.md Stufe 1) — sie ERSETZT die generische
+Dropdown-Zeile person_pfad (User: 'die Dropdowns ersetzen';
 ein Wert, EIN Bedienort). Andock: core/kette.DEFAULT_KETTE + lage().
 Sprach-Stufe 0 (konzept_sprache.md v2): sichtbare Texte aus core/sprache.t()
 — BYTE-TREU (Harnisch tools/harnisch_sprache.py). Grenzen dieser Stufe:
@@ -18,10 +18,10 @@ from core.frigate_auth import SEKTIONS_SCHLUESSEL as FRIGATE_AUTH_KEYS
 from core.sprache import t
 from webui.bausteine import speicherleiste
 
-# person_pfad/vision_pfad erscheinen NICHT mehr in der generischen Tabelle —
-# sie leben in der Ketten-Sektion (dieselben cfg-<key>-IDs, derselbe Save-Weg:
+# person_pfad erscheint NICHT mehr in der generischen Tabelle —
+# es lebt in der Ketten-Sektion (dieselbe cfg-<key>-ID, derselbe Save-Weg:
 # konfigSpeichern sammelt alle [id^=cfg-]-Felder der Seite ein).
-KETTE_KEYS = ("person_pfad", "vision_pfad")
+KETTE_KEYS = ("person_pfad",)
 
 
 def _kette_anzeige():
@@ -36,15 +36,12 @@ def _kette_anzeige():
         "person": {"titel": t("konfiguration.kette.person_titel"),
                    "kosten": t("konfiguration.kette.person_kosten"),
                    "zeitpunkt": t("konfiguration.kette.person_zeitpunkt")},
-        "vision": {"titel": t("konfiguration.kette.vision_titel"),
-                   "kosten": t("konfiguration.kette.vision_kosten"),
-                   "zeitpunkt": t("konfiguration.kette.vision_zeitpunkt")},
     }
 
 
 def kette_sektion(cfg, kette, lage, whitelist, auto_hinweis):
     """-> HTML der 'Recognition chain'-Sektion (Stufe 1: Bedingungen auf der
-    BESTEHENDEN Kette; Reihenfolge/‚nur Vision' sind ein zweiter Schritt).
+    BESTEHENDEN Kette; eine freie Reihenfolge waere ein zweiter Schritt).
     kette = core/kette.DEFAULT_KETTE (Reihenfolge = Ketten-Reihenfolge),
     lage = core/kette.lage(cfg) (K1: dieselbe Quelle wie /health)."""
     karten = []
@@ -56,13 +53,6 @@ def kette_sektion(cfg, kette, lage, whitelist, auto_hinweis):
         kopf = (f'<div class="kamhead"><b>{html.escape(anz["titel"])}</b>'
                 f'<span class="dim num">{html.escape(anz["zeitpunkt"])}</span></div>')
         lg = (lage or {}).get(stufe_name) or {}
-        # Bauplan analysen/bauplan_koerperweg_neu.md, Stufe KW9 Punkt 3: Vision geparkt (lage traegt den Grund; bei
-        # person nennt grund ein fehlendes Pose-Modell, dort aendert sich nichts): der Parksatz statt des Felds, ohne
-        # cfg-Kennung, ohne Status-, Erklaer-, Kosten- und Auto-Zeile.
-        if stufe_name == "vision" and lg.get("grund"):
-            karten.append(f'<div class="card kt-stufe">{kopf}<div class="kt-zeile">'
-                          f'{html.escape(t("vision.geparkt_satz"))}</div></div>')
-            continue
         schalter = g.get("schalter")
         if schalter:
             wert = cfg.get(schalter)
@@ -92,8 +82,6 @@ def kette_sektion(cfg, kette, lage, whitelist, auto_hinweis):
                 grund = t("konfiguration.kette.grund_person_vorrat")
             elif stufe_name == "person" and lg.get("grund"):
                 grund = t("konfiguration.kette.grund_person_pose")
-            elif stufe_name == "vision" and not lg.get("aktiv"):
-                grund = t("konfiguration.kette.grund_vision")
             else:
                 grund = t("konfiguration.kette.grund_aus")
             status = (f'<div class="dim kt-zeile">'

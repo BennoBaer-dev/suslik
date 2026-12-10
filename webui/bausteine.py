@@ -5,8 +5,8 @@ Parameter, importieren nie den Dienst zurueck. verifyd.py re-exportiert die Name
 (Kompatibilitaet fuer qs/Seiten), bis die Konsumenten in M1 umgezogen sind.
 Sprach-Stufe 2 (Tranche C, konzept_sprache.md v2): sichtbare Texte aus
 core/sprache.t() — BYTE-TREU (Harnisch tools/harnisch_sprache.py). Tranche D:
-die Kategorie-/Wortstufen-/Reihen-ANZEIGE laeuft ueber die Kennung->t()-Maps
-unten (kat_wort/kat_map, stufe_wort, reihen_wort); KAT_LABELS bleibt die
+die Kategorie-/Wortstufen-ANZEIGE laeuft ueber die Kennung->t()-Maps
+unten (kat_wort/kat_map, stufe_wort); KAT_LABELS bleibt die
 englische Quelle (Fallback + EN-Deckungsvertrag), KAT_FARBE ist keine
 Sprache, "?" ist sprachneutrale Interpunktion (§8.6). Stufe 4 (20.08.):
 die Meldetexte lesen jetzt ebenfalls hier (kat_wort) bzw. ueber
@@ -245,26 +245,10 @@ def stufe_wort(st):
     return _vt.label_sprachig(st)
 
 
-def reihen_wort(kennung):
-    """Anzeige-Wort einer Galerie-Reihen-Kennung (vorn/seitlich/hinten/
-    unklar aus core/visiongalerie). Kennung bleibt Store-/JSON-Wert;
-    Fallback ist die englische zentrale Quelle REIHEN_ANZEIGE bzw. die
-    Kennung selbst (§8.19)."""
-    m = {"vorn": t("visiongalerie.reihe.vorn"),
-         "seitlich": t("visiongalerie.reihe.seitlich"),
-         "hinten": t("visiongalerie.reihe.hinten"),
-         "unklar": t("visiongalerie.reihe.unklar")}
-    w = m.get(kennung)
-    if w is not None:
-        return w
-    from core.visiongalerie import REIHEN_ANZEIGE   # import-frei, kein Zyklus
-    return REIHEN_ANZEIGE.get(kennung, kennung)
-
-
 def bruecke_grund(dg):
     """D1 (.30x, User-Fund 20.08.): der DOMINANTE Ausschlussgrund einer
-    Pass-Pruefung als Satzteil MIT ZAHLEN — Kennung->Anzeige wie kat_wort/
-    reihen_wort, hier fuer die Kennungen aus anlernen.diagnose_dominant.
+    Pass-Pruefung als Satzteil MIT ZAHLEN — Kennung->Anzeige wie kat_wort,
+    hier fuer die Kennungen aus anlernen.diagnose_dominant.
     Kennungen, Zaehler UND Schwellen kommen fertig aus der Diagnose
     (anlernen.vorschlaege_person, Latte = core/benennung.REF_LATTE): hier
     wird nichts nachgerechnet und keine Schwelle wiederholt (K3-Regel).

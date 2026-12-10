@@ -16,11 +16,10 @@ Kettung aus der Config, fuer /anwesenheit am heutigen Tag die Jetzt-Zelle (15-Mi
 Aufrufers (Rohwerte der Abfrage, Update-Hinweis, roter Hinweis „ähnlich“). Die Signale sind je Quelle Geraet, Kennung,
 Groesse und Aenderungszeit aus `os.stat`, nie durch Oeffnen; eine fehlende Datei ist ein eigener Wert. Sie werden vor
 dem Bau gelesen und mit dem Eintrag abgelegt: aendert sich eine Quelle waehrend des Baus, ist der naechste Aufruf ein
-Neubau. Die Pfade kommen aus den Modulen der Quellen; Akte und Ground-Truth-Datei reicht der Dienst herein. Die
-Vision-Urteile haengen in Unterordner an und haben kein Dateisignal; dafuer zaehlt `poke` die Generation hoch (nur im
-Dienstprozess, aus `core/visionurteil.protokoll_schreiben`). Ein Eintrag gilt hoechstens RENDER_CACHE_ALTER_S (E7).
+Neubau. Die Pfade kommen aus den Modulen der Quellen; Akte und Ground-Truth-Datei reicht der Dienst herein. Ein
+Eintrag gilt hoechstens RENDER_CACHE_ALTER_S (E7).
 
-SCHLOSS: `_LOCK` schuetzt nur Nachsehen und Setzen der Eintraege, die Zaehler und die Generation. Darin laeuft kein
+SCHLOSS: `_LOCK` schuetzt nur Nachsehen und Setzen der Eintraege und die Zaehler. Darin laeuft kein
 `stat`, kein Bau, kein Log und kein Aufruf in den Dienst, und es wird nie zusammen mit `Service.lock`, `_cfg_lock`, dem
 Schloss der Akten-Sicht oder den Schloessern der Referenz-Quelle gehalten; es nimmt kein anderes Schloss.
 
@@ -29,9 +28,8 @@ FEHLER (laut, nie still): jede Ausnahme in `lookup` und `store` ergibt eine gedr
 naechsten gelungenen Aufruf; /health `ok` ist dann falsch. Die Seite baut in diesem Fall direkt.
 
 EHRLICHE GRENZEN: ohne Signal bleiben ein geloeschter Ereignisordner einer alten Sichtung, die Sieben-Tage-Grenze
-archivierter Identitaeten und das Fenster der 80 juengsten Vision-Ordner; die Lebensdauer deckelt sie. Zwei
-Schreibvorgaenge gleicher Groesse in derselben Zeitmarke sind nicht zu unterscheiden. Zwei Fehltreffer desselben
-Schluessels bauen beide, der zuletzt fertige legt ab. Der Anstoss `poke` wirkt nur im eigenen Prozess.
+archivierter Identitaeten; die Lebensdauer deckelt sie. Zwei Schreibvorgaenge gleicher Groesse in derselben Zeitmarke
+sind nicht zu unterscheiden. Zwei Fehltreffer desselben Schluessels bauen beide, der zuletzt fertige legt ab.
 """
 
 import collections
@@ -53,7 +51,6 @@ PAGE_PASSES = "/durchgaenge"
 PAGE_PRESENCE = "/anwesenheit"
 REASON_NEW = "new"
 REASON_EXPIRED = "expired"
-REASON_POKED = "poked"
 REASON_RUNNING = "running"
 
 clock = time.time                   # die Uhr des Moduls (Lebensdauer, Jetzt-Zelle); Proben stellen sie
@@ -61,19 +58,19 @@ clock = time.time                   # die Uhr des Moduls (Lebensdauer, Jetzt-Zel
 _LOCK = threading.Lock()
 _entries = collections.OrderedDict()      # Schluessel -> _Entry, der zuletzt benutzte am Ende
 _running = collections.OrderedDict()      # Schluessel, deren letzter Bau einen laufenden Durchgang zeigte
-_stats = {"gen": 0, "hits": 0, "misses": {}, "evicted": 0, "errors": 0, "last_error": None, "red": False}
+_stats = {"hits": 0, "misses": {}, "evicted": 0, "errors": 0, "last_error": None, "red": False}
 
-_Entry = collections.namedtuple("_Entry", "title content today_page signals gen built")
+_Entry = collections.namedtuple("_Entry", "title content today_page signals built")
 
 
 class Handle:
-    """Ergebnis von `lookup`: Schluessel, Signale, Generation und Zeit von vor dem Bau; `hit` ist bei einem Treffer der
+    """Ergebnis von `lookup`: Schluessel, Signale und Zeit von vor dem Bau; `hit` ist bei einem Treffer der
     gespeicherte Eintrag (title, content, today_page), sonst None, und `reason` nennt den Grund des Fehltreffers."""
 
-    __slots__ = ("key", "signals", "gen", "built", "hit", "reason")
+    __slots__ = ("key", "signals", "built", "hit", "reason")
 
-    def __init__(self, key, signals, gen, built, hit, reason):
-        self.key, self.signals, self.gen, self.built, self.hit, self.reason = key, signals, gen, built, hit, reason
+    def __init__(self, key, signals, built, hit, reason):
+        self.key, self.signals, self.built, self.hit, self.reason = key, signals, built, hit, reason
 
 
 def enabled(cfg):
@@ -134,14 +131,11 @@ def _key(page, cfg, day, today, parts):
 def _look(key, signals, now, max_age):
     """Unter `_LOCK`: den Eintrag pruefen und die Zaehler fuehren.
     -> Handle"""
-    gen = _stats["gen"]
     entry = _entries.get(key)
     if entry is None:
         reason = REASON_RUNNING if key in _running else REASON_NEW
     elif entry.signals != signals:
         reason = next((new[0] for new, old in zip(signals, entry.signals) if new != old), REASON_NEW)
-    elif entry.gen != gen:
-        reason = REASON_POKED
     elif now - entry.built > max_age:
         reason = REASON_EXPIRED
     else:
@@ -152,7 +146,7 @@ def _look(key, signals, now, max_age):
     else:
         _stats["misses"][reason] = _stats["misses"].get(reason, 0) + 1
     _stats["red"] = False
-    return Handle(key, signals, gen, now, entry if reason is None else None, reason)
+    return Handle(key, signals, now, entry if reason is None else None, reason)
 
 
 def lookup(page, cfg, log_path, day, today, parts, gt_path=None):
@@ -201,8 +195,7 @@ def store(handle, title, content, today_page, running):
         return
     try:
         cap = int(_reg.RENDER_CACHE_DECKEL)
-        entry = None if running else _Entry(title, content, bool(today_page), handle.signals, handle.gen,
-                                            handle.built)
+        entry = None if running else _Entry(title, content, bool(today_page), handle.signals, handle.built)
         with _LOCK:
             _put(handle.key, entry, cap)
     except Exception:                                   # noqa: BLE001  laut ueber _failed, die Seite kommt trotzdem
@@ -218,15 +211,6 @@ def _failed(where):
         _stats["errors"] += 1
         _stats["last_error"] = f"{where}: {typ.__name__ if typ else 'error'}"
         _stats["red"] = True
-
-
-def poke(reason):
-    """Alle Eintraege ungueltig machen, weil sich eine Quelle ohne Dateisignal geaendert hat (E4: nur die Vision-Urteile).
-    -> None; eine DEBUG-Zeile nennt Anlass und neue Generation."""
-    with _LOCK:
-        _stats["gen"] += 1
-        gen = _stats["gen"]
-    _log.debug(f"render cache: entries invalidated ({reason}), generation {gen}")
 
 
 def red():

@@ -15,7 +15,7 @@ There are two ways in, and they complement each other:
 
 ## What a learning run does
 
-Open **Learn → Face learning run**. The wizard walks through five phases, and the page
+Open **People → Face learning run**. The wizard walks through five phases, and the page
 keeps updating while it works — you can close the browser, a run survives restarts and
 resumes where it stopped.
 
@@ -168,7 +168,10 @@ A few things worth knowing:
   creation time, suslik falls back to the file date and says so in the log.
 - **Imported clips are kept.** The normal cache cleanup would remove them after a couple
   of days, but a file you fed in yourself cannot be fetched again, so it is marked and
-  stays until you delete the run.
+  stays until you delete the run or press **Clean up now** on the System page. That
+  button deletes it unless an analysis is reading it right then, even while its run is
+  still open. Your source file stays; if a run still needs the clip, start it again from
+  your files.
 - **The camera name** is taken from the file name. Name your files accordingly if the
   name should look right in groups and messages.
 - Files that are not readable video are skipped and counted, they do not stop the run.

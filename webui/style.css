@@ -132,8 +132,8 @@
 * { box-sizing: border-box; }
 /* Das hidden-Attribut gewinnt IMMER — auch gegen Author-display-Regeln (#22):
    die UA-Regel [hidden]{display:none} verliert per Kaskaden-Origin gegen JEDE
-   eigene display-Angabe (.vs-dirty-top mit inline-block liess so das obere
-   "not saved"-Badge dauerhaft stehen, obwohl hidden gesetzt war). !important
+   eigene display-Angabe (eine Klasse mit inline-block liess so ein Badge
+   dauerhaft stehen, obwohl hidden gesetzt war). !important
    im Author-Origin schlaegt normale Author-Regeln — Toggles via el.hidden
    funktionieren damit unabhaengig davon, ob die Klasse ein display setzt. */
 [hidden] { display: none !important; }
@@ -1002,6 +1002,14 @@ nav .sprache .sp-menu { position: absolute; right: 0; top: 34px; z-index: 40;
    Stoerung. Bewusst leiser als .banner — sonst entwertet sie ihn. */
 .hinweis { color: var(--dim); font-size: 12px; margin: 0 0 12px;
            padding: 6px 10px; border: 1px dashed var(--border); border-radius: 8px; }
+/* Hinweisleiste oben auf jeder Seite (Bauplan analysen/bauplan_hinweis_messen.md, Stufe HL1): soll auffallen,
+   deshalb Rahmen und Hintergrund in der Akzentfarbe; das x steht rechts und blendet sie je Browser aus. */
+.leiste { display: flex; align-items: center; gap: 10px; font-size: 14px; margin: 0 0 12px;
+          padding: 8px 12px; border: 1px solid var(--accent); border-radius: 8px;
+          background: var(--accent-weak); color: var(--text); }
+.leiste[hidden] { display: none; }
+.leiste .hinweis-x { margin-left: auto; background: none; border: 0; color: var(--accent);
+                     font-size: 18px; line-height: 1; cursor: pointer; }
 
 /* ---- Vier-Saeulen-Erkennungsseite /erkennung (.205): EINE Seite fuer Easy und
    Expert — Elemente mit .nur-expert blendet der Easy-Modus aus (nie loeschen,
@@ -1056,7 +1064,7 @@ body.easy .nur-expert { display: none; }
 .ek-kippzeile.ek-lauf { flex-wrap: wrap; }
 /* Stufe EK1 (Bauplan analysen/bauplan_erkennung_karte.md), seit Stufe SL1 (Bauplan
    analysen/bauplan_leiste_schwelle_bilder.md) auf allen Einstellungsseiten (webui/bausteine.speicherleiste): die
-   Speicherleiste klebt unten (Bauart .vs-savebar in routes/vision.py). Ohne Aenderung ruhig: Knopf grau mit
+   Speicherleiste klebt unten. Ohne Aenderung ruhig: Knopf grau mit
    aria-disabled, er bleibt fokussierbar; nach einer Aenderung (.offen) Rand und Zustandszeile in --warn, der Knopf traegt
    dann .on. scroll-padding-bottom haelt fokussierte Elemente ueber der Leiste frei (WCAG 2.2, 2.4.11); Wert = groesste
    gemessene Hoehe der Leiste (Chromium 22.11.2026: 61 px bei 1280 px Breite, bis 111 px bei 360 px Breite deutsch mit
@@ -1142,12 +1150,6 @@ body:not(.easy) .nur-easy { display: none; }
 .fc-schritt b { background:var(--accent); color:var(--on-ink);
   border-radius:50%; width:22px; height:22px; flex:0 0 22px;
   text-align:center; line-height:22px; font-size:12px; }
-/* .219: Beta-Marke der AI-vision-Kachel (User 16.08.: "klar sehen, dass
-   dieser Bereich noch Beta-Funktion hat") — Text, kein Farbalarm. */
-.ek-beta { font-size: 11px; font-weight: 600; letter-spacing: .4px;
-  text-transform: uppercase; color: var(--dim);
-  border: 1px solid var(--border-strong); border-radius: 4px;
-  padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
 .ek-hilfe { font-size: 13px; }
 .ek-hilfe a { color: var(--accent); font-weight: 600;
               text-decoration: underline; text-underline-offset: 3px; }
@@ -1194,6 +1196,9 @@ body:not(.easy) .nur-easy { display: none; }
 .fs-fill { display: block; height: 100%; background: seagreen;
   transition: width .6s; }
 .fs-fill.warte { background: var(--warn); }
+/* Bauplan Plattenbelegung PB2: die Tabelle „What uses the space" der Karte „Disk space" zeigt Anteile, keinen
+   Fortschritt, deshalb die Akzentfarbe der Seite statt des Gruens. */
+.fs-fill.akzent { background: var(--accent); }
 /* .524 Fix 11: der Abbrechen-Knopf IM Fortschritts-Block (nur der Pass-Check
    baut ihn, s. auftritte.py lbBlock). Klein und unauffaellig — er ist der
    Ausweg, nicht das Angebot. */
